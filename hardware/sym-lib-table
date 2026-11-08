@@ -1,0 +1,2 @@
+(sym_lib_table (version 7)
+ (lib (name "Plan") (type "KiCad") (uri "${KIPRJMOD}/Plan.kicad_sym") (options "") (descr "Functional planning symbols; not physical components")))

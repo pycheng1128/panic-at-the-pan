@@ -1,0 +1,13 @@
+.DS_Store
+
+# Local IDE and KiCad state; keep source schematics and review artifacts.
+*.kicad_prl
+*.lck
+~*.kicad_sch.lck
+*-backups/
+__pycache__/
+*.pyc
+
+# KiCad netlist export records absolute local source/library paths.
+# Regenerate with the command in hardware/README.md when needed.
+/hardware/review/*.net.xml
