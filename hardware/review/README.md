@@ -1,11 +1,13 @@
-# P0 review record
+# Schematic review — core P2
 
-Checked on November 7, 2026 with KiCad CLI 9.0.7.
+Checked November 8, 2026 with KiCad 9.0.7. Overview remains P1; core page is P2.
 
-- `panic_at_the_pan_interfaces.svg`: exported from the native schematic and visually inspected through KiCad's PDF rendering.
-- `erc.json`: zero violations for the functional interface diagram.
-- `interfaces.net.xml`: local native KiCad XML export; 10 functional assemblies and 26 named nets. Each named net joins at least two ports; power branches remain distinct. This regenerable file is excluded from Git because KiCad embeds absolute local source/library paths; see the export command in the parent hardware README.
+- [Overview](panic_at_the_pan_interfaces.svg) and [Power + PIC32](power_pic32.svg): exported and visually checked.
+- [ERC](erc.json): zero violations across both pages.
+- Netlist checked for supplies/grounds, VCAP, reset, ICSP and UART connections; unchanged connectivity after the Lab 2-style redraw. C4 is optional/DNP.
 
-The symbols use passive logical ports and contain no component-level circuits. These checks establish that the drawing loads, renders and connects as intended. They do not establish that a physical circuit is complete, powered correctly, or ready to build. Read the parent hardware README before proceeding.
+**Draft only:** 17 GPIO pins are deliberately unassigned; supply ratings and exact chip marking/package still need confirmation. User reports a working loose-PIC core and SNAP programming; no agent bench testing or PCB validation.
 
-KiCad printed a Fontconfig configuration warning in this headless environment. Exports completed and their rendered appearance was checked. No GUI session was controlled.
+The local netlist is ignored by Git because it contains local paths.
+
+[Hardware](../README.md) · [Core notes](../power_pic32.md) · [Export commands](../design_notes.md#reproducing-checks)

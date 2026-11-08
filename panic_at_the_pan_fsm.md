@@ -1,6 +1,8 @@
-# Panic at the Pan — State Machine Design (Draft 1)
+# Panic at the Pan — State Machine Design (Draft 2)
 
 ME 218a Team 12 · Karl’s Kitchen CHEF
+
+**November 8, 2026:** Heat-bar output and joystick-following spatula are confirmed. Flip detection, flip animation, and flip-related Game/Score changes are optional (§9). Firmware has not been updated.
 
 The game runs as six cooperating services on one PIC32 using the Events and Services framework. Each service is a small state machine. They run “in parallel” by passing events, so a player can heat, add ingredients and stir at the same time without one giant flat FSM.
 
@@ -19,7 +21,8 @@ The overview is split into three smaller pictures so each one stays readable: wh
 flowchart LR
     SW[5 ingredient switches] -->|SWITCH_FLIPPED n| ING[Ingredient SM]
     FB[Finish button] -->|FINISH_PRESSED| GAME[Game SM]
-    JOY[Joystick] -->|STIR_START, STIR_STOP| STIR[Stir SM]
+    JOY[Joystick angular-motion checker] -->|STIR_START, STIR_STOP| STIR[Stir SM]
+    JOY -.->|latest angle or home target| STIR
     JOY -->|STIR_START, STIR_STOP| PAN[Pan Display SM]
     US[Ultrasonic sensor] -.->|distance, read every sample| HEAT[Heat SM]
     ANY[Any of the inputs above] -->|USER_ACTIVITY| GAME
@@ -47,8 +50,8 @@ flowchart TB
 flowchart LR
     GAME[Game SM] --> O1[Timer panel, Finish LED, TREAT dispenser]
     SCORE[Score SM] --> O2[Score panel]
-    HEAT[Heat SM] --> O3[Sizzle sound, heat LEDs, fire pop-out servo]
-    STIR[Stir SM] --> O4[Spoon servo]
+    HEAT[Heat SM] --> O3[Sizzle and burnt sound, LED heat bar and burn warning]
+    STIR[Stir SM] --> O4[Position-controlled spatula motor]
     PAN[Pan Display SM] --> O5[Pan LED array]
 ```
 
@@ -136,92 +139,79 @@ The very first `INGREDIENT_ADDED` of a game is also what moves the Game SM from 
 
 ---
 
-## 4. Heat SM
+## 4. Heat SM — confirmed
 
-Reads hand distance on a fast periodic sample and maps it to a continuous heat value. Target heat comes from the most recently added ingredient. Burn line = 1.5 × target.
+Keep the four existing states. Hand distance controls continuous heat; the LED bar shows heat level. **Remove all flame-servo actions.** Heat owns the heat bar and its burn warning; the warning pattern is TBD and must preserve readable heat feedback.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '20px'}}}%%
 stateDiagram-v2
-    state "PAN EMPTY<br/>no ingredient yet" as PanEmpty
-    state "COOKING" as Cooking
-    state "OVERHEATING<br/>3 s burn timer running" as Overheating
-    state "BURNING<br/>fire popped out" as Burning
-
-    Cooking : on HEAT_SAMPLE, update sound + LEDs, earn points
-    Cooking : on INGREDIENT_ADDED, set new target
-    Overheating : on HEAT_SAMPLE, update sound + LEDs, earn points
-    Overheating : on INGREDIENT_ADDED, set new target
-    Burning : on HEAT_SAMPLE, update sound + LEDs, NO points
-
     [*] --> PanEmpty
-    PanEmpty --> Cooking : INGREDIENT_ADDED n / set target, start sampling
+    PanEmpty --> Cooking : INGREDIENT_ADDED / set target, start sampling
     Cooking --> Overheating : HEAT_SAMPLE, heat above burn line
     Overheating --> Cooking : HEAT_SAMPLE, heat back below
-    Overheating --> Burning : BURN_TIMEOUT / FIRE POPS OUT
-    Burning --> Cooking : INGREDIENT_ADDED m / fire retracts, new target
+    Overheating --> Burning : BURN_TIMEOUT / warning, burnt sound, BURNED
+    Burning --> Cooking : INGREDIENT_ADDED / clear warning, new target
+
+    Cooking : HEAT_SAMPLE / update sound and bar, earn points
+    Overheating : HEAT_SAMPLE / update sound and bar, earn points
+    Burning : HEAT_SAMPLE / update sound and bar, no heat points
 
     note left of PanEmpty
-        GAME_END from ANY state
-        returns here (fire retracts
-        if it is out)
+        GAME_END from any active state:
+        stop heat and burn timers,
+        clear outputs, return to PanEmpty.
     end note
 ```
 
-**How to read it:** arrows change state. Lines inside a box are internal events that run an action and stay in the same state. A `HEAT_SAMPLE` only moves the machine when heat crosses the burn line.
-
-| State | Entry / exit | On every `HEAT_SAMPLE` (e.g. every 100 ms) |
+| State | Entry / exit | On `HEAT_SAMPLE` (100 ms) |
 |---|---|---|
-| **PanEmpty** | Sizzle off, heat LEDs off, fire retracted and window closed. Stop `HEAT_SAMPLE` timer. | — |
-| **PanEmpty → Cooking** (first ingredient) | target = target[n]. Start `HEAT_SAMPLE` timer. | — |
-| **Cooking** | — | Compute heat from distance. Set sizzle pitch/volume and heat LEDs in proportion to heat. Post `HEAT_POINTS(closeness)` to Score. Restart sample timer. |
-| **Overheating** | Entry: start 3 s `BURN_TIMER`. Exit: stop it. | Same outputs as Cooking. |
-| **Burning** | Entry: **fire pops out** (servo opens the little window and pushes the printed fire image out, cuckoo-clock style), play burnt sound, post `BURNED` to Score. Exit (next ingredient or `GAME_END`): fire retracts and window closes. | Stays burnt whatever the heat does. Update sizzle and heat LEDs, but **no** heat points. |
+| **PanEmpty** | Sound and heat bar off; warning cleared. Stop heat/burn timers. | Ignore samples. First ingredient sets target and starts sampling. |
+| **Cooking** | Clear any previous burn warning. | Compute heat, update sound/bar, post `HEAT_POINTS(closeness)`, restart sample timer. |
+| **Overheating** | Entry: start 3 s burn timer. Exit: cancel it. | Same heat outputs and points as Cooking. |
+| **Burning** | Entry: show burn warning, play burnt sound and post `BURNED` once. Exit: clear warning. | Continue heat indication; no heat points. |
 
-**A burnt ingredient stays burnt.** Lowering the heat does not leave Burning. The only way out is adding the next ingredient: `INGREDIENT_ADDED m` retracts the fire, sets target = target[m], and returns to Cooking.
-
-In Cooking and Overheating, `INGREDIENT_ADDED m` sets target = target[m] and stays in the same state. The next sample re-checks the burn line against the new target.
-
-`closeness` should vary continuously, for example `1 − |heat − target| / target` (clamped at 0). That uses the analog nature of the input instead of a simple threshold.
+- Burn line remains **1.5 × target**. Sustained overheating for 3 s burns the ingredient.
+- A burnt ingredient stays burnt until the next ingredient or game end. Lowering heat does not clear it.
+- In Cooking/Overheating, a new ingredient updates the target; the next sample rechecks the threshold, as in Draft 1.
+- Heat scoring stays continuous: `closeness = max(0, 1 − |heat − target| / target)`. The finite number of bar segments does not change scoring.
+- `GAME_RESET` clears timers and outputs and returns to PanEmpty. Burn-warning appearance and threshold hysteresis remain TBD.
 
 ---
 
-## 5. Stir SM
+## 5. Stir SM — confirmed
 
-Tracks stir time for the **most recently added ingredient**. When a new ingredient goes in, the previous one’s stir time is locked in and scored. Adding an ingredient without stirring gives it a stir time of 0. The spoon servo mirrors the joystick the whole game.
+Keep **Idle**, **NotStirring** and **Stirring**. One motor positions the spatula like a clock hand: joystick X/Y direction commands angle; centering commands a fixed home angle. Angle and target are variables, not separate states.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '20px'}}}%%
 stateDiagram-v2
-    state "IDLE<br/>no game running" as Idle
-    state "NOT STIRRING" as NotStirring
-    state "STIRRING" as Stirring
-
-    NotStirring : on STIR_TICK, move spoon
-    NotStirring : on INGREDIENT_ADDED, score last one and start new
-    Stirring : on STIR_TICK, move spoon and add 50 ms
-    Stirring : on INGREDIENT_ADDED, score last one and start new
-
     [*] --> Idle
-    Idle --> NotStirring : INGREDIENT_ADDED n
+    Idle --> NotStirring : INGREDIENT_ADDED / start stir tick
     NotStirring --> Stirring : STIR_START
     Stirring --> NotStirring : STIR_STOP
-    NotStirring --> Idle : GAME_END
-    Stirring --> Idle : GAME_END
+    NotStirring --> Idle : GAME_END / score last ingredient, stop motor
+    Stirring --> Idle : GAME_END / score last ingredient, stop motor
+
+    NotStirring : STIR_TICK / update angle or home target
+    Stirring : STIR_TICK / update target and accumulate stir time
+    NotStirring : INGREDIENT_ADDED / score previous, start new
+    Stirring : INGREDIENT_ADDED / score previous, start new
 ```
-
-**How to read it:** arrows are the only things that change state. The lines written *inside* a state box are **internal events**: the machine runs the action and stays in that same state.
-
-- Only `STIR_START` moves NOT STIRRING → STIRRING, and only `STIR_STOP` moves it back. Both come from the joystick event checker.
-- `STIR_TICK` is just a 50 ms clock. It **never** changes state. It keeps the spoon servo following the joystick, and in STIRRING it also adds 50 ms to the stir time.
-- `INGREDIENT_ADDED` also never changes state once the game is running. It sends the previous ingredient’s stir time to Score and starts counting from 0 for the new one.
 
 | Event | Actions |
 |---|---|
-| IDLE → NOT STIRRING (first `INGREDIENT_ADDED n`) | current = n, stirTime = 0. Start 50 ms `STIR_TICK` timer. |
-| `STIR_TICK` (both states) | Move spoon servo to match joystick. Restart tick. **In Stirring only:** stirTime += 50 ms. |
-| `INGREDIENT_ADDED m` (both states) | Post `STIR_RESULT(current, stirTime)` to Score. current = m, stirTime = 0. |
-| `GAME_END` | Post `STIR_RESULT(current, stirTime)` for the last ingredient. Stop tick. |
+| First `INGREDIENT_ADDED n` | Set current ingredient; zero stir time; initialize motion detection; start 50 ms `STIR_TICK`. |
+| `STIR_TICK` during cooking | Update motor target from latest joystick direction or home command. Restart tick. Accumulate time only in Stirring. |
+| `STIR_START` | Enter Stirring when qualifying player-directed angular movement begins. |
+| `STIR_STOP` | Enter NotStirring when movement stops or the joystick centers. Motor still follows its target. |
+| Later `INGREDIENT_ADDED m` | Post previous `STIR_RESULT`; select m and zero its stir time. |
+| `GAME_END` while active | Post final `STIR_RESULT` once, stop tick and motor motion, clear motion detection, enter Idle. Ignore later stir/tick events while Idle. |
+| `GAME_RESET` | Stop tick/motor, clear ingredient and stir-time records, enter Idle without scoring. |
+
+**Motion detection:** the joystick checker uses changes in commanded angle, not merely deflection. A held joystick commands a stationary angle and must not earn continuous stir time. Treat wraparound (359° → 0°) as a small angle change. Publish the latest angle/home target for Stir and post `STIR_START` / `STIR_STOP` to Stir and Pan Display.
+
+The input-based detector does not prove actual motor motion. Motor selection, position feedback and startup referencing remain TBD. Motor movement must be nonblocking; reaching home does not need a new gameplay state.
+
+**Still TBD:** home angle, center deadband, movement threshold/debounce, maximum speed and wraparound travel policy. Recommended scoring rule: automatic return-home motion earns no stir points; the baseline detector treats centering as `STIR_STOP`. Pan-lift interlocks are optional and not included here.
 
 ---
 
@@ -294,7 +284,7 @@ New-ingredient icons take priority over the swirl. A swirl that starts during an
 |---|---|---|---|
 | `SWITCH_FLIPPED` | switch n | Switch event checker (debounced, edge) | Ingredient |
 | `FINISH_PRESSED` | — | Button event checker | Game |
-| `STIR_START` / `STIR_STOP` | — | Joystick event checker | Stir, Pan Display |
+| `STIR_START` / `STIR_STOP` | — | Joystick angular-motion checker (not simple deflection) | Stir, Pan Display |
 | `USER_ACTIVITY` | — | All input event checkers | Game |
 | `INGREDIENT_ADDED` | ingredient n | Ingredient | Game, Heat, Stir, Score, Pan Display |
 | `HEAT_POINTS` | closeness c | Heat | Score |
@@ -309,12 +299,26 @@ New-ingredient icons take priority over the swirl. A swirl that starts during an
 
 ---
 
-## 9. Assumptions to confirm with the team
+## 9. Optional changes — outside the confirmed baseline
+
+These three additions are **optional**. They are not included in the active diagrams or event dictionary above.
+
+| Optional addition | Proposed behavior | Decisions still needed |
+|---|---|---|
+| **Flip detection** | `Armed → Triggered → Armed`; emit one `PAN_FLIPPED` at the trigger, then wait for return before rearming. | Angle threshold vs. handle switch; debounce; return condition and startup state. |
+| **Pan Display: flip animation** | During cooking, `PAN_FLIPPED` starts `FlipAnimation`; completion returns to the appropriate cooking display. Game end interrupts it. | Animation, duration, priority vs. ingredient icons/swirl, and repeated-flip handling. |
+| **Game / Score: flip handling** | Optionally treat a flip as `USER_ACTIVITY` and optionally award a bonus. | Idle reset and bonus are separate decisions; no flip bonus is currently counted. |
+
+Whether lifting pauses heat scoring or spatula motion is also undecided. No new service is required by this draft; the flip detector's implementation/owner remains TBD.
+
+---
+
+## 10. Assumptions and remaining decisions
 
 1. **Game start:** the first ingredient switch both starts the game and counts as an ingredient.
 2. **Heat target:** set by the most recently added ingredient.
-3. **Burning (confirmed):** a burnt ingredient stays burnt. The fire stays popped out and heat scoring stops until the next ingredient is added. The burn penalty is applied once per burn.
+3. **Burning (confirmed):** a burnt ingredient stays burnt. The burn warning remains and heat scoring stops until the next ingredient is added. The burn penalty is applied once per burn.
 4. **Timeout:** any switch, Finish press, joystick stir, or hand entering ultrasonic range counts as activity. A timed-out game gives no TREAT.
 5. **Switch reset:** switches are read on *edges* (any change counts as adding), so the next player doesn’t have to flip them back. Momentary levers would avoid the issue entirely.
-6. **Gyroscope pan flip:** left out, since it hasn’t come up since the slides. It could be added as a FLIP event into the Stir SM.
+6. **Pan flip:** the three additions in §9 are optional. Neither a gyroscope nor a specific sensor has been selected.
 7. **Hysteresis:** consider returning from Overheating to Cooking only when heat drops a bit below the burn line (e.g. 1.4 × target), so the burn timer doesn’t keep restarting at the boundary.

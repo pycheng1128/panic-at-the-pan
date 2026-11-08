@@ -1,6 +1,6 @@
 # Panic at the Pan — preliminary purchase list
 
-Updated: **November 7, 2026**. Planning only; no orders placed.
+Updated: **November 7, 2026**. Planning list; purchase status includes items already on hand.
 
 ## Confirmed direction
 
@@ -18,7 +18,9 @@ The course limit is $200 of team-funded materials at market value, excluding lab
 |---|---|---|
 | PIC32MX170F256B | Confirmed owned | Reuse the working core, programming connection and decoupling from Lab 2. |
 | MAX7219 displays | Confirmed owned; several | Lab 3 uses four 8×8 modules per 32×8 board. Count working boards and measure their dimensions. Allocate score, time, pan, and heat areas. |
+| Ultrasonic sensor | Confirmed owned; several available | Identify the model and verify its supply and signal levels before wiring. |
 | Resistors and capacitors | Confirmed owned | Check needed values, capacitor types, voltage ratings and any motor bulk capacitance separately. |
+| Wiring / distribution | ☑ Provided by lab | Servo leads, switch terminals, power wire, terminal blocks, headers, heat-shrink and strain relief; select appropriate sizes and ratings for the final loads. |
 | 74ACT244 | Used in Lab 2; inventory unconfirmed | Reuse for 3.3-to-5 V display signals and possibly the ultrasonic trigger. Do not substitute a 74HC244 without checking input thresholds. |
 | SNAP programmer, USB-UART, breadboard, jumpers | Used in labs; inventory unconfirmed | Verify availability. Lab 3 uses a CP2102 USB-UART. These are development tools, not extra game controllers. |
 | 3.3 V / 5 V power hardware | Voltages confirmed | Read current ratings on BOTH the source and any breadboard regulator. A voltage label alone does not establish motor-driving capacity. |
@@ -27,26 +29,27 @@ The course limit is $200 of team-funded materials at market value, excluding lab
 
 Exact dollar amounts are vendor listings checked during this session; availability, tax, and shipping need checking at checkout. Rows marked **allowance** are planning estimates, not vendor quotes. Actuator choices remain conditional on loads and dimensions.
 
-| Item | Qty | Candidate / selection requirement | Unit / allowance | Extended |
-|---|---:|---|---:|---:|
-| Ingredient switches | 5 | Panel-mount toggle or spring-return levers; contact-only SPST/SPDT is sufficient. Exact feel and model TBD. | $3 allowance | $15.00 |
-| Finish button | 1 | [Adafruit 3491, illuminated 30 mm](https://www.adafruit.com/product/3491); switch and LED have separate terminals | $2.50 | $2.50 |
-| Analog joystick | 1 | [Adafruit 3102, two 10 kΩ potentiometers](https://www.adafruit.com/product/3102); use one axis initially. Mount securely; avoid a long unsupported handle loading its shaft. | $19.95 | $19.95 |
-| Ultrasonic sensor | 1 | [SparkFun SEN-15569 / HC-SR04](https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html); 5 V supply, echo level conversion needed | $5.25 | $5.25 |
-| Spoon continuous-rotation servo | 1 | [FEETECH FS5106R, Pololu 3430](https://www.pololu.com/product/3430); conservative standard-size candidate. Select after spoon radius/load are known. | $24.35 | $24.35 |
-| Flame positioning servo | 1 | [FEETECH FS90, Pololu 2818](https://www.pololu.com/product/2818); candidate for a lightweight guided cutout and short linkage | $8.40 | $8.40 |
-| Treat positioning servo | 1 | [FEETECH FS5106B, Pololu 3425](https://www.pololu.com/product/3425); provisional one-servo separating mechanism | $22.58 | $22.58 |
-| Audio amplifier | 1 | [PAM8302, Adafruit 2130](https://www.adafruit.com/product/2130); takes a PIC32-generated, filtered audio waveform | $3.95 | $3.95 |
-| Speaker | 1 | [Adafruit 3351, enclosed 4 Ω / 3 W](https://www.adafruit.com/product/3351); candidate match for PAM8302 | $3.95 | $3.95 |
-| Interface components | 1 set | Transistor for Finish light, any missing level buffer, audio filter parts and bulk capacitors; subtract lab-stock parts | $5 allowance | $5.00 |
-| Wiring / distribution | 1 set | Servo leads, switch terminals, power wire, terminal blocks, headers, heat-shrink, strain relief | $15 allowance | $15.00 |
-| Mechanical materials | 1 set | Enclosure/pan, lightweight spoon, shaft support/bushing, brackets, flame guides, linkage, pouch magazine/chute, fasteners and diffuser | $25 allowance | $25.00 |
-| **Hardware/material subtotal** | | | | **$150.93** |
-| Tax and shipping reserve | | Planning reserve, not a shipping quote | | **$25.00** |
-| **Planned cash requirement** | | | | **$175.93** |
-| **Remaining within $200** | | Must cover treats, any extra actuator, power conversion and overruns | | **$24.07** |
+**Purchased?**: ☑ = purchased or already on hand; ☐ = still to acquire or confirm.
 
-This total assumes existing displays, core electronics and supplied power can be reused. It does **not** establish that their power capacity is adequate. A second $22.58 dispenser servo would leave only $1.49 of the planning reserve: redesign the budget before choosing two actuators. Packaging samples and presentation-day treats are not priced yet; reserve money for them and confirm how the course counts consumables.
+| Item | Purchased? | Qty | Candidate / selection requirement | Unit / allowance | Extended |
+|---|:---:|---:|---|---:|---:|
+| Ingredient switches | ☐ | 5 | Panel-mount toggle or spring-return levers; contact-only SPST/SPDT is sufficient. Exact feel and model TBD. | $3 allowance | $15.00 |
+| Finish button | ☐ | 1 | [Adafruit 3491, illuminated 30 mm](https://www.adafruit.com/product/3491); switch and LED have separate terminals | $2.50 | $2.50 |
+| Analog joystick | ☐ | 1 | [Adafruit 3102, two 10 kΩ potentiometers](https://www.adafruit.com/product/3102); use one axis initially. Mount securely; avoid a long unsupported handle loading its shaft. | $19.95 | $19.95 |
+| Ultrasonic sensor | ☑ | 1 | Already available; exact model and electrical requirements to confirm. HC-SR04 was only the original candidate. | Already owned | $0.00 |
+| Spoon continuous-rotation servo | ☐ | 1 | [FEETECH FS5106R, Pololu 3430](https://www.pololu.com/product/3430); conservative standard-size candidate. Select after spoon radius/load are known. | $24.35 | $24.35 |
+| Flame positioning servo | ☐ | 1 | [FEETECH FS90, Pololu 2818](https://www.pololu.com/product/2818); candidate for a lightweight guided cutout and short linkage | $8.40 | $8.40 |
+| Treat positioning servo | ☐ | 1 | [FEETECH FS5106B, Pololu 3425](https://www.pololu.com/product/3425); provisional one-servo separating mechanism | $22.58 | $22.58 |
+| Audio amplifier | ☐ | 1 | [PAM8302, Adafruit 2130](https://www.adafruit.com/product/2130); takes a PIC32-generated, filtered audio waveform | $3.95 | $3.95 |
+| Speaker | ☐ | 1 | [Adafruit 3351, enclosed 4 Ω / 3 W](https://www.adafruit.com/product/3351); candidate match for PAM8302 | $3.95 | $3.95 |
+| Interface components | ☐ | 1 set | Transistor for Finish light, any missing level buffer, audio filter parts and bulk capacitors; subtract lab-stock parts | $5 allowance | $5.00 |
+| Mechanical materials | ☐ | 1 set | Enclosure/pan, lightweight spoon, shaft support/bushing, brackets, flame guides, linkage, pouch magazine/chute, fasteners and diffuser | $25 allowance | $25.00 |
+| **Hardware/material subtotal** | | | | | **$130.68** |
+| Tax and shipping reserve | | | Planning reserve, not a shipping quote | | **$25.00** |
+| **Planned cash requirement** | | | | | **$155.68** |
+| **Remaining within $200** | | | Must cover treats, any extra actuator, power conversion and overruns | | **$44.32** |
+
+This total estimates remaining purchases and assumes the existing ultrasonic sensor, displays, core electronics, lab-provided wiring/distribution and supplied power can be reused. If the sensor was bought with team funds rather than supplied by the lab, include its original cost in the course budget ledger. It does **not** establish that their power capacity is adequate. A second $22.58 dispenser servo would leave $21.74 of the planning reserve. Packaging samples and presentation-day treats are not priced yet; reserve money for them and confirm how the course counts consumables.
 
 ## Conditional alternatives — do not buy both
 
@@ -54,7 +57,7 @@ This total assumes existing displays, core electronics and supplied power can be
 - **Extra dispenser actuator:** only if a linked single-servo mechanism cannot reliably separate one flexible pouch. Count the extra signal pin, peak current and budget.
 - **Input expansion:** reserve roughly $5 if the final pin map needs an [MCP23017](https://www.microchip.com/en-us/product/MCP23017) or equivalent. This is an optional proposal, not an existing component or committed architecture. Check the current data sheet; GPA7/GPB7 have input-use restrictions on MCP23017. Six switch inputs can use GPA0–GPA5.
 - **Color lighting:** optional aesthetic upgrade after the monochrome prototype works. No RGB matrix/strip is included in the budget.
-- **Power conversion/distribution:** select only after source current, motor peak currents and wiring are known. Do not buy a larger external supply based on this list.
+- **Power conversion:** determine whether any additional converter is needed after source current and motor peak currents are known. Wiring and distribution materials are provided by the lab. Do not buy a larger external supply based on this list.
 
 ## Mechanical selection notes
 

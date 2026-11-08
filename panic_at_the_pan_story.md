@@ -2,12 +2,16 @@
 
 ME 218a Fall 2026 · Karl’s Kitchen · Team 12
 
+**Plan update — November 8, 2026:** Heat and Stir changes are confirmed: remove the flame servo, show heat on an LED bar, and make the spatula follow joystick angle and return home at center. The pan carries a proposed 4×4-module display (16 modules). Flip detection, flip animation and flip-related activity/scoring changes are **optional**.
+
 ## 0. How to use this document
 
 This brief describes **what the game is and how it should feel**, so a coding agent can set up the PIC32 firmware project. Read it together with two other files:
 
 1. **ME218a_F26_Project_Spec_V2.pdf**: the course requirements. It wins on anything that is a *requirement*.
-2. **panic_at_the_pan_fsm.md**: the state machines, events and transitions. It wins on *behavior details*.
+2. **panic_at_the_pan_fsm.md**: Draft 2 includes the confirmed Heat and Stir changes. Its optional section records proposed flip detection, animation and Game/Score handling; these are outside the confirmed baseline.
+
+The purchase list, schematics and firmware also still reflect the earlier hardware plan. Update them after the open decisions below are settled.
 
 Anything marked **TBD** has not been decided by the team. Do not invent values for TBD items. Leave a clearly named constant or a `// TODO(team):` comment instead.
 
@@ -27,13 +31,15 @@ The machine sits in **Welcome mode**. The pan’s LED array pulses a dish icon, 
 
 A guest walks up and flips one of the five ingredient switches, say chicken. That first flip **starts the game** and also counts as the first ingredient. The pan array shows a big chicken drumstick for a moment, then settles into a view of what’s in the pan. The timer panel starts counting.
 
-Chicken needs a certain amount of heat. The guest holds a hand over the **hover zone** above the ultrasonic sensor: the closer the hand, the hotter the pan. The **sizzle sound** and **heat LEDs** respond smoothly as the hand moves, and the score panel ticks upward the closer they hold the heat to chicken’s target.
+Chicken needs a certain amount of heat. The guest holds a hand over the **hover zone** above the ultrasonic sensor: the closer the hand, the hotter the pan. The **sizzle sound** and **LED heat bar** track the hand-controlled heat; more of the bar lights as heat rises, and the score panel ticks upward the closer they hold the heat to chicken’s target.
 
-With the other hand they grab the **spoon handle** (a joystick) and stir. The spoon on the machine moves with the joystick, and the pan array shows a swirl. Each ingredient has an ideal stir time, and the machine is quietly counting.
+With the other hand they move a **joystick** to stir. A small physical **spatula rotates around the pan like a clock hand**, driven by one motor, and the pan array shows a swirl. Pointing the joystick up, right, down or left places the spatula at the corresponding angle. Circling the joystick makes the spatula follow around the pan. Releasing the joystick to center returns the spatula to a fixed **home angle**. Each ingredient has an ideal stir time, and the machine is quietly counting.
 
 Before finishing with the chicken, they flip the onion switch. Onion has a **different heat target**, so the guest now has to move their hand to a new height to keep it cooking well. Chicken’s stir time is locked in and scored. Stirring now counts toward the onion. A player who adds an ingredient and never stirs it scores a stir time of zero for it, and that’s their choice.
 
-The guest gets distracted and holds their hand too close. The heat goes far past the onion’s target. After three seconds of that, the onion **burns**: a little window on the machine opens and a printed **fire image pops out**, cuckoo-clock style, with a burnt sound. A burnt ingredient stays burnt. Lowering the heat doesn’t save it. The fire stays out and the pan earns no heat points until the guest adds the next ingredient, which retracts the fire and gives a fresh target.
+The guest gets distracted and holds their hand too close. The heat goes far past the onion’s target. After three seconds of that, the onion **burns** and a burnt sound plays. There is **no moving flame or flame servo**. A visible burn cue is still **TBD**; the heat bar continues to communicate heat level. A burnt ingredient stays burnt. Lowering the heat doesn’t save it. The pan earns no heat points until the guest adds the next ingredient, which clears the burn warning and gives a fresh target.
+
+**Optional pan flip:** the player lifts the pan about a horizontal bar passing through its handle. If included, a flip registers either when the pan passes a chosen angle or when its handle presses a switch during the lift. The LED panels move with the pan; a flip animation is proposed. A score bonus is **not yet part of scoring**. The sensing method and return requirement remain **TBD**; a full inversion is not specified.
 
 At 30 seconds, the **Finish button lights up**, quietly telling the player they may stop whenever they like. They keep cooking until 50 seconds, then press it. (If they hadn’t, the game would have ended on its own at 60 seconds.)
 
@@ -65,27 +71,43 @@ If a guest wanders off mid-game and nothing is touched for **20 seconds**, the m
 - Heat is a **continuous** value computed from hand distance above the ultrasonic sensor. Closer means hotter. Out of range or no hand means minimum heat.
 - The heat **target** is set by the **most recently added** ingredient. Each ingredient has its own target.
 - Heat is sampled every 100 ms. Each sample earns points in proportion to how close heat is to the target. This continuous scoring is how we meet the spec’s “analog input, no simple thresholds” rule.
-- The sizzle sound and heat LEDs follow the heat value continuously.
+- The sizzle sound follows the heat value; the LED array bar shows increasing heat with increasing illuminated length. Segment count, color and target marker are **TBD**. Heat computation and scoring stay continuous even though the bar has discrete LEDs.
 
 ### 3.4 Burning
 
 - **Burn line** = 1.5 × current target.
 - Heat above the burn line starts a **3 s** burn timer. Dropping back below cancels it.
 - If heat stays above the burn line for 3 s, the current ingredient **burns**:
-  - The fire window opens and the fire image pops out.
+  - A visible burn warning is shown (**TBD:** pattern and display; preserve readable heat feedback).
   - A burnt sound plays.
   - A one-time burn penalty is applied.
   - Heat points stop.
-- A burnt ingredient **stays burnt**. The only way out is adding the next ingredient. That retracts the fire, sets the new target, and resumes normal cooking.
-- If the last ingredient burns, the fire stays out until the game ends.
+- A burnt ingredient **stays burnt**. The only way out is adding the next ingredient. That clears the burn warning, sets the new target, and resumes normal cooking.
+- If the last ingredient burns, the burn warning remains until the game ends.
+- No flame positioning servo or pop-out mechanism is used.
 
 ### 3.5 Stirring
 
-- Stirring is detected from the joystick (the spoon handle).
-- The spoon servo on the machine mirrors the joystick for the whole game.
+- One motor rotates a physical spatula around the pan like a clock hand. The spatula follows joystick input during cooking.
+- Control is a **two-axis joystick position follower**, superseding the earlier direction-only proposal. Joystick direction commands the corresponding spatula angle around the full circle; circling the joystick moves the spatula around the pan.
+- Inside a center deadband, command a fixed home angle. Home angle, deadband, startup referencing, travel speed and behavior across the 0°/360° boundary are **TBD**.
+- Motor type, position feedback, speed and torque remain **TBD**. Do not finalize the earlier continuous-rotation servo candidate before resolving position control.
+- Stir-time detection must be revised for position following: holding a deflected joystick can hold the spatula stationary. **TBD:** count commanded angular movement or measured motor movement, and whether automatic return-home motion counts. Joystick input alone does not verify actual motor motion.
+- Stop the spatula at game end or timeout. Define whether stirring pauses while the pan is raised.
 - Stir time accumulates for the **most recently added ingredient** only.
 - When a new ingredient is added (or the game ends), the previous ingredient’s total stir time is scored against its **optimal stir time**. Closer to optimal earns more points.
 - The pan array shows a swirl while the player is stirring.
+
+### Pan lift / flip — optional
+
+- The player moves the pan by hand; no pan-flip motor is specified.
+- A horizontal bar through the handle forms the pivot. The pan lifts away from the counter as it rotates about this bar.
+- **Option A:** sense the pan passing a chosen tilt angle. Sensor type and angle are **TBD**.
+- **Option B:** place a switch so the handle presses it at a chosen point in the lift. Switch placement establishes the trigger position; it need not measure angle continuously.
+- An underside rest sensor remains an option if a separate return-to-counter signal is needed. Define whether a return is required before another flip can count.
+- Optional flip animation: a detected flip triggers an animation on the pan display. The animation and its priority relative to ingredient icons and stirring are **TBD**.
+- A flip bonus is optional and undecided; no flip points are included in the current scoring formulas.
+- **TBD:** repeat detection, idle activity and behavior of heat/stirring while lifted. Define these before adding flip events to the FSM.
 
 ### 3.6 Scoring
 
@@ -103,7 +125,7 @@ These formulas are starting points. **TBD:** final point values, and whether the
 ### 3.7 End of game and TREAT
 
 - On game end (60 s or Finish): show GAME OVER on the pan array, hold the final score, dispense one TREAT, wait the result time (≤ 30 s per the spec), then return to Welcome mode.
-- TREAT: Gushers (proposed; requires teaching-team approval).
+- TREAT: one sealed Gushers pouch per completed game (requires teaching-team approval).
 
 ### 3.8 Idle timeout
 
@@ -119,17 +141,22 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | 5 ingredient switches | Digital input | Add ingredients | Switch type TBD |
 | Finish button with built-in LED | Digital input + LED output | End game after 30 s | TBD |
 | Ultrasonic sensor (hover zone) | Non-contact, analog distance | Heat control | Model TBD (e.g. HC-SR04-style: trigger pulse + echo timing via input capture) |
-| Joystick (spoon handle) | Analog input (ADC) | Stirring | TBD |
-| Spoon servo | Actuator | Mirrors joystick | TBD |
-| Fire pop-out mechanism | Actuator (servo) | Burn warning | One or two servos TBD |
+| Joystick | Two analog inputs (ADC X/Y) | Direction commands spatula angle; center commands home | Home angle / deadband TBD |
+| Spatula motor and rotating arm | Actuator | Rotate spatula around the pan like a clock hand | One motor; type, feedback and mounting TBD |
+| Pivoting pan and horizontal handle bar | Player-operated mechanism | Allow pan lift / tilt | Lightweight laser-cut pan sized around a proposed 4×4-module display; physical dimensions TBD |
+| Pan-flip sensor (optional) | Input | Trigger optional flip animation | Angle threshold or handle-operated switch; return sensing TBD |
 | TREAT dispenser | Actuator | Reward at game end | Mechanism TBD |
 | Score LED panel (top left) | Display | Live score | Driver TBD (e.g. MAX7219 on SPI) |
 | Timer LED panel (top right) | Display | Elapsed time | Driver TBD |
-| Pan LED array | Display | Ingredient icons, swirl, GAME OVER, timeout, attract | Driver TBD |
-| Heat indicator LEDs | Display | Heat level | TBD |
+| Pan LED array | Display | Ingredient icons, swirl, flip animation, GAME OVER, timeout, attract | Proposed 4×4 modules (16 total), moving with pan; existing hardware comes in straight four-module strips |
+| LED array heat bar | Display | Heat level via illuminated length | Reuse existing panels if suitable; layout / colors TBD |
 | Sound module | Audio | Sizzle (proportional), burnt sound | TBD |
 
 **Pin assignments are TBD** and come from the team’s KiCad schematic. The target chip is the 28-pin **PIC32MX170F256B**, so pins are tight. Displays should share one SPI bus if their drivers allow daisy-chaining.
+
+**Display size means modules, not inches:** a 4×4 arrangement uses 16 modules. Existing MAX7219 assemblies are straight strips of four; individual modules are also a purchase option. Confirm the available strip count, actual board dimensions and mechanical fit before buying or cutting. Final pan dimensions, material, thickness and loaded mass remain TBD; the lightweight intent does not yet establish the weight with displays installed.
+
+The LED panels tilt with the pan; whether the spatula motor also tilts is still **TBD**. Allow cable movement at the pivot. Recheck the pin budget for both joystick axes, the flip sensor and any motor position feedback. Review display chain length and power for the proposed 16-module array.
 
 ---
 
@@ -142,11 +169,11 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | Creative display of elapsed time | Timer panel (**TBD:** make it more creative than plain digits) |
 | 20 s idle → timeout, then reset | Idle timer in Game SM |
 | ≥ 3 distinct inputs | Ingredient switches, ultrasonic hover, joystick, Finish button |
-| ≥ 3 feedback modes | LED panels/array, sizzle sound, spoon servo, fire pop-out, TREAT |
+| ≥ 3 feedback modes | LED panels/heat bar, sizzle sound, motorized spatula, TREAT |
 | Analog input used non-trivially | Ultrasonic distance → continuous heat → proportional sound and points |
 | Non-contact sensing | Ultrasonic hover zone |
-| Electromechanical actuation beyond TREAT | Spoon servo, fire pop-out servo |
-| Visibly moving parts under PIC32 control | Spoon, fire pop-out, TREAT dispenser |
+| Electromechanical actuation beyond TREAT | PIC32-controlled spatula motor |
+| Visibly moving parts under PIC32 control | Rotating spatula and TREAT dispenser; pan tilt is player-operated |
 | Completion indication ≤ 30 s, shows degree of completion | GAME OVER + final score + TREAT, then reset |
 | Usable without words | Pictorial cues only; lit Finish button; icons on the pan array |
 | Only the PIC32MX170F256B controls the CHEF | One PIC32 runs everything (see §6) |
@@ -167,7 +194,7 @@ These formulas are starting points. **TBD:** final point values, and whether the
 2. **Each output device has exactly one owner service.** Other services request changes by posting events.
 3. **The score has one owner** (Score service). Nobody else modifies it.
 4. **Numbers are variables, not states.** Heat, target, elapsed time, stir time and score are module-level variables. States represent changes in behavior only.
-5. Every state machine must match **panic_at_the_pan_fsm.md** exactly. If something seems wrong there, flag it rather than silently changing behavior.
+5. Reconcile **panic_at_the_pan_fsm.md** with this story before implementing revised hardware behavior. Do not implement the removed flame mechanism or invent undecided pan-flip rules.
 
 ### 6.3 Services
 
@@ -175,10 +202,10 @@ These formulas are starting points. **TBD:** final point values, and whether the
 |---|---|---|
 | **Game** | Welcome, Cooking (Early, Finishable), GameOver, TimedOut | Game clock, idle timer, Finish LED, timer panel, TREAT dispenser |
 | **Ingredient** | Ready, Locked | Record of which ingredients were added |
-| **Heat** | PanEmpty, Cooking, Overheating, Burning | Heat value and target, sizzle sound, heat LEDs, fire pop-out servo |
-| **Stir** | Idle, NotStirring, Stirring | Stir time per ingredient, spoon servo |
+| **Heat** | PanEmpty, Cooking, Overheating, Burning | Heat value and target, sizzle/burnt sound, LED heat bar and its burn warning (pattern TBD) |
+| **Stir** | Idle, NotStirring, Stirring | Stir time per ingredient, spatula motor |
 | **Score** | Idle, Active | Score, score panel |
-| **Pan Display** | Attract, Playing (NewIngredient, PanView, Swirl), GameOverText, TimeoutIcon | Pan LED array |
+| **Pan Display** | Attract, Playing (NewIngredient, PanView, Swirl), GameOverText, TimeoutIcon; optional flip animation integration TBD | Pan LED array; flip animation only if included |
 
 ### 6.4 Event sources (event checkers and interrupts)
 
@@ -189,7 +216,7 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | Joystick checker (ADC, deadband + debounce) | `STIR_START`, `STIR_STOP`, `USER_ACTIVITY` | Stir, Pan Display, Game |
 | Ultrasonic echo (input capture ISR) | Stores latest distance (no event); `USER_ACTIVITY` when a hand enters range | Heat reads it on each `HEAT_SAMPLE`; Game |
 
-**TBD:** exact stir-detection rule. Default: joystick deflection beyond a deadband for more than `STIR_DEBOUNCE_MS` counts as stirring.
+**TBD:** exact stir-detection rule for angle following. The earlier deflection-only proposal is insufficient because a held joystick can command a stationary angle. Pan-flip detection events, rearming and animation priority are not yet defined; Pan Display owns the animation output.
 
 ### 6.5 Timers
 
@@ -201,13 +228,13 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | `TIMEOUT_DISPLAY` | Game | 5 s | Hold timeout icon |
 | `HEAT_SAMPLE` | Heat | 100 ms, repeating | Sample heat, update outputs, post points |
 | `BURN_TIMER` | Heat | 3 s | Burn after sustained overheat |
-| `STIR_TICK` | Stir | 50 ms, repeating | Spoon servo update, stir-time counting |
+| `STIR_TICK` | Stir | 50 ms, repeating | Spatula motor update, stir-time counting |
 | `ICON_TIMER` | Pan Display | 1.5 s | How long a new-ingredient icon shows |
 | `ANIM_TIMER` | Pan Display | TBD | Attract and swirl animation frames |
 
 ### 6.6 Suggested file layout
 
-One `.c`/`.h` pair per service (`GameSM`, `IngredientSM`, `HeatSM`, `StirSM`, `ScoreSM`, `PanDisplaySM`), plus hardware driver modules (`Ultrasonic`, `Joystick`, `Servos`, `LedPanels`, `Sound`, `Dispenser`), `EventCheckers.c`, a `GameConfig.h` holding every tunable constant from §7, and the framework’s configuration header listing services, events, timers and event checkers.
+One `.c`/`.h` pair per service (`GameSM`, `IngredientSM`, `HeatSM`, `StirSM`, `ScoreSM`, `PanDisplaySM`), plus hardware driver modules (`Ultrasonic`, `Joystick`, a spatula motor driver once selected, `LedPanels`, `Sound`, `Dispenser`), `EventCheckers.c`, a `GameConfig.h` holding every tunable constant from §7, and the framework’s configuration header listing services, events, timers and event checkers.
 
 ---
 
@@ -258,7 +285,7 @@ Also print each service’s state transitions to the terminal for debugging.
 | Date | Milestone | Firmware focus |
 |---|---|---|
 | 11/8 | Checkpoint 1: schematic, state diagram, BOM | Project skeleton, services registered, events defined, empty state machines compile |
-| 11/13 | Checkpoint 2: 3 inputs sensed, ≥ 3-state SM on keyboard, actuation working | Keyboard test mode; Game, Ingredient and Score SMs working; one servo moving |
+| 11/13 | Checkpoint 2: 3 inputs sensed, ≥ 3-state SM on keyboard, actuation working | Keyboard test mode; Game, Ingredient and Score SMs working; spatula motor moving |
 | 11/17 | Checkpoint 3: everything integrated | All sensors, all actuators, all six services |
 | 11/18 | Grading session and public show | Must work on the first try |
 
@@ -269,19 +296,21 @@ Also print each service’s state transitions to the terminal for debugging.
 1. The dish or dishes, the right ingredients, and how the player learns the recipe pictorially.
 2. All per-ingredient heat targets and optimal stir times.
 3. Scoring weights, and whether the score may go negative.
-4. Stir detection rule (deflection vs. circular motion).
+4. Follower home angle, center deadband, startup reference, wraparound and what motion earns stir time. Holding a fixed angle should not automatically be treated as continued rotation; automatic return-home counting is undecided.
 5. Exact hardware parts, drivers and pin assignments (from the team schematic).
-6. Fire pop-out mechanism: one servo or two.
+6. Spatula orbit, physical pan dimensions/material/loaded mass, motor mounting, required torque and rotation feedback.
 7. Sound hardware and how the sizzle is varied.
 8. A more creative time display than plain digits.
-9. What the player sees and hears if the last ingredient burns.
-10. Whether the gyroscope pan flip from the early slides returns.
+9. Heat-bar layout and visible burn warning, including the last ingredient burning.
+10. Pan-flip method: angle threshold or handle-operated switch; trigger position and return sequence. Define the animation and decide whether to award a bonus.
+11. Fit, available strip count and power for the proposed 4×4-module pan display; whether the spatula motor tilts with the pan; cable routing, movement stops and clearance from fingers and the spatula. The LEDs do tilt with the pan.
+12. Whether lifting pauses stirring or heat scoring, and what counts as activity.
 
 ---
 
 ## 11. Instructions for the coding agent
 
-- Set up the project around the course ES framework and the six services in §6.3, matching **panic_at_the_pan_fsm.md** state for state.
+- Keep the course ES framework and six-service structure in §6.3. Update the FSM to match confirmed story changes before implementing them; flip detection, animation priority and any bonus rules remain TBD.
 - Keep every hardware access behind a small driver module so services stay hardware-independent and testable from the keyboard.
 - Use named constants from `GameConfig.h` for every number in §7.
 - For TBD items, leave clear placeholders and list them in a short “what the team must fill in” note.

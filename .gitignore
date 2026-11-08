@@ -1,5 +1,8 @@
 .DS_Store
 
+# Local reference datasheets (not committed).
+/datasheet/
+
 # Local IDE and KiCad state; keep source schematics and review artifacts.
 *.kicad_prl
 *.lck

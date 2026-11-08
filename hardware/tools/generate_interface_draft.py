@@ -130,6 +130,8 @@ def instance(block):
 
 
 def main():
+    if (ROOT / "power_pic32.kicad_sch").exists():
+        raise SystemExit("P0 generator disabled: detailed hierarchical sheets exist. Edit in KiCad.")
     content = f'''(kicad_sch (version 20250114) (generator "eeschema")
       (uuid {uid('root')}) (paper "A3")
       (title_block (title "Panic at the Pan - preliminary interface plan")
