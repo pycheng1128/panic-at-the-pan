@@ -1,22 +1,23 @@
 # Hardware
 
-[Open KiCad project](panic_at_the_pan_interfaces.kicad_pro) · [Purchase list](../purchase_list.md)
+[Open KiCad project](panic_at_the_pan_interfaces.kicad_pro). Double-click a module box in the overview, or use the Hierarchy Navigator.
 
-## Schematic pages
+| Module | Schematic | Notes |
+|---|---|---|
+| Power + PIC32 | [Open](sheets/power_pic32.kicad_sch) | [Read](docs/power_pic32.md) |
+| Displays | [Open](sheets/displays.kicad_sch) | [Read](docs/displays.md) |
+| Inputs | [Open](sheets/inputs.kicad_sch) | [Read](docs/inputs.md) |
+| Actuators | [Open](sheets/actuators.kicad_sch) | [Read](docs/actuators.md) |
+| Audio | [Open](sheets/audio.kicad_sch) | [Read](docs/audio.md) |
 
-1. **Overview:** functional blocks; port numbers are not physical pins.
-2. **01 Power + PIC32 core:** numbered MCU pins, supply capacitors, reset pull-up, ICSP, UART and proposed power distribution.
+- `sheets/`: module schematics.
+- `symbols/`: component symbol libraries; registered in `sym-lib-table`.
+- `docs/`: module explanations and integration decisions.
+- `review/`: previews and check results, grouped by module.
+- `tools/`: connection checks and export tool.
 
-Open **01 Power + PIC32 core** in KiCad's **Hierarchy Navigator**, or double-click its sheet box on the overview.
+The project and overview stay here as the main entry points. Local `.kicad_prl` settings are Git-ignored.
 
-[Overview preview](review/panic_at_the_pan_interfaces.svg) · [Core preview](review/power_pic32.svg) · [Core notes](power_pic32.md)
+**Draft:** resolve 20 required GPIO versus 17 available, final parts and the shared 5 V / 3 A budget before wiring. PIC32 programming works (user-reported); peripherals are not bench-tested.
 
-## Next
-
-Local reference PDFs live in [datasheet/](../datasheet/) (Git-ignored). The loose PIC32 core works with SNAP (user-reported). Next, confirm the lab supply/adapter ratings and budget display/motor current.
-
-**The project schematic is a draft:** peripheral pins, connectors and power capacity remain unfinished. The existing PIC core has been programmed successfully; the complete project has not been bench-tested.
-
-[Detailed design reference](design_notes.md) · [Checks](review/README.md)
-
-Edit in KiCad. The old P0 generator is disabled while detailed sheets exist.
+[Previews / review](review/README.md) · [Integration decisions](docs/design_notes.md) · [Run checks](tools/README.md) · [Purchase list](../purchase_list.md)

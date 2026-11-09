@@ -12,5 +12,5 @@ __pycache__/
 *.pyc
 
 # KiCad netlist export records absolute local source/library paths.
-# Regenerate with the command in hardware/README.md when needed.
-/hardware/review/*.net.xml
+# Regenerate with hardware/tools/shared/review.py when needed.
+/hardware/review/**/*.net.xml
