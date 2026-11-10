@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "eeschema") (uuid 75597650-65a4-58ad-bfcb-01db37c32314) (paper "A3")
-(title_block (title "Audio - PWM filter and mono amplifier") (date "2026-11-08") (rev "AU1") (company "ME218a Team 12") (comment 1 "Draft: component choices, GPIO and power budget TBD."))
+(title_block (title "Audio - PWM filter and mono amplifier") (date "2026-11-09") (rev "AU1") (company "ME218a Team 12") (comment 1 "Draft: component choices, GPIO and power budget TBD."))
 (lib_symbols (symbol "Audio:R"
 		(pin_numbers
 			(hide yes)
@@ -1167,14 +1167,14 @@
 (property "Reference" "J50" (at 60.96 50.8 0) (effects (font (size 1.27 1.27)) (justify left) )) (property "Value" "PIC harness (proposed)" (at 60.96 53.34 0) (effects (font (size 1.27 1.27)) (justify left) )) (property "Footprint" "" (at 55.88 55.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/97f9bf38-a709-5a8e-aea6-9e5ffd30c28f" (reference "J50") (unit 1)))))
 (wire (pts (xy 50.8 55.88) (xy 20.32 55.88)) (stroke (width 0) (type default)) (uuid 7e4df441-bd30-5199-a72c-aec42b05543e))
-(label "AUDIO_PWM" (at 20.32 55.88 0) (effects (font (size 1.1 1.1)) (justify left bottom)) (uuid 45d69af6-6886-58c0-a7c4-b3f2630d905b))
+(global_label "AUDIO_PWM" (shape input) (at 20.32 55.88 180) (effects (font (size 1 1)) (justify right)) (uuid 14493dce-f603-4fc0-82f3-a79b2fff4904))
 (wire (pts (xy 50.8 58.42) (xy 20.32 58.42)) (stroke (width 0) (type default)) (uuid 081d66a9-2372-511d-96c1-ba9a2b4c879d))
 (global_label "GNDREF" (shape input) (at 20.32 58.42 180) (effects (font (size 1.1 1.1)) (justify right)) (uuid 8554a4b0-777f-5863-b3d6-fc2916578cce))
 (symbol (lib_id "Audio:R") (at 66.04 81.28 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid 1bb8ed84-d6f6-526a-bdb2-0edb636de02f)
 (property "Reference" "R60" (at 58.42 73.66 90) (effects (font (size 1.27 1.27)) (justify left) )) (property "Value" "10k" (at 58.42 76.2 90) (effects (font (size 1.27 1.27)) (justify left) )) (property "Footprint" "" (at 66.04 81.28 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/97f9bf38-a709-5a8e-aea6-9e5ffd30c28f" (reference "R60") (unit 1)))))
 (wire (pts (xy 62.23 81.28) (xy 30.48 81.28)) (stroke (width 0) (type default)) (uuid a5bf4fc0-19b9-5447-9a54-91b4d87b0f25))
-(label "AUDIO_PWM" (at 30.48 81.28 0) (effects (font (size 1.1 1.1)) (justify left bottom)) (uuid eb6b8c8f-8d32-5e6e-b962-77050c17ea2c))
+(global_label "AUDIO_PWM" (shape input) (at 30.48 81.28 180) (effects (font (size 1 1)) (justify right)) (uuid 10c775cc-754b-4247-bb55-6115316f5f47))
 (wire (pts (xy 69.85 81.28) (xy 88.9 81.28)) (stroke (width 0) (type default)) (uuid e90ac1c7-a098-5214-86af-f9204f7fd460))
 (wire (pts (xy 88.9 81.28) (xy 111.76 81.28)) (stroke (width 0) (type default)) (uuid e04f8c1e-d13c-5bff-a160-fc14f6737996))
 (junction (at 88.9 81.28) (diameter 0) (color 0 0 0 0) (uuid e7f969bc-c67f-5744-9b94-52af4e54e0d8))

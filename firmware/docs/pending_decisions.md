@@ -2,14 +2,16 @@
 
 ## Hardware
 
-- Confirm the 5 V supply's current rating, actuator loads, and power distribution.
-- Finalize schematic pin numbers and PPS mappings, reserving UART/programming pins.
-- Determine the number/layout of MAX7219 boards, shared SPI topology, and display
-  frame ownership. The copied lab driver supports one 32x8 chain only.
+- Verify actual course 5 V / 3 A supply, actuator loads, and power distribution.
+- Implement [pin map V2](../../hardware/docs/pin_map.md); UART/programming pins remain reserved.
+- SPI1 serves displays; SPI2 serves MCP23S17. Pan layout is centered 3–4–3
+  (10 MAX7219 modules); confirm auxiliary counts, orientation and display frame
+  ownership. The copied lab driver supports one 32x8 chain only.
 - Select ultrasonic, joystick, switches, audio amplifier/speaker, and actuators.
-- Calibrate spoon stop/CW/CCW pulse widths and direction mapping. The user selected
-  direction control only; do not implement joystick-to-position mirroring.
-- Determine flame travel/endpoints and pouch dispenser motion/servo count.
+- Implement/calibrate joystick angle following and center-to-home behavior for
+  the proposed STEP/DIR spatula driver; confirm motor and mechanism.
+- Determine pouch gate travel and servo pulse range. The flame actuator was removed;
+  heat uses an LED bar.
 - Record switch active levels and whether both toggle edges or press-only edges
   count for the chosen physical switches.
 

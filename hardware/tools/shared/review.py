@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export and check the editable KiCad hierarchy; never regenerate schematics."""
 from pathlib import Path
-import argparse, json, os, shutil, subprocess, tempfile, xml.etree.ElementTree as ET
+import argparse, json, os, runpy, shutil, subprocess, tempfile, xml.etree.ElementTree as ET
 
 HARDWARE = Path(__file__).resolve().parents[2]
 TOOLS = HARDWARE / 'tools'
@@ -57,13 +57,18 @@ def main():
         if len(erc['sheets']) != 6 or any(s['violations'] for s in erc['sheets']):
             raise RuntimeError('Expected six sheets and zero ERC violations.')
         results = check_connections(out/'interfaces.net.xml')
+        compose = runpy.run_path(str(TOOLS/'overview'/'compose.py'))['compose']
+        compose(out, out/'interfaces.net.xml', out/'complete-system.svg',
+                sum(r['connection_checks'] for r in results))
         # Publish artifacts only after every check succeeds.
         for module,sheet_name in zip(MODULES,SHEET_NAMES):
             folder = review/module
             folder.mkdir(parents=True,exist_ok=True)
             filename=ROOT_NAME + ('-'+sheet_name if sheet_name else '') + '.svg'
             svg=(out/filename).read_text()
-            (folder/'schematic.svg').write_text('\n'.join(line.rstrip() for line in svg.splitlines())+'\n')
+            target = 'hierarchy.svg' if module == 'overview' else 'schematic.svg'
+            (folder/target).write_text('\n'.join(line.rstrip() for line in svg.splitlines())+'\n')
+        shutil.copyfile(out/'complete-system.svg', review/'overview'/'schematic.svg')
         system=review/'system';system.mkdir(parents=True,exist_ok=True)
         for name in ['erc.json','interfaces.net.xml']:
             shutil.copyfile(out/name,system/name)

@@ -2,7 +2,7 @@
 
 ME 218a Fall 2026 · Karl’s Kitchen · Team 12
 
-**Plan update — November 8, 2026:** Heat and Stir changes are confirmed: remove the flame servo, show heat on an LED bar, and make the spatula follow joystick angle and return home at center. The pan carries a proposed 4×4-module display (16 modules). Flip detection, flip animation and flip-related activity/scoring changes are **optional**.
+**Plan update — November 8, 2026:** Heat and Stir changes are confirmed: remove the flame servo, show heat on an LED bar, and make the spatula follow joystick angle and return home at center. Display revision (November 9): the pan carries 3–4–3 centered rows of 8×8 modules (10 total). Flip detection, flip animation and flip-related activity/scoring changes are **optional**.
 
 ## 0. How to use this document
 
@@ -143,20 +143,20 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | Ultrasonic sensor (hover zone) | Non-contact, analog distance | Heat control | Model TBD (e.g. HC-SR04-style: trigger pulse + echo timing via input capture) |
 | Joystick | Two analog inputs (ADC X/Y) | Direction commands spatula angle; center commands home | Home angle / deadband TBD |
 | Spatula motor and rotating arm | Actuator | Rotate spatula around the pan like a clock hand | One motor; type, feedback and mounting TBD |
-| Pivoting pan and horizontal handle bar | Player-operated mechanism | Allow pan lift / tilt | Lightweight laser-cut pan sized around a proposed 4×4-module display; physical dimensions TBD |
+| Pivoting pan and horizontal handle bar | Player-operated mechanism | Allow pan lift / tilt | Lightweight laser-cut pan sized around a 3–4–3-module display; physical dimensions TBD |
 | Pan-flip sensor (optional) | Input | Trigger optional flip animation | Angle threshold or handle-operated switch; return sensing TBD |
 | TREAT dispenser | Actuator | Reward at game end | Mechanism TBD |
 | Score LED panel (top left) | Display | Live score | Driver TBD (e.g. MAX7219 on SPI) |
 | Timer LED panel (top right) | Display | Elapsed time | Driver TBD |
-| Pan LED array | Display | Ingredient icons, swirl, flip animation, GAME OVER, timeout, attract | Proposed 4×4 modules (16 total), moving with pan; existing hardware comes in straight four-module strips |
+| Pan LED array | Display | Ingredient icons, swirl, flip animation, GAME OVER, timeout, attract | 3–4–3 centered rows (10 total), moving with pan; 24/32/24 pixels wide and 24 pixels high |
 | LED array heat bar | Display | Heat level via illuminated length | Reuse existing panels if suitable; layout / colors TBD |
 | Sound module | Audio | Sizzle (proportional), burnt sound | TBD |
 
 **Pin assignments are TBD** and come from the team’s KiCad schematic. The target chip is the 28-pin **PIC32MX170F256B**, so pins are tight. Displays should share one SPI bus if their drivers allow daisy-chaining.
 
-**Display size means modules, not inches:** a 4×4 arrangement uses 16 modules. Existing MAX7219 assemblies are straight strips of four; individual modules are also a purchase option. Confirm the available strip count, actual board dimensions and mechanical fit before buying or cutting. Final pan dimensions, material, thickness and loaded mass remain TBD; the lightweight intent does not yet establish the weight with displays installed.
+**Display size means modules, not inches:** the centered 3–4–3 arrangement uses 10 modules (640 LEDs) within a 32×24-pixel bounding canvas. Top/bottom rows have a 4-pixel inset on both sides. Three-module rows need individual modules or appropriately separable assemblies; do not assume four-module boards can be cut. Confirm the available strip count, actual board dimensions and mechanical fit before buying or cutting. Final pan dimensions, material, thickness and loaded mass remain TBD; the lightweight intent does not yet establish the weight with displays installed.
 
-The LED panels tilt with the pan; whether the spatula motor also tilts is still **TBD**. Allow cable movement at the pivot. Recheck the pin budget for both joystick axes, the flip sensor and any motor position feedback. Review display chain length and power for the proposed 16-module array.
+The LED panels tilt with the pan; whether the spatula motor also tilts is still **TBD**. Allow cable movement at the pivot. Recheck the pin budget for both joystick axes, the flip sensor and any motor position feedback. Review display chain length and power for the 10-module array.
 
 ---
 
@@ -303,7 +303,7 @@ Also print each service’s state transitions to the terminal for debugging.
 8. A more creative time display than plain digits.
 9. Heat-bar layout and visible burn warning, including the last ingredient burning.
 10. Pan-flip method: angle threshold or handle-operated switch; trigger position and return sequence. Define the animation and decide whether to award a bonus.
-11. Fit, available strip count and power for the proposed 4×4-module pan display; whether the spatula motor tilts with the pan; cable routing, movement stops and clearance from fingers and the spatula. The LEDs do tilt with the pan.
+11. Fit, available strip count and power for the 3–4–3-module pan display; whether the spatula motor tilts with the pan; cable routing, movement stops and clearance from fingers and the spatula. The LEDs do tilt with the pan.
 12. Whether lifting pauses stirring or heat scoring, and what counts as activity.
 
 ---

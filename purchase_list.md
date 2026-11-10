@@ -19,10 +19,11 @@ The course limit is $200 of team-funded materials at market value, excluding lab
 | Item | Status | Check |
 |---|---|---|
 | PIC32MX170F256B | Confirmed owned | Reuse the working core, programming connection and decoupling from Lab 2. |
-| MAX7219 displays | Confirmed owned; several | Lab 3 uses four 8×8 modules per 32×8 board. Count working boards and measure their dimensions. Allocate score, time, pan, and heat areas. |
+| MAX7219 displays | ☐ Availability pending (latest update) | Lab 3 uses four 8×8 modules per 32×8 board. Pan now needs 10 modules in centered 3–4–3 rows. Verify individual/separable modules for 3-module rows; allocate score, timer and heat separately. |
 | Ultrasonic sensor | Confirmed owned; several available | Identify the model and verify its supply and signal levels before wiring. |
 | Resistors and capacitors | Confirmed owned | Check needed values, capacitor types, voltage ratings and any motor bulk capacitance separately. |
 | Wiring / distribution | ✅ Provided by lab | Servo leads, switch terminals, power wire, terminal blocks, headers, heat-shrink and strain relief; select appropriate sizes and ratings for the final loads. |
+| MCP23S17 DIP-28 | ✅ Confirmed owned | Dedicated SPI2 digital I/O expander; also controls Finish LED through the buffer/MOSFET. See [pin map](hardware/docs/pin_map.md). No MCP23017 purchase needed. |
 | 74ACT244 | ✅ Confirmed owned | Reuse for 3.3-to-5 V display signals and possibly the ultrasonic trigger. Do not substitute a 74HC244 without checking input thresholds. |
 | SNAP programmer, USB-UART, breadboard, jumpers | Used in labs; inventory unconfirmed | Verify availability. Lab 3 uses a CP2102 USB-UART. These are development tools, not extra game controllers. |
 | 3.3 V / 5 V power hardware | Voltages confirmed | Read current ratings on BOTH the source and any breadboard regulator. A voltage label alone does not establish motor-driving capacity. |
@@ -57,7 +58,7 @@ This total estimates remaining purchases and assumes the existing ultrasonic sen
 
 - **Smaller spoon motor:** [FS90R, Pololu 2820](https://www.pololu.com/product/2820), $9.82, saves $14.53 if testing shows it can turn the lightweight spoon mechanism. FS90R is continuous rotation; FS90 is limited-angle positioning. They are not interchangeable for the intended motions.
 - **Extra dispenser actuator:** only if a linked single-servo mechanism cannot reliably separate one flexible pouch. Count the extra signal pin, peak current and budget.
-- **Input expansion:** reserve roughly $5 if the final pin map needs an [MCP23017](https://www.microchip.com/en-us/product/MCP23017) or equivalent. This is an optional proposal, not an existing component or committed architecture. Check the current data sheet; GPA7/GPB7 have input-use restrictions on MCP23017. Six switch inputs can use GPA0–GPA5.
+- **Input expansion:** ✅ Owned MCP23S17 DIP-28 selected for six switches and optional flip; no additional expander purchase planned.
 - **Color lighting:** optional aesthetic upgrade after the monochrome prototype works. No RGB matrix/strip is included in the budget.
 - **Power conversion:** determine whether any additional converter is needed after source current and motor peak currents are known. Wiring and distribution materials are provided by the lab. Do not buy a larger external supply based on this list.
 

@@ -35,7 +35,8 @@ the shim preserves them while putting editable registration in one place.
   RB2/RB3 branch in `terminal.c` is disabled (`USE_RB2_3` is not defined).
 - `LED_DEBUG` is commented out in `ES_Port.c`; enabling it reserves RB15.
 - Lab SPI setup used SCK1 RB14, SDO1 RA1, and SS1 RA0. That setup is **not called**
-  by the scaffold; the final project mappings remain TBD.
+  by the scaffold. [Pin map V2](../../hardware/docs/pin_map.md) retains these display
+  pins with manual SS and adds independent SPI2 for MCP23S17; initialization is pending.
 - Lab SPI1 SS-edge detection uses external interrupt flag INT4. Any active reuse
   must reserve that resource or replace the completion mechanism.
 

@@ -1,4 +1,4 @@
-# Power + PIC32 — P4
+# Power + PIC32 — P6
 
 [Schematic](../sheets/power_pic32.kicad_sch) · [Preview](../review/power_pic32/schematic.svg)
 
@@ -23,6 +23,6 @@ C4 is optional/DNP extra bulk capacitance. J2 is the lab adapter, **not the raw 
 
 `+3.3V`, `+5V_LOAD`, `+12V_LOAD` and `GNDREF` connect across sheets. Keep the breadboard regulator's 5 V output separate from the course 5 V supply. Route motor returns directly to distribution.
 
-**Pending:** inspect supply connectors/returns and simultaneous ratings; size protection and wiring; close current budgets. The 17 GPIO X marks mean allocation is deferred. Peripheral signals are not yet assigned to the MCU.
+**Pending:** inspect supply connectors/returns and simultaneous ratings; size protection and wiring; close current budgets. [Pin map V2](pin_map.md) assigns all 17 application GPIO, with independent SPI1/SPI2 buses. Firmware initialization is pending.
 
 Source: [Microchip DS60001168L, Table 3 and section 2](https://www.microchip.com/content/dam/mchp/documents/MCU32/ProductDocuments/DataSheets/PIC32MX1XX2XX283644-PIN_Datasheet_DS60001168L.pdf), Lab 2 core and the user's course power slide.

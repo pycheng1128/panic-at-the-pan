@@ -17,7 +17,7 @@ Requires Make, Python 3, XC32 and the PIC32MX Device Family Pack. Produces ELF/H
 | Folder | Purpose |
 |---|---|
 | `app/` | Startup and event checkers |
-| `config/` | Services, timers, constants and pending pin assignments |
+| `config/` | Services, timers, constants and hardware pin-map reference |
 | `services/` | Game, Ingredient, Heat, Stir, Score and Pan Display |
 | `drivers/` | Device interfaces, stubs and preserved lab drivers |
 | `vendor/es_framework/` | Course Events and Services framework |
@@ -25,7 +25,7 @@ Requires Make, Python 3, XC32 and the PIC32MX Device Family Pack. Produces ELF/H
 
 ## Before implementation
 
-- Finalize pins and calibration; UART/core-timer setup is inherited from the labs.
+- Implement [pin map V2](../hardware/docs/pin_map.md) and calibration; UART/core-timer setup is inherited from the labs.
 - Adapt the display driver's blocking SPI wait and fixed 32×8 buffer.
 - Review incomplete SPI APIs and the font bounds warning. Reused drivers are compiled but not called.
 - Unsupported service events currently halt the framework with `FailedRun`.

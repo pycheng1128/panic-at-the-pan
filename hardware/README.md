@@ -2,6 +2,8 @@
 
 [Open KiCad project](panic_at_the_pan_interfaces.kicad_pro). Double-click a module box in the overview, or use the Hierarchy Navigator.
 
+[Complete system schematic](review/overview/schematic.svg): one zoomable drawing with all five circuits and their system connections.
+
 | Module | Schematic | Notes |
 |---|---|---|
 | Power + PIC32 | [Open](sheets/power_pic32.kicad_sch) | [Read](docs/power_pic32.md) |
@@ -18,6 +20,6 @@
 
 The project and overview stay here as the main entry points. Local `.kicad_prl` settings are Git-ignored.
 
-**Draft:** resolve 20 required GPIO versus 17 available, final parts and the shared 5 V / 3 A budget before wiring. PIC32 programming works (user-reported); peripherals are not bench-tested.
+**Draft:** [Pin map V2](docs/pin_map.md) uses all 17 application GPIO. Confirm final parts and the shared 5 V / 3 A budget before wiring. PIC32 programming works (user-reported); peripherals are not bench-tested.
 
 [Previews / review](review/README.md) · [Integration decisions](docs/design_notes.md) · [Run checks](tools/README.md) · [Purchase list](../purchase_list.md)

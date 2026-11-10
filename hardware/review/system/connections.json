@@ -6,17 +6,17 @@
   },
   {
     "module": "power_pic32",
-    "connection_checks": 10,
+    "connection_checks": 28,
     "status": "passed"
   },
   {
     "module": "displays",
-    "connection_checks": 18,
+    "connection_checks": 21,
     "status": "passed"
   },
   {
     "module": "inputs",
-    "connection_checks": 28,
+    "connection_checks": 50,
     "status": "passed"
   },
   {
