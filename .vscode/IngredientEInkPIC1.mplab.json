@@ -1,0 +1,79 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/IngredientEInkPIC1/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "ingredient-eink-pic1",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/ingredient_eink",
+                    "${workspaceFolder}/firmware/bench/eink",
+                    "${workspaceFolder}/firmware/drivers/include",
+                    "${workspaceFolder}/firmware/pic1",
+                    "${workspaceFolder}/firmware/pic2"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections",
+                    "-Werror",
+                    "-DBENCH_PIC=1"
+                ],
+                "linker.heap-size": "0",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "ingredient-eink-pic1",
+            "files": [
+                "firmware/bench/ingredient_eink/BenchBoard.c",
+                "firmware/bench/ingredient_eink/BenchModel.c",
+                "firmware/bench/ingredient_eink/BenchWire.c",
+                "firmware/bench/ingredient_eink/BenchBoard.h",
+                "firmware/bench/ingredient_eink/BenchModel.h",
+                "firmware/bench/ingredient_eink/BenchWire.h",
+                "firmware/bench/ingredient_eink/pic1_main.c",
+                "firmware/bench/score_timer/ClockConfig.c",
+                "firmware/pic1/EInkAsync.h",
+                "firmware/drivers/include/EInkDisplay.h",
+                "firmware/bench/ingredient_eink/BenchCanvas.c",
+                "firmware/bench/ingredient_eink/BenchCanvas.h",
+                "firmware/bench/eink/IngredientSprites.h",
+                "firmware/pic1/EInkAsync.c",
+                "firmware/drivers/src/EInkDisplay.c"
+            ]
+        }
+    ]
+}

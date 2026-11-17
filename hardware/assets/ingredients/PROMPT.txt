@@ -1,0 +1,11 @@
+Use case: stylized-concept.
+Asset type: ONE cohesive ingredient icon sheet for Panic at the Pan, an embedded cooking game with an Adafruit 2.9-inch red/black/white e-paper screen. This is a visual concept sheet, not a photographed screen or hardware mockup.
+Create exactly FIVE original matching pixel-art ingredient icons in a single horizontal row, equally spaced and of similar visual weight. Left to right:
+1. PROTEIN: a simple thick cut of meat / steak with a recognizable red meat silhouette, black stepped outline and one simple white fat or bone detail. No chicken-specific shapes, no cooked meal.
+2. CARB: a single upright wheat ear with paired grains on a stalk. Recognizable wheat, not a tree or corn cob. Black stem and contours, selected red grains.
+3. VEGETABLES: a compact leafy vegetable and small carrot composition, readable as the general vegetable category. Strong leaf silhouette; black/white leaves and red carrot.
+4. SPICE: a squat pepper shaker with a clearly perforated black cap, white body containing a few black pepper granules and a small red band. No letters on the bottle.
+5. OIL: a round-bellied oil cruet with a handle and a long narrow pouring spout, one small red oil droplet. Its silhouette must be unmistakably different from the squat pepper shaker. Red oil fill, black contours, white highlights.
+Style: disciplined old-school pixel sprites, approximately 32x32 logical pixels per icon, enlarged with nearest-neighbor appearance. Square pixel blocks on a shared grid, bold 1-2 logical pixel black outlines, clean stepped edges, no subpixel or smooth curves. Simple readable forms, minimal internal details, purposeful negative space. Designed to be legible at a small physical size. No imitation of any particular existing asset.
+Composition: wide white canvas about 2.5:1, exactly one row of five icons with generous white margins and gaps, all fully visible and separated. Do not add labels, captions, title, frames, UI, grid lines or checkerboard. No text anywhere.
+Palette strictly pure white #FFFFFF, black #000000 and one flat red #C8102E. No gray, green, yellow, brown, gradients, shadows, glow, dithering, photographic texture, 3D or antialiasing. Opaque white background.

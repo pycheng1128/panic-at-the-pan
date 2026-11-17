@@ -16,32 +16,38 @@ ET.register_namespace('', SVG)
 ET.register_namespace('xlink', XLINK)
 ROOT_NAME = 'panic_at_the_pan_interfaces'
 SHEETS = [
-    ('power_pic32', '01 Power + PIC32 core', '01  POWER + PIC32', 'Core supply, ICSP, UART and all allocated PIC pins'),
-    ('inputs', '03 Inputs', '03  INPUTS + EXPANDER', 'Dedicated SPI2, switches, ADC, ultrasonic and Finish LED'),
-    ('displays', '02 Displays', '02  DISPLAYS', 'Dedicated SPI1, level shifting and centered 3-4-3 pan'),
-    ('actuators', '04 Actuators', '04  ACTUATORS', 'Proposed STEP/DIR driver, home switch and treat servo'),
-    ('audio', '05 Audio', '05  AUDIO', 'PWM filter, proposed amplifier, speaker and mute'),
+    ('power_pic32', '01 Power + PIC32 core', '01  POWER + PIC32', 'Two complete PIC cores, separate ICSP and crossed UART2 link'),
+    ('inputs', '03 Inputs', '03  INPUTS + EXPANDER', 'PIC2 SPI1 expander; main ADC; ultrasonic Core timer polling'),
+    ('displays', '02 Displays', '02  DISPLAYS', 'E-ink pan, tested 16 x 32 status display, planned 24 heat LEDs'),
+    ('actuators', '04 Actuators', '04  ACTUATORS', 'Selected S51 spoon servo; treat servo remains proposed'),
+    ('audio', '05 Audio', '05  AUDIO', 'PIC2 PWM, provisional filter, PAM8302 and 32 ohm speaker'),
 ]
 
 # These endpoints also define the labels on the connection map.
 SIGNALS = {
-    'DISPLAY_MOSI': ('U1.3', 'U2.4'),
-    'DISPLAY_SCK': ('U1.25', 'U2.2'),
-    'DISPLAY_SS': ('U1.2', 'U2.6'),
-    'EXPANDER_MOSI': ('U1.22', 'U11.13'),
-    'EXPANDER_MISO': ('U1.24', 'U11.14'),
-    'EXPANDER_SCK': ('U1.26', 'U11.12'),
-    'EXPANDER_SS': ('U1.17', 'U11.11'),
+    'PAN_DISPLAY_MOSI': ('U1.3', 'A1.MOSI'),
+    'PAN_DISPLAY_SCK': ('U1.25', 'A1.SCK'),
+    'PAN_DISPLAY_SS': ('U1.2', 'A1.ECS'),
+    'EINK_DC': ('U1.11', 'A1.DC'),
+    'EINK_RST': ('U1.18', 'A1.RST'),
+    'EINK_BUSY': ('U1.23', 'A1.BUSY'),
+    'STATUS_DISPLAY_MOSI': ('U1.22', 'U2.13'),
+    'STATUS_DISPLAY_SCK': ('U1.26', 'U2.11'),
+    'STATUS_DISPLAY_SS': ('U1.24', 'U2.15'),
+    'EXPANDER_MOSI': ('U4.3', 'U11.13'),
+    'EXPANDER_MISO': ('U4.22', 'U11.14'),
+    'EXPANDER_SCK': ('U4.25', 'U11.12'),
+    'EXPANDER_SS': ('U4.2', 'U11.11'),
+    'MAIN_TO_SENSOR': ('U1.21', 'U4.17', 'J8.2', 'J9.3'),
+    'SENSOR_TO_MAIN': ('U4.21', 'U1.17', 'J9.2', 'J8.3'),
     'JOY_X_ADC': ('U1.6', 'J21.3'),
     'JOY_Y_ADC': ('U1.7', 'J21.4'),
-    'US_TRIG': ('U1.23', 'U10.2'),
-    'US_ECHO_3V3': ('U1.9', 'J23.2'),
-    'SPATULA_HOME': ('U1.21', 'SW40.1'),
-    'SPATULA_STEP': ('U1.12', 'U20.STEP'),
-    'SPATULA_DIR': ('U1.11', 'U20.DIR'),
-    'SPATULA_WAKE': ('U1.18', 'U20.nSLEEP'),
+    'US_TRIG': ('U4.6', 'U10.8'),
+    'US_ECHO_3V3': ('U4.7', 'J23.2'),
+    'SPOON_PWM': ('U1.12', 'U2.17', 'R40.2'),
+    'SPOON_PWM_5V': ('U2.3', 'M20.SIG'),
     'TREAT_PWM': ('U1.14', 'U21.2'),
-    'AUDIO_PWM': ('U1.10', 'R60.1'),
+    'AUDIO_PWM': ('U4.26', 'R60.1'),
 }
 
 
@@ -92,9 +98,11 @@ def checked_netlist(path):
     # Supporting connections shown in the map must remain actual electrical nets.
     for endpoints in [
         ['U11.1', 'U2.8', 'R36.1'], ['U2.12', 'R27.1'], ['R27.2', 'Q10.2'],
-        ['U11.27', 'J24.1'], ['U11.9', 'U1.13', 'U1.28'],
-        ['J4.1', 'U2.20', 'U30.VIN'], ['J7.1', 'U20.VMOT'],
-        ['U1.8', 'U11.10', 'Q10.1'],
+        ['U11.27', 'J24.1'], ['U11.28', 'SW27.2', 'R37.2', 'J26.1'],
+        ['R37.1', 'U11.9'], ['SW27.1', 'U11.10', 'J26.2'],
+        ['U11.9', 'U1.13', 'U1.28', 'U4.13', 'U4.28', 'A1.VIN'],
+        ['J4.1', 'U2.20', 'U30.VIN', 'M20.V+'],
+        ['U1.8', 'U11.10', 'Q10.1', 'A1.GND'],
     ]:
         values = [nets.get(pin) for pin in endpoints]
         if None in values or len(set(values)) != 1:
@@ -112,54 +120,74 @@ def block(parent, x, y, w, h, heading, body, color='#233246', fill='#f7f9fc'):
 
 
 def connection_map(parent):
-    """Readable functional routing; detailed pin circuitry is in the five panels."""
+    """Two controllers; UART coordinates game state without sharing SPI wires."""
     blue, teal, grey = '#245ec4', '#007f79', '#53627a'
-    block(parent, 25, 20, 1150, 90, 'POWER DISTRIBUTION', [
-        '12 V / 5 A: breadboard regulator -> 3.3 V logic (~100 mA allowance); separate 12 V motor branch.',
-        '5 V / 3 A: shared display / buffer / sensor / servo / audio rail. All modules share GNDREF.',
+    block(parent, 25, 15, 1150, 95, 'POWER DISTRIBUTION', [
+        '5 V / 3 A shared display / sensor / servo / audio rail. 12 V / 5 A reserved for future loads.',
+        '3.3 V: both PICs + MCP + joystick + E-ink VIN. ~100 mA regulator budget UNVERIFIED. Common GND.',
     ], color='#9a4a22', fill='#fff8f1')
-
-    block(parent, 390, 150, 310, 645, 'U1  PIC32MX170F256B', [
-        '28-pin DIP / 3.3 V',
-        '17 / 17 application GPIO allocated',
-    ], fill='#edf2f8')
-    text(parent, 414, 285, 'SPI1  ->  displays', 20, blue, 700)
-    text(parent, 414, 420, 'SPI2  <->  expander', 20, teal, 700)
-    lines(parent, 414, 485, ['Analog inputs stay on PIC.', 'Timed signals stay on PIC.', 'Game logic coordinates both buses.'], 16)
-    lines(parent, 414, 635, ['SNAP: pins 1 / 4 / 5', 'UART: TX 16 / RX 15', 'VDD 13; AVDD 28', 'GND 8 / 19 / 27; VCAP 20'], 16)
-    text(parent, 414, 770, 'Signal pin numbers refer to PIC pins.', 15, '#4a596b')
-
-    block(parent, 25, 175, 265, 105, 'JOYSTICK', ['X: pin 6 / AN4', 'Y: pin 7 / AN5; 0-3.3 V'])
-    path(parent, [(290, 230), (390, 230)], grey)
-    text(parent, 340, 216, 'ADC', 16, grey, anchor='middle')
-
-    block(parent, 25, 330, 265, 150, 'ULTRASONIC', ['TRIG: pin 23 -> U10 buffer', 'ECHO: divider -> pin 9', 'Sensor model remains TBD.'])
-    path(parent, [(390, 375), (290, 375)], grey)
-    path(parent, [(290, 440), (390, 440)], grey)
-    text(parent, 340, 360, 'TRIG', 15, grey, anchor='middle')
-    text(parent, 340, 426, 'ECHO', 15, grey, anchor='middle')
-
-    block(parent, 25, 540, 265, 95, 'SPATULA HOME', ['Reference switch -> pin 21'])
-    path(parent, [(290, 588), (390, 588)], grey)
-
-    block(parent, 25, 690, 265, 105, 'FLIP RESERVED', ['MCP GPA6 / pin 27', 'Active-low contact; optional.'], teal, '#eef9f7')
-
-    block(parent, 820, 150, 355, 135, 'SPI1 / DISPLAYS', ['MOSI 3; SCK 25; SS 2', '74ACT244 -> 10 pan modules', 'Centered 3-4-3 + score/timer/heat'], blue, '#eff4ff')
-    path(parent, [(700, 235), (820, 235)], blue)
-    text(parent, 760, 219, 'SPI1', 18, blue, 700, 'middle')
-
-    block(parent, 820, 320, 355, 235, 'SPI2 / MCP23S17', ['MOSI 22; MISO 24; SCK 26; SS 17', 'GPA0-4: five ingredients', 'GPA5: Finish switch', 'GPA6: reserved flip input', 'GPB0 -> U2 8->12 -> 2N7000', '                         -> Finish LED'], teal, '#eef9f7')
-    path(parent, [(700, 395), (820, 395)], teal)
-    path(parent, [(820, 425), (700, 425)], teal)
-    text(parent, 760, 380, 'SPI2', 18, teal, 700, 'middle')
-
-    block(parent, 820, 590, 355, 110, 'ACTUATORS', ['STEP 12 / DIR 11 / WAKE 18', 'Treat PWM: pin 14 / OC2'], grey)
-    path(parent, [(700, 635), (820, 635)], grey)
-
-    block(parent, 820, 730, 355, 65, 'AUDIO PWM: PIN 10 / OC3', [], grey)
-    path(parent, [(700, 762), (820, 762)], grey)
-    path(parent, [(155, 795), (155, 818), (1190, 818), (1190, 449), (1175, 449)], teal, dashed=True)
-    # The detailed circuit panels below resolve every local connector/component.
+    block(parent, 25, 150, 520, 245, 'U1  MAIN PIC32MX170F256B', [
+        'Game state; Finish after 30 s cooking; all displays',
+        'SPI1 pan: MOSI 3 / SCK 25 / SS 2',
+        'SPI2 status: MOSI 22 / SCK 26 / SS 24',
+        'Joystick ADC: 6 + 7; S51 spoon PWM: pin 12',
+        'E-ink D/C 11, RST 18, BUSY 23; treat PWM 14',
+        'UART2 TX 21 / RX 17; pins 9 + 10 spare',
+        'Tested PIC1 physical pin assignments preserved.',
+    ], blue, '#eff4ff')
+    block(parent, 655, 150, 520, 245, 'U4  PIC2 / SENSOR + AUDIO', [
+        'Ultrasonic + audio + switches + Finish lamp',
+        'SPI1 MCP: MOSI 3 / MISO 22 / SCK 25 / SS 2',
+        'TRIG pin 6; ECHO pin 7; Core timer polling',
+        'Audio pin 26: OC1 / Timer2 PWM + Timer3 samples',
+        'UART2 TX 21 / RX 17; SPI2 unused',
+        'Debug TX pin 11, 9600 baud; 8 spare GPIO',
+        'Both PICs retain separate ICSP and UART1 debug.',
+    ], teal, '#eef9f7')
+    path(parent, [(545, 230), (655, 230)], grey)
+    path(parent, [(655, 275), (545, 275)], grey)
+    text(parent, 600, 217, 'UART2', 16, grey, 700, 'middle')
+    text(parent, 600, 307, '3.3 V', 15, grey, anchor='middle')
+    block(parent, 25, 440, 245, 165, 'PAN / SPI1', [
+        'Adafruit 2.9in E-ink',
+        '296 x 128, 13-pin board',
+        'Direct 3.3 V, no buffer',
+        'IL0373 profile tested',
+    ], blue, '#eff4ff')
+    block(parent, 300, 440, 245, 165, 'STATUS / SPI2', [
+        'U2: 11->9, 13->7, 15->5',
+        '2 stacked strips, 8 drivers',
+        '16 x 32: labels + values',
+        'U3 heat is a future 9th',
+    ], blue, '#eff4ff')
+    path(parent, [(145, 395), (145, 440)], blue)
+    path(parent, [(420, 395), (420, 440)], blue)
+    block(parent, 25, 660, 520, 125, 'MAIN: S51 SPOON + TREAT', [
+        'Spoon: PIC1.12 / OC4 -> U2 17/3 -> S51 signal.',
+        '50 Hz / Timer2; treat may share after integration.',
+        '5 V servo power, common GND; calibrate travel.',
+    ], grey)
+    block(parent, 655, 440, 305, 235, 'U11 / MCP23S17', [
+        'GPA0-4: ingredient switches',
+        'GPA5: Finish switch',
+        'GPA6: reserved flip contact',
+        'GPA7: Start button (SW27)',
+        'GPB0 -> U2 8->12 -> Q10',
+        'Q10 -> separate Finish lamp',
+        'Sensor reports states to main.',
+        'Main commands lamp over UART.',
+    ], teal, '#eef9f7')
+    block(parent, 985, 440, 190, 155, 'ULTRASONIC', [
+        'TRIG -> 5 V buffer',
+        'ECHO -> divider',
+        '-> PIC2 GPIO pin 7',
+        'HC-SR04 type; verify.',
+    ], teal, '#eef9f7')
+    path(parent, [(805, 395), (805, 440)], teal)
+    path(parent, [(1080, 395), (1080, 440)], teal)
+    block(parent, 655, 715, 520, 70, 'LINK LOSS / RESTART', [
+        'Lamp OFF / audio mute on link loss: firmware TODO.',
+    ], grey)
 
 
 def embedded_sheet(parent, source, x, y, width, height, prefix):
@@ -189,14 +217,14 @@ def compose(export_dir, netlist, destination, check_count):
     export_dir, destination = Path(export_dir), Path(destination)
     nets = checked_netlist(netlist)
     root = ET.Element(f'{{{SVG}}}svg', {'version': '1.1', 'width': '3720', 'height': '2135', 'viewBox': '0 0 3720 2135', 'role': 'img', 'aria-labelledby': 'overview-title overview-desc'})
-    element(root, 'title', {'id': 'overview-title'}, 'Panic at the Pan — complete system schematic, pin map V2')
-    element(root, 'desc', {'id': 'overview-desc'}, 'One self-contained vector drawing: a system connection map and the five complete KiCad circuit sheets. SPI1 and SPI2 are electrically separate. Repeated signal and power labels join the circuit panels. Proposed components and unverified power capacity remain marked.')
-    element(root, 'metadata', text=json.dumps({'pin_map': 'V2', 'source': 'native KiCad hierarchy and checked netlist', 'module_count': len(SHEETS), 'application_signals': {name: {'net': nets[pins[0]], 'pins': pins} for name, pins in SIGNALS.items()}}))
+    element(root, 'title', {'id': 'overview-title'}, 'Panic at the Pan — system schematic, confirmed hardware update')
+    element(root, 'desc', {'id': 'overview-desc'}, 'One self-contained vector drawing: a system connection map and the five complete KiCad circuit sheets. Main SPI1 pan, main SPI2 status and sensor SPI1 expander are electrically separate. Repeated signal and power labels join the circuit panels. Proposed components and unverified power capacity remain marked.')
+    element(root, 'metadata', text=json.dumps({'pin_map': 'Confirmed hardware 2026-11-14', 'source': 'native KiCad hierarchy and checked netlist', 'module_count': len(SHEETS), 'application_signals': {name: {'net': nets[pins[0]], 'pins': pins} for name, pins in SIGNALS.items()}}))
     rect(root, 0, 0, 3720, 2135, '#edf1f5', 'none', 0)
     text(root, 40, 63, 'PANIC AT THE PAN', 39, '#13263c', 700)
-    text(root, 40, 101, 'COMPLETE SYSTEM SCHEMATIC  /  PIN MAP V2  /  09 NOV 2026', 22, '#435975')
-    text(root, 3680, 58, 'SPI1: DISPLAYS    |    SPI2: EXPANDER', 23, '#13263c', 700, 'end')
-    text(root, 3680, 94, f'{check_count} connection checks + ERC • schematic review; no bench validation', 18, '#52627a', anchor='end')
+    text(root, 40, 101, 'CONFIRMED HARDWARE UPDATED  /  TESTED PIC1 PINS PRESERVED  /  14 NOV 2026', 22, '#435975')
+    text(root, 3680, 58, 'TWO PIC32s    |    THREE SEPARATE SPI BUSES', 23, '#13263c', 700, 'end')
+    text(root, 3680, 94, f'{check_count} connection checks + ERC • integrated system test pending', 18, '#52627a', anchor='end')
 
     positions = [(30, 135), (1260, 135), (2490, 135), (30, 1085), (1260, 1085), (2490, 1085)]
     for index, (x, y) in enumerate(positions):
@@ -215,7 +243,7 @@ def compose(export_dir, netlist, destination, check_count):
             embedded_sheet(root, source, x+8, y+76, 1184, 837, module)
     text(root, 40, 2044, 'READING THE DRAWING', 19, '#13263c', 700)
     text(root, 40, 2072, 'Identical global net labels connect across panels; identical local labels connect within a panel. Zoom in for component values and physical pin numbers.', 19, '#435975')
-    text(root, 40, 2102, 'STILL TBD: motor/servo/sensor/audio parts, Finish lamp + R29, connector details and measured power budget. Firmware initialization is not yet implemented.', 19, '#83502b')
+    text(root, 40, 2102, 'TODO: treat actuator, heat LEDs/driver integration, Finish lamp + R29, E-ink refresh policy, UART2 integration, sensor/filter verification and measured power budgets.', 19, '#83502b')
     # Reject external images: the deliverable must remain portable and vector-only.
     if any(item.tag == f'{{{SVG}}}image' for item in root.iter()):
         raise ValueError('Overview contains a raster or external image')

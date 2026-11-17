@@ -1,0 +1,75 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/JoystickServoBench_2/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "joystick-servo-bench-2",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/joystick_servo_2",
+                    "${workspaceFolder}/firmware/drivers/include",
+                    "${workspaceFolder}/firmware/drivers/reused"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections"
+                ],
+                "linker.heap-size": "1024",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "joystick-servo-bench-2",
+            "files": [
+                "firmware/bench/joystick_servo_2/main.c",
+                "firmware/bench/joystick_servo_2/Follower.c",
+                "firmware/bench/score_timer/ClockConfig.c",
+                "firmware/drivers/src/JoystickADC.c",
+                "firmware/drivers/src/SpoonServo.c",
+                "firmware/drivers/src/ScoreTimerDisplay.c",
+                "firmware/drivers/src/StatusDisplaySPI.c",
+                "firmware/drivers/reused/FontStuff.c",
+                "firmware/bench/joystick_servo_2/BenchConfig.h",
+                "firmware/bench/joystick_servo_2/Follower.h",
+                "firmware/drivers/include/JoystickADC.h",
+                "firmware/drivers/include/SpoonServo.h",
+                "firmware/drivers/include/ScoreTimerDisplay.h",
+                "firmware/drivers/include/StatusDisplaySPI.h",
+                "firmware/drivers/reused/FontStuff.h"
+            ]
+        }
+    ]
+}

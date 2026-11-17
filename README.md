@@ -2,7 +2,7 @@
 
 ME218a · Team 12. A PIC32 cooking arcade: select ingredients, control heat with a hovering hand, and stir with a joystick.
 
-**Status:** firmware scaffold builds; gameplay and hardware drivers are unfinished. KiCad includes an overview and a detailed Power + PIC32 draft.
+**Status:** integrated PIC1/PIC2 firmware builds and host state-machine tests pass; joint hardware validation and gameplay calibration remain pending. Existing hardware benches remain separate checkpoints.
 
 ## Start here
 

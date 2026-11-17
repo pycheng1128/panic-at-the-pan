@@ -1,5 +1,14 @@
 .DS_Store
 
+# MPLAB-generated bench build files and machine-local programmer selection.
+/_build/ScoreTimerBench/
+/out/ScoreTimerBench/
+/cmake/ScoreTimerBench/*
+!/cmake/ScoreTimerBench/default/
+/cmake/ScoreTimerBench/default/*
+!/cmake/ScoreTimerBench/default/user.cmake
+*.mplab-local.json
+
 # Local reference datasheets (not committed).
 /datasheet/
 
@@ -14,3 +23,18 @@ __pycache__/
 # KiCad netlist export records absolute local source/library paths.
 # Regenerate with hardware/tools/shared/review.py when needed.
 /hardware/review/**/*.net.xml
+
+.generated_files/
+build/
+dist/
+nbproject/
+Makefile*
+# Hand-written firmware build recipes are source, not generated MPLAB files.
+!firmware/**/Makefile
+Package-*
+private/
+_build/
+!cmake/**/user.cmake
+cmake/**/.generated/*
+cmake/**/CMake*
+out/

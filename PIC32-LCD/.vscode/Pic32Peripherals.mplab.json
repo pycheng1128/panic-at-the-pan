@@ -1,0 +1,215 @@
+{
+  "version": "1.9",
+  "configurations": [
+    {
+      "name": "Display_UC8151D",
+      "id": "conf1",
+      "device": "PIC32MX170F256B",
+      "imagePath": "./build/firmware/Display_UC8151D.elf",
+      "packs": [
+        {
+          "name": "PIC32MX_DFP",
+          "vendor": "Microchip",
+          "version": "1.7.380"
+        }
+      ],
+      "fileSet": "Display_UC8151D",
+      "toolchain": "default-XC32"
+    },
+    {
+      "name": "Ultrasonic_HCSR04",
+      "id": "conf2",
+      "device": "PIC32MX170F256B",
+      "imagePath": "./build/firmware/Ultrasonic_HCSR04.elf",
+      "packs": [
+        {
+          "name": "PIC32MX_DFP",
+          "vendor": "Microchip",
+          "version": "1.7.380"
+        }
+      ],
+      "fileSet": "Ultrasonic_HCSR04",
+      "toolchain": "default-XC32"
+    },
+    {
+      "name": "LCD_Bench",
+      "id": "conf3",
+      "device": "PIC32MX170F256B",
+      "imagePath": "./build/firmware/LCD_Bench.elf",
+      "packs": [
+        {
+          "name": "PIC32MX_DFP",
+          "vendor": "Microchip",
+          "version": "1.7.380"
+        }
+      ],
+      "fileSet": "LCD_Bench",
+      "toolchain": "default-XC32"
+    },
+    {
+      "name": "Display_Dual",
+      "id": "conf4",
+      "device": "PIC32MX170F256B",
+      "imagePath": "./build/firmware/Display_Dual.elf",
+      "packs": [
+        {
+          "name": "PIC32MX_DFP",
+          "vendor": "Microchip",
+          "version": "1.7.380"
+        }
+      ],
+      "fileSet": "Display_Dual",
+      "toolchain": "default-XC32"
+    }
+  ],
+  "propertyGroups": [
+    {
+      "name": "default-XC32",
+      "type": "toolchain",
+      "provider": "microchip.toolchains:xc32@6.00",
+      "properties": {}
+    }
+  ],
+  "fileSets": [
+    {
+      "name": "Display_UC8151D",
+      "files": [
+        {
+          "include": "src/DeviceConfig.c"
+        },
+        {
+          "include": "src/board.h"
+        },
+        {
+          "include": "src/display.c"
+        },
+        {
+          "include": "src/heat_audio.c"
+        },
+        {
+          "include": "src/heat_audio.h"
+        },
+        {
+          "include": "src/sizzle.h"
+        },
+        {
+          "include": "src/ultrasonic.h"
+        },
+        {
+          "include": "src/ultrasonic.c"
+        },
+        {
+          "include": "src/display_spi.h"
+        },
+        {
+          "include": "src/sizzle.h"
+        }
+      ]
+    },
+    {
+      "name": "Ultrasonic_HCSR04",
+      "files": [
+        {
+          "include": "src/DeviceConfig.c"
+        },
+        {
+          "include": "src/board.h"
+        },
+        {
+          "include": "src/ultrasonic.c"
+        },
+        {
+          "include": "src/ultrasonic.h"
+        },
+        {
+          "include": "src/ultrasonic_main.c"
+        }
+      ]
+    },
+    {
+      "name": "LCD_Bench",
+      "files": [
+        {
+          "include": "src/DeviceConfig.c"
+        },
+        {
+          "include": "src/board.h"
+        },
+        {
+          "include": "src/heat_audio.c"
+        },
+        {
+          "include": "src/heat_audio.h"
+        },
+        {
+          "include": "src/sizzle.h"
+        },
+        {
+          "include": "src/display_spi.h"
+        },
+        {
+          "include": "src/lcd_bench.c"
+        },
+        {
+          "include": "src/st7789.c"
+        },
+        {
+          "include": "src/st7789.h"
+        },
+        {
+          "include": "src/heat_lcd.c"
+        },
+        {
+          "include": "src/heat_lcd.h"
+        }
+      ]
+    },
+    {
+      "name": "Display_Dual",
+      "files": [
+        {
+          "include": "src/DeviceConfig.c"
+        },
+        {
+          "include": "src/board.h"
+        },
+        {
+          "include": "src/display.c"
+        },
+        {
+          "include": "src/heat_audio.c"
+        },
+        {
+          "include": "src/heat_audio.h"
+        },
+        {
+          "include": "src/sizzle.h"
+        },
+        {
+          "include": "src/ultrasonic.h"
+        },
+        {
+          "include": "src/ultrasonic.c"
+        },
+        {
+          "include": "src/display_spi.h"
+        },
+        {
+          "include": "src/sizzle.h"
+        },
+        {
+          "include": "src/st7789.c"
+        },
+        {
+          "include": "src/st7789.h"
+        },
+        {
+          "include": "src/heat_lcd.c"
+        },
+        {
+          "include": "src/heat_lcd.h"
+        }
+      ]
+    }
+  ]
+}

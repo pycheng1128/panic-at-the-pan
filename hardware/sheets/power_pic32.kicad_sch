@@ -1,11 +1,17 @@
 (kicad_sch
-(version 20250114)
-(generator "eeschema")
-(uuid c08cb373-4c48-57ad-a061-07fd19e4c49e)
-(paper "A3")
-(title_block (title "Power + PIC32 core") (date "2026-11-09") (rev "P6") (company "ME218a Team 12")
-(comment 1 "Lab-style core; course power ratings provisional pending hardware inspection."))
-(lib_symbols (symbol "Core:PIC32MX170F256B"
+	(version 20250114)
+	(generator "eeschema")
+	(uuid c08cb373-4c48-57ad-a061-07fd19e4c49e)
+	(paper "A3")
+	(title_block
+		(title "Power + PIC32 core")
+		(date "2026-11-14")
+		(rev "V3 + S51")
+		(company "ME218a Team 12")
+		(comment 1 "Lab-style core; course power ratings provisional pending hardware inspection.")
+	)
+	(lib_symbols
+		(symbol "Core:PIC32MX170F256B"
 			(pin_names
 				(offset 1.016)
 			)
@@ -575,18 +581,1221 @@
 				)
 			)
 			(embedded_fonts no)
-		)(symbol "Core:C"
-		(pin_numbers
-			(hide yes)
 		)
-		(pin_names
-			(offset 0.254)
+		(symbol "Core:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
 		)
-		(exclude_from_sim no)
+		(symbol "Core:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:Conn_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02"
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Conn_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:Conn_01x03"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x03"
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Conn_01x03_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:Conn_01x05"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x05"
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Conn_01x05_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:PWR_FLAG"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 1.27)
+						(xy -1.016 1.905)
+						(xy 0 2.54)
+						(xy 1.016 1.905)
+						(xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:+3.3V"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "+3.3V"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "+3.3V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+3.3V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Core:GNDREF"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "GNDREF"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GNDREF\" , reference supply ground"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "GNDREF_0_1"
+				(polyline
+					(pts
+						(xy -0.635 -1.905)
+						(xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.127 -2.54)
+						(xy 0.127 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -1.27)
+						(xy 0 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GNDREF_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(embedded_fonts no)
+	(text "01  POWER + TWO PIC32 CONTROLLERS"
+		(at 15.24 15.24 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left)
+		)
+		(uuid 77fd7a9e-cff2-442d-a4be-20f1a02994f8)
+	)
+	(text "PIC2 UPDATE | U1 main: game, displays and motion. U4: ultrasonic + MCP23S17 + audio. Common 3.3 V logic and GND."
+		(at 15.24 22.86 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid ba18c3cb-0b06-41b0-9eb0-287c68b3285b)
+	)
+	(symbol
+		(lib_id "Core:PIC32MX170F256B")
+		(at 111.76 86.36 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "C"
-			(at 0.635 2.54 0)
+		(dnp no)
+		(uuid af07715b-961a-4d6a-86da-8ad74f44f9a1)
+		(property "Reference" "U1"
+			(at 90.17 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -594,8 +1803,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C"
-			(at 0.635 -2.54 0)
+		(property "Value" "PIC32MX170F256B"
+			(at 90.17 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -603,1410 +1812,3106 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 0.9652 -3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "cap capacitor"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_fp_filters" "C_*"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "C_0_1"
-			(polyline
-				(pts
-					(xy -2.032 0.762) (xy 2.032 0.762)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.032 -0.762) (xy 2.032 -0.762)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "U1")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "C_1_1"
-			(pin passive line
-				(at 0 3.81 270)
-				(length 2.794)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
+	)
+	(text "MAIN PIC32 / 3.3 V"
+		(at 40.64 33.02 0)
+		(effects
+			(font
+				(size 1.8 1.8)
 			)
-			(pin passive line
-				(at 0 -3.81 90)
-				(length 2.794)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
+			(justify left)
 		)
-		(embedded_fonts no)
-	)(symbol "Core:R"
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 0)
-		)
-		(exclude_from_sim no)
+		(uuid f659e725-f87f-4539-9a73-333c73c74ffd)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 72.39 68.58 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "R"
-			(at 2.032 0 90)
+		(dnp no)
+		(uuid 6923f60e-44dc-4c6d-b39e-824e7cfcc7b4)
+		(property "Reference" "C1"
+			(at 55.88 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "R"
-			(at 0 0 90)
+		(property "Value" "100n"
+			(at 55.88 68.58 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at -1.778 0 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "R res resistor"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_fp_filters" "R_*"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "R_0_1"
-			(rectangle
-				(start -1.016 -2.54)
-				(end 1.016 2.54)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C1")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "R_1_1"
-			(pin passive line
-				(at 0 3.81 270)
-				(length 1.27)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 -3.81 90)
-				(length 1.27)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
+	)
+	(wire
+		(pts
+			(xy 85.09 64.77)
+			(xy 72.39 64.77)
 		)
-		(embedded_fonts no)
-	)(symbol "Core:Conn_01x02"
-		(pin_names
-			(offset 1.016)
-			(hide yes)
+		(stroke
+			(width 0)
+			(type default)
 		)
-		(exclude_from_sim no)
+		(uuid f1da94d6-9809-4a76-8a42-6ba1adf7ea5b)
+	)
+	(wire
+		(pts
+			(xy 72.39 64.77)
+			(xy 67.31 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 7fdaed39-700a-4c31-9d17-03855c00263f)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 67.31 64.77 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 83dc9502-d9fa-4d1f-9ce2-8d646b9ed820)
+	)
+	(wire
+		(pts
+			(xy 85.09 72.39)
+			(xy 72.39 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 04448f27-e69a-4ae5-bfa0-55e1ce4dddf3)
+	)
+	(wire
+		(pts
+			(xy 72.39 72.39)
+			(xy 67.31 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6dcce5fd-e643-4185-ac52-d17475ccfa3c)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 67.31 72.39 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid adcf0429-48f9-4cbf-94c5-ddf1a16355b7)
+	)
+	(junction
+		(at 72.39 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 46d49c10-8071-4880-b385-f2a860c42a8a)
+	)
+	(junction
+		(at 72.39 72.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid cb8d498e-b144-4de6-860e-d6f0ed2dc8dc)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 72.39 105.41 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "J"
-			(at 0 2.54 0)
+		(dnp no)
+		(uuid 098fb2f0-6f92-475d-b9d7-2a92502e2ee1)
+		(property "Reference" "C2"
+			(at 55.88 102.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "Conn_01x02"
-			(at 0 -5.08 0)
+		(property "Value" "100n"
+			(at 55.88 105.41 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "connector"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_fp_filters" "Connector*:*_1x??_*"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "Conn_01x02_1_1"
-			(rectangle
-				(start -1.27 1.27)
-				(end 1.27 -3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 3.81)
-				(name "Pin_1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 3.81)
-				(name "Pin_2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C2")
+					(unit 1)
 				)
 			)
 		)
-		(embedded_fonts no)
-	)(symbol "Core:Conn_01x03"
-		(pin_names
-			(offset 1.016)
-			(hide yes)
+	)
+	(wire
+		(pts
+			(xy 85.09 101.6)
+			(xy 72.39 101.6)
 		)
-		(exclude_from_sim no)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4f4f2196-d46e-4114-9c48-ad9c38d35c24)
+	)
+	(wire
+		(pts
+			(xy 72.39 101.6)
+			(xy 67.31 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 81b399c2-58bd-4767-b7a4-9a0d69a98599)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 67.31 101.6 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid a845a46c-1ce0-4d0b-b5eb-304f530e9ba7)
+	)
+	(wire
+		(pts
+			(xy 85.09 109.22)
+			(xy 72.39 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 7a56f6eb-0c3d-4b3c-9451-3e70b47779fc)
+	)
+	(wire
+		(pts
+			(xy 72.39 109.22)
+			(xy 67.31 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6ca94eb6-80c6-474e-8afe-6338ae16aad1)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 67.31 109.22 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 782be0be-f06c-4052-a2ba-94fe51b17fd2)
+	)
+	(junction
+		(at 72.39 101.6)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 36834d79-3a21-4225-9b64-56ff6d763c3f)
+	)
+	(junction
+		(at 72.39 109.22)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 573acf87-2a47-47c8-b4e5-90dad2f9820b)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 102.87 127 270)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "J"
-			(at 0 5.08 0)
+		(dnp no)
+		(uuid de1846af-be61-4f0d-b878-1ae5c8c5768f)
+		(property "Reference" "C3"
+			(at 109.22 127 270)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Value" "Conn_01x03"
-			(at 0 -5.08 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
+		(property "Value" "10u / >=6.3V"
+			(at 109.22 129.54 270)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "connector"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_fp_filters" "Connector*:*_1x??_*"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "Conn_01x03_1_1"
-			(rectangle
-				(start -1.27 3.81)
-				(end 1.27 -3.81)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start -1.27 2.667)
-				(end 0 2.413)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 3.81)
-				(name "Pin_1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 3.81)
-				(name "Pin_2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 3.81)
-				(name "Pin_3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C3")
+					(unit 1)
 				)
 			)
 		)
-		(embedded_fonts no)
-	)(symbol "Core:Conn_01x05"
-		(pin_names
-			(offset 1.016)
-			(hide yes)
+	)
+	(wire
+		(pts
+			(xy 106.68 119.38)
+			(xy 106.68 127)
 		)
-		(exclude_from_sim no)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4fcb9f4b-debe-46e3-8ced-84e7e7a0cbcf)
+	)
+	(wire
+		(pts
+			(xy 99.06 119.38)
+			(xy 99.06 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 64e206a0-ccac-4a91-bf51-668e1719712a)
+	)
+	(wire
+		(pts
+			(xy 99.06 127)
+			(xy 99.06 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 3d5e8a47-4ece-4cf6-8eaa-c5acd0afb40f)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 99.06 132.08 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 45546fd7-1ed0-46ff-b13c-cc870087e114)
+	)
+	(junction
+		(at 99.06 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 843bd5d9-d868-44a7-9d8a-a8bc6c339d90)
+	)
+	(label "MAIN_VCAP"
+		(at 106.68 123.19 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 7d7b1bfa-ae26-486b-a3c0-572153de5732)
+	)
+	(symbol
+		(lib_id "Core:R")
+		(at 137.16 53.34 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "J"
-			(at 0 7.62 0)
+		(dnp no)
+		(uuid 5faecc16-2245-455f-bc71-26ce59bf673f)
+		(property "Reference" "R1"
+			(at 140.97 50.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "Conn_01x05"
-			(at 0 -7.62 0)
+		(property "Value" "10k"
+			(at 140.97 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "connector"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_fp_filters" "Connector*:*_1x??_*"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "Conn_01x05_1_1"
-			(rectangle
-				(start -1.27 6.35)
-				(end 1.27 -6.35)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(rectangle
-				(start -1.27 5.207)
-				(end 0 4.953)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 2.667)
-				(end 0 2.413)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 0.127)
-				(end 0 -0.127)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -2.413)
-				(end 0 -2.667)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start -1.27 -4.953)
-				(end 0 -5.207)
-				(stroke
-					(width 0.1524)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(pin passive line
-				(at -5.08 5.08 0)
-				(length 3.81)
-				(name "Pin_1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 2.54 0)
-				(length 3.81)
-				(name "Pin_2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 0 0)
-				(length 3.81)
-				(name "Pin_3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 3.81)
-				(name "Pin_4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 3.81)
-				(name "Pin_5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "R1")
+					(unit 1)
 				)
 			)
 		)
-		(embedded_fonts no)
-	)(symbol "Core:PWR_FLAG"
-		(power)
-		(pin_numbers
-			(hide yes)
+	)
+	(wire
+		(pts
+			(xy 124.46 64.77)
+			(xy 137.16 64.77)
 		)
-		(pin_names
-			(offset 0)
-			(hide yes)
+		(stroke
+			(width 0)
+			(type default)
 		)
-		(exclude_from_sim no)
+		(uuid 7fdb4457-c0dc-46f6-8c13-2a4e09f6cc03)
+	)
+	(wire
+		(pts
+			(xy 137.16 64.77)
+			(xy 142.24 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid f97c0dc6-0536-4cd2-89ab-99e7699785b0)
+	)
+	(label "MAIN_MCLR"
+		(at 142.24 64.77 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid d72b3e8e-e0fc-4b60-836b-400cb1de7b3c)
+	)
+	(wire
+		(pts
+			(xy 137.16 57.15)
+			(xy 137.16 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 393f6b3a-4724-476e-84b6-e5f6f8196896)
+	)
+	(junction
+		(at 137.16 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid d7671e9c-3702-45dc-9be8-b8a170716084)
+	)
+	(wire
+		(pts
+			(xy 137.16 49.53)
+			(xy 137.16 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid fd3eeeed-3d8f-40a9-866c-041f21660f9a)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 137.16 46.99 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 2cd5f76a-df9a-4afe-af84-37b313439cbd)
+	)
+	(wire
+		(pts
+			(xy 124.46 73.66)
+			(xy 132.08 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 25903c3e-4079-4698-82ba-bd946c0d12fa)
+	)
+	(label "MAIN_PGED1"
+		(at 132.08 73.66 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid e6dc4972-6b93-4ab8-a2b8-f872de6ba5d2)
+	)
+	(wire
+		(pts
+			(xy 124.46 76.2)
+			(xy 132.08 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 96134f16-ec27-4c7b-b324-b93d6f0e913d)
+	)
+	(label "MAIN_PGEC1"
+		(at 132.08 76.2 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid c5d46256-2d07-4f8f-832d-118dd08f23bb)
+	)
+	(wire
+		(pts
+			(xy 124.46 88.9)
+			(xy 132.08 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 133f919b-6730-457d-93c6-7fbcb6e9d435)
+	)
+	(label "MAIN_DEBUG_RX"
+		(at 132.08 88.9 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 9b08c2a7-b5c5-4259-9990-21bb46cd82f9)
+	)
+	(wire
+		(pts
+			(xy 124.46 91.44)
+			(xy 132.08 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 14f7cfad-5754-45a2-9c3f-113a0e483b1d)
+	)
+	(label "MAIN_DEBUG_TX"
+		(at 132.08 91.44 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 8bd4fc61-2b51-4109-bb8a-f57d5cb9679b)
+	)
+	(wire
+		(pts
+			(xy 85.09 82.55)
+			(xy 77.47 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 40b4c960-6a53-476b-b2c7-d94aa3efc579)
+	)
+	(global_label "PAN_DISPLAY_SS"
+		(shape input)
+		(at 77.47 82.55 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 3fac05d5-5dc1-425c-9287-4b85e4344e8f)
+	)
+	(wire
+		(pts
+			(xy 85.09 85.09)
+			(xy 77.47 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 47953b12-41d4-483e-8a85-eee142de0ce9)
+	)
+	(global_label "PAN_DISPLAY_MOSI"
+		(shape input)
+		(at 77.47 85.09 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid e4d2e63f-70f8-47d9-ba6d-9af1d41c2ff9)
+	)
+	(wire
+		(pts
+			(xy 124.46 78.74)
+			(xy 132.08 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid a41be259-49d3-487d-9b34-4688e672de39)
+	)
+	(global_label "JOY_X_ADC"
+		(shape input)
+		(at 132.08 78.74 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid bf72b5fb-b91a-4675-8bc2-a0b7ce1e3fa5)
+	)
+	(wire
+		(pts
+			(xy 124.46 81.28)
+			(xy 132.08 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 212099b8-59a3-4cf7-a6aa-26e203fd2e15)
+	)
+	(global_label "JOY_Y_ADC"
+		(shape input)
+		(at 132.08 81.28 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 07032b57-96cc-4506-ab6c-ee172357366c)
+	)
+	(wire
+		(pts
+			(xy 85.09 92.71)
+			(xy 77.47 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid a897534f-630c-49ba-8119-7eaed6292801)
+	)
+	(global_label "SPOON_PWM"
+		(shape input)
+		(at 77.47 92.71 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 5a9143bc-2f8d-4955-9f78-077cac13a75b)
+	)
+	(wire
+		(pts
+			(xy 124.46 86.36)
+			(xy 132.08 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 400288fd-8eb3-48d1-b2f4-4077d8c94546)
+	)
+	(global_label "TREAT_PWM"
+		(shape input)
+		(at 132.08 86.36 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid f8528062-c646-4f45-aa9e-b893ed154d79)
+	)
+	(wire
+		(pts
+			(xy 124.46 93.98)
+			(xy 132.08 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid d8e09f63-5f2d-49cf-a78c-053a8d796601)
+	)
+	(global_label "SENSOR_TO_MAIN"
+		(shape input)
+		(at 132.08 93.98 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid b9a19140-539b-43dd-ad22-17e63f072c52)
+	)
+	(wire
+		(pts
+			(xy 124.46 99.06)
+			(xy 132.08 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 592b0ec1-1744-4a64-a003-647a222741af)
+	)
+	(global_label "MAIN_TO_SENSOR"
+		(shape input)
+		(at 132.08 99.06 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 3319b738-3601-421b-979a-8bfddcddc68c)
+	)
+	(wire
+		(pts
+			(xy 124.46 101.6)
+			(xy 132.08 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid ff541a52-7c26-4f40-84ef-31bd457ec2af)
+	)
+	(global_label "STATUS_DISPLAY_MOSI"
+		(shape input)
+		(at 132.08 101.6 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid d86ecf79-a8ca-488c-9bf4-0f0d20ed3c9f)
+	)
+	(wire
+		(pts
+			(xy 124.46 106.68)
+			(xy 132.08 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6c7caa10-7a19-452a-9119-a37c2567bed0)
+	)
+	(global_label "STATUS_DISPLAY_SS"
+		(shape input)
+		(at 132.08 106.68 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 29e8d329-396b-4dcc-97ae-a34a65ee1806)
+	)
+	(wire
+		(pts
+			(xy 124.46 109.22)
+			(xy 132.08 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6e59f88a-5110-4ff9-b914-e075ae49648f)
+	)
+	(global_label "PAN_DISPLAY_SCK"
+		(shape input)
+		(at 132.08 109.22 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid e697dbdb-9869-4eaf-a699-1c638ead688c)
+	)
+	(wire
+		(pts
+			(xy 124.46 111.76)
+			(xy 132.08 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 41a6c1e9-fbb7-427d-bda2-90bba709b2f3)
+	)
+	(global_label "STATUS_DISPLAY_SCK"
+		(shape input)
+		(at 132.08 111.76 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid c1e4c25b-c21b-4f48-9ba0-ecf4e8e96d0e)
+	)
+	(no_connect
+		(at 85.09 87.63)
+		(uuid 130497bf-be14-48b8-99ed-519800ff90ef)
+	)
+	(text "Spare: RA2 / pin 9; RA3 / pin 10 (audio moved to PIC2)"
+		(at 40.64 143.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid 48b7da84-85da-40f4-9861-ecda723131be)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x05")
+		(at 71.12 170.18 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "#FLG"
-			(at 0 1.905 0)
+		(dnp no)
+		(uuid 685b3e20-c19d-420a-b2db-e4f1e2401e77)
+		(property "Reference" "J2"
+			(at 74.93 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
+			)
+		)
+		(property "Value" "MAIN SNAP adapter"
+			(at 74.93 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 165.1)
+			(xy 55.88 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid d2f4e324-b265-4a31-a71d-862c6d8227ce)
+	)
+	(label "MAIN_MCLR"
+		(at 55.88 165.1 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 618d7668-164f-4e4f-8718-7287b05c6166)
+	)
+	(wire
+		(pts
+			(xy 66.04 167.64)
+			(xy 55.88 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 458dbe5a-eb6a-4dd1-9799-96da0006c7f0)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 55.88 167.64 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 29d5dc8e-e5d7-4578-b153-a0ad59d6ddf0)
+	)
+	(wire
+		(pts
+			(xy 66.04 170.18)
+			(xy 55.88 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid bb2b2c1a-117f-4377-9199-51aa1cd1b2ff)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 55.88 170.18 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid e054b4e6-a361-41a4-a166-194221461e3b)
+	)
+	(wire
+		(pts
+			(xy 66.04 172.72)
+			(xy 55.88 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4a31e42c-0d66-4937-91bd-05a514bc17fd)
+	)
+	(label "MAIN_PGED1"
+		(at 55.88 172.72 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 9d007b70-77e3-40e2-ae7d-9b96cda9b16f)
+	)
+	(wire
+		(pts
+			(xy 66.04 175.26)
+			(xy 55.88 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid d5f02baa-6041-4efe-a9b6-9f1b1478b2cf)
+	)
+	(label "MAIN_PGEC1"
+		(at 55.88 175.26 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 81213818-64e3-4a25-b72f-cc12376aa5af)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x03")
+		(at 157.48 170.18 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid a4023a95-aec0-46a7-8203-a4c6f5c48956)
+		(property "Reference" "J3"
+			(at 161.29 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MAIN UART1 debug"
+			(at 161.29 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 152.4 167.64)
+			(xy 144.78 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 526a6397-3942-4978-abae-74c7be86b75b)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 144.78 167.64 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 6fdd90f2-1aa1-49e8-aef5-feea0d3a75bb)
+	)
+	(wire
+		(pts
+			(xy 152.4 170.18)
+			(xy 144.78 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 9f6c4122-3d9c-41b3-a9a4-b56e4ecee650)
+	)
+	(label "MAIN_DEBUG_TX"
+		(at 144.78 170.18 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 5d281cc1-8160-4ec0-a8e5-1441fa4bf9a3)
+	)
+	(wire
+		(pts
+			(xy 152.4 172.72)
+			(xy 144.78 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b6289bf0-48de-44ae-b621-8d76214e3e4e)
+	)
+	(label "MAIN_DEBUG_RX"
+		(at 144.78 172.72 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid a9092f0d-50ea-46e4-ad61-e1f468fa3952)
+	)
+	(symbol
+		(lib_id "Core:PIC32MX170F256B")
+		(at 307.34 86.36 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid a5889f2e-1cdd-4cec-9f2a-4315401bc04a)
+		(property "Reference" "U4"
+			(at 285.75 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "PIC32MX170F256B"
+			(at 285.75 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "U4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "PIC2 / SENSOR + AUDIO / 3.3 V"
+		(at 236.22 33.02 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left)
+		)
+		(uuid 5d23d3c0-f6fb-437d-87aa-0da43270bdf4)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 267.97 68.58 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 4ec14267-fbea-4f0e-9895-c24760f766c5)
+		(property "Reference" "C70"
+			(at 251.46 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 251.46 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 280.67 64.77)
+			(xy 267.97 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 136a822e-0247-4258-b775-5b788c88ef31)
+	)
+	(wire
+		(pts
+			(xy 267.97 64.77)
+			(xy 262.89 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4404b025-d4e0-43c0-9173-e98b078c0a95)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 262.89 64.77 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 8797a614-998b-4e77-9572-ee951544c88b)
+	)
+	(wire
+		(pts
+			(xy 280.67 72.39)
+			(xy 267.97 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 6d5bb3dc-af53-4497-a5e8-4e23e0716c74)
+	)
+	(wire
+		(pts
+			(xy 267.97 72.39)
+			(xy 262.89 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid e61112c6-49a5-4177-a798-f4cdd4b9f3d1)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 262.89 72.39 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 36fac4f8-22a5-4704-a626-ef06eb494709)
+	)
+	(junction
+		(at 267.97 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid cf924782-3c8c-4cc6-821c-d27a26283d0b)
+	)
+	(junction
+		(at 267.97 72.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 56aad2b8-0ca6-43f3-a90a-71544b60673a)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 267.97 105.41 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid e21cda02-2862-45fd-aa35-440991c0ef21)
+		(property "Reference" "C71"
+			(at 251.46 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 251.46 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 280.67 101.6)
+			(xy 267.97 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4f4bb15b-ed93-4d48-bc86-c3fa52ca8ff2)
+	)
+	(wire
+		(pts
+			(xy 267.97 101.6)
+			(xy 262.89 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 7efd51bb-3a14-4454-a317-9996b2993b19)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 262.89 101.6 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 6f8f9dc0-68f0-4507-bbe4-6b1b584fe137)
+	)
+	(wire
+		(pts
+			(xy 280.67 109.22)
+			(xy 267.97 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid f42b9448-3743-442b-8a26-c04e63bd49c8)
+	)
+	(wire
+		(pts
+			(xy 267.97 109.22)
+			(xy 262.89 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 54bf2a88-fa2d-4540-92a4-374a45e2360e)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 262.89 109.22 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid e0dddfb0-0d79-4208-b240-e4abf0965ef8)
+	)
+	(junction
+		(at 267.97 101.6)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid b5b6c806-d075-4493-9e96-690a76fb6fd8)
+	)
+	(junction
+		(at 267.97 109.22)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 7e6c653d-613d-4c62-a2e5-a914fc0e9c43)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 298.45 127 270)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 4fd40cd7-0250-4c50-9aa6-a7f78e4395ce)
+		(property "Reference" "C72"
+			(at 304.8 127 270)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Value" "10u / >=6.3V"
+			(at 304.8 129.54 270)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C72")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 302.26 119.38)
+			(xy 302.26 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4531386b-9ca3-4767-b01e-2c7c42c34005)
+	)
+	(wire
+		(pts
+			(xy 294.64 119.38)
+			(xy 294.64 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 09ca8bab-0e91-4e0a-b956-96ce403ad3f7)
+	)
+	(wire
+		(pts
+			(xy 294.64 127)
+			(xy 294.64 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 7bc09c84-1639-4d60-bed3-de9b792e2663)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 294.64 132.08 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 3d91ef63-3f99-4a83-89e9-9d35b63a43ec)
+	)
+	(junction
+		(at 294.64 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 2dd0de48-1135-4cd5-ad29-4074f87abebf)
+	)
+	(label "SENSOR_VCAP"
+		(at 302.26 123.19 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 67d9b33a-ec7d-497c-9801-d09a388dff6d)
+	)
+	(symbol
+		(lib_id "Core:R")
+		(at 332.74 53.34 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 437c87b8-baf7-43ae-9397-676c64b842c4)
+		(property "Reference" "R70"
+			(at 336.55 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 336.55 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "R70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 320.04 64.77)
+			(xy 332.74 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8b5912a7-1089-4029-abf5-4776c5f764cc)
+	)
+	(wire
+		(pts
+			(xy 332.74 64.77)
+			(xy 337.82 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8af2d565-5217-40c5-a92a-ba839616205a)
+	)
+	(label "SENSOR_MCLR"
+		(at 337.82 64.77 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 92df80c6-03af-41db-9094-1b0653f50c04)
+	)
+	(wire
+		(pts
+			(xy 332.74 57.15)
+			(xy 332.74 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2a471e75-cf28-4586-b838-643b1c379658)
+	)
+	(junction
+		(at 332.74 64.77)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid e3733a6c-1b9d-4c7e-a8df-a9bf61d9e34c)
+	)
+	(wire
+		(pts
+			(xy 332.74 49.53)
+			(xy 332.74 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 18402b3a-64f5-4493-a95c-a084970dbf40)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 332.74 46.99 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 7403ec1a-8b14-4a84-973f-678557bb5c60)
+	)
+	(wire
+		(pts
+			(xy 320.04 73.66)
+			(xy 327.66 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid c0b2f0ba-6de6-4611-8a90-ddf0a7000389)
+	)
+	(label "SENSOR_PGED1"
+		(at 327.66 73.66 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid ae021efe-6142-4322-94b9-1ea314349295)
+	)
+	(wire
+		(pts
+			(xy 320.04 76.2)
+			(xy 327.66 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid c6051d5a-bcee-4eb0-adaa-232ec7968742)
+	)
+	(label "SENSOR_PGEC1"
+		(at 327.66 76.2 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 4ad7922a-9fa1-44b5-856d-5903f7fb9092)
+	)
+	(wire
+		(pts
+			(xy 320.04 88.9)
+			(xy 327.66 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid bc308074-1f52-4155-993a-53279dff7391)
+	)
+	(label "SENSOR_DEBUG_RX"
+		(at 327.66 88.9 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 2a58a86c-e04f-4b6d-b96e-d3bc933ec250)
+	)
+	(wire
+		(pts
+			(xy 280.67 82.55)
+			(xy 273.05 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 1ad2e3cd-8b3f-40aa-88e9-6f0733fc25ad)
+	)
+	(global_label "EXPANDER_SS"
+		(shape input)
+		(at 273.05 82.55 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 4b2423af-3e71-4fd7-9977-adc1f2e42941)
+	)
+	(wire
+		(pts
+			(xy 280.67 85.09)
+			(xy 273.05 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid a67e54d9-0be2-4797-a298-522b9b5edd2a)
+	)
+	(global_label "EXPANDER_MOSI"
+		(shape input)
+		(at 273.05 85.09 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid c35429a5-b702-4e0d-a9de-983b0c1317d2)
+	)
+	(wire
+		(pts
+			(xy 320.04 93.98)
+			(xy 327.66 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 9853d391-6463-49b3-a351-537d6313e828)
+	)
+	(global_label "MAIN_TO_SENSOR"
+		(shape input)
+		(at 327.66 93.98 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid e68f591d-b818-4d02-aeda-cbd226734337)
+	)
+	(wire
+		(pts
+			(xy 320.04 99.06)
+			(xy 327.66 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid e4304596-86c7-4f53-b2ef-8534fe820160)
+	)
+	(global_label "SENSOR_TO_MAIN"
+		(shape input)
+		(at 327.66 99.06 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 9c502dd4-3b03-45f6-ac40-1fa28bfbabfa)
+	)
+	(wire
+		(pts
+			(xy 320.04 101.6)
+			(xy 327.66 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8bec5cef-2a09-4852-92ce-23fd9a069316)
+	)
+	(global_label "EXPANDER_MISO"
+		(shape input)
+		(at 327.66 101.6 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 187fd896-7347-4ed1-986f-98af6037376f)
+	)
+	(wire
+		(pts
+			(xy 320.04 109.22)
+			(xy 327.66 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid a9ab1b70-49e6-4838-a7a7-c2ea5db46407)
+	)
+	(global_label "EXPANDER_SCK"
+		(shape input)
+		(at 327.66 109.22 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid c9f4e093-c1d1-4147-9033-ce8b706ae17d)
+	)
+	(no_connect
+		(at 280.67 90.17)
+		(uuid 5cc6ef7d-a916-4492-9594-471db6434b58)
+	)
+	(no_connect
+		(at 280.67 92.71)
+		(uuid ed6aa5c4-2679-4555-a1da-a082d4706064)
+	)
+	(no_connect
+		(at 320.04 86.36)
+		(uuid ef846f63-a4ea-4550-9288-67e71d386f76)
+	)
+	(no_connect
+		(at 320.04 96.52)
+		(uuid b6ab699a-1e68-40d4-acf0-dc609900eaa7)
+	)
+	(no_connect
+		(at 320.04 106.68)
+		(uuid 899ad5f2-1086-4d0a-98b5-120a87321312)
+	)
+	(text "8 spare GPIO; audio: OC1 / T2 PWM + T3 samples\nUltrasonic: Core timer polling; SPI2 unused"
+		(at 236.22 143.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid 6f75aea4-a674-42d8-9b2c-3c8efd0d102d)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x05")
+		(at 266.7 170.18 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 60d8f9ea-cfcd-421b-822e-2422746341c9)
+		(property "Reference" "J70"
+			(at 270.51 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SENSOR SNAP adapter"
+			(at 270.51 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 261.62 165.1)
+			(xy 251.46 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 26840544-bd2b-430c-967d-c49776ed1d08)
+	)
+	(label "SENSOR_MCLR"
+		(at 251.46 165.1 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 5961fc96-981c-4318-8564-1d323c7d438a)
+	)
+	(wire
+		(pts
+			(xy 261.62 167.64)
+			(xy 251.46 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b9754e07-f52a-468d-94d5-c74fe1d4ee15)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 251.46 167.64 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid c7f567b2-522a-4749-b4cd-f417680d3b36)
+	)
+	(wire
+		(pts
+			(xy 261.62 170.18)
+			(xy 251.46 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 717dc508-11a9-4a02-9879-c4eba8492a8f)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 251.46 170.18 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 840175fb-1e28-44dc-b94b-725e519455e7)
+	)
+	(wire
+		(pts
+			(xy 261.62 172.72)
+			(xy 251.46 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 08ea8ce1-814c-4afd-89ad-5b8795b2198b)
+	)
+	(label "SENSOR_PGED1"
+		(at 251.46 172.72 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid b4d09244-be2f-45c8-bd02-cf564686a893)
+	)
+	(wire
+		(pts
+			(xy 261.62 175.26)
+			(xy 251.46 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2295f830-6e42-43f1-a2c5-5ea55b530c17)
+	)
+	(label "SENSOR_PGEC1"
+		(at 251.46 175.26 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 0a013319-feac-45e5-a459-fc61aae78edc)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x03")
+		(at 353.06 170.18 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 258d66e9-06e8-45c7-95cc-67a3d4a77ae5)
+		(property "Reference" "J71"
+			(at 356.87 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "PIC2 debug: TX11 / RX15*"
+			(at 356.87 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 347.98 167.64)
+			(xy 340.36 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 91e3b160-2381-4f81-bf25-f850d7a73814)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 340.36 167.64 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 335d07dc-88de-41f7-870d-4b7731dd818e)
+	)
+	(wire
+		(pts
+			(xy 347.98 170.18)
+			(xy 340.36 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid aa03edb3-36f4-467e-b265-6f7ef94ad491)
+	)
+	(label "SENSOR_DEBUG_TX"
+		(at 340.36 170.18 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 4bc2e327-62e6-41bd-9842-12be36157007)
+	)
+	(wire
+		(pts
+			(xy 347.98 172.72)
+			(xy 340.36 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid dd63b7c1-67f7-4d87-a4dd-34b4ff5c9a62)
+	)
+	(label "SENSOR_DEBUG_RX"
+		(at 340.36 172.72 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right bottom)
+		)
+		(uuid 931c2651-dd47-4f57-8710-43eb5f86f267)
+	)
+	(text "UART2 LINK / 3.3 V / 115200 8N1 PROPOSED"
+		(at 213.36 195.58 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid 29dd9327-9427-4bad-aa4f-fb6f67451d30)
+	)
+	(text "U1 TX pin 21 -> U4 RX pin 17; U4 TX pin 21 -> U1 RX pin 17."
+		(at 213.36 203.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid 6f7211b9-20e9-4bb4-8455-f61168e148c7)
+	)
+	(text "POWER DISTRIBUTION / ALL RETURNS = GNDREF"
+		(at 15.24 195.58 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left)
+		)
+		(uuid 6640614b-7b67-4e09-8ed9-5b40b5cd6286)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x02")
+		(at 45.72 210.82 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid b966029c-06b0-4694-b5e5-6385a18820fb)
+		(property "Reference" "J1"
+			(at 49.53 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Regulated 3.3V input"
+			(at 49.53 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 40.64 210.82)
+			(xy 25.4 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8cbde737-bde0-4a70-aea3-f421ba92972b)
+	)
+	(global_label "+3.3V"
+		(shape input)
+		(at 25.4 210.82 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 8205d0e8-6ae2-48e7-a528-6dc994293364)
+	)
+	(wire
+		(pts
+			(xy 40.64 213.36)
+			(xy 25.4 213.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 9ab0a34b-1eb8-4a2c-bdb9-0f1fbf16cf60)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 25.4 213.36 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid e2b5d5dd-d0d9-4b18-9455-4ba573e122ad)
+	)
+	(symbol
+		(lib_id "Core:PWR_FLAG")
+		(at 25.4 210.82 0)
+		(unit 1)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid bb9ea921-0679-4239-a2c2-898a0711bd21)
+		(property "Reference" "#FLG01"
+			(at 29.21 208.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 0 3.81 0)
+			(at 29.21 210.82 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "flag power"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "PWR_FLAG_0_0"
-			(pin power_out line
-				(at 0 0 90)
-				(length 0)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "#FLG01")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "PWR_FLAG_0_1"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(embedded_fonts no)
 	)
-(symbol "Core:+3.3V"
-		(power)
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
-		(exclude_from_sim no)
+	(symbol
+		(lib_id "Core:Conn_01x02")
+		(at 45.72 233.68 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "#PWR"
-			(at 0 -3.81 0)
+		(dnp no)
+		(uuid 80ec7efd-3361-4611-b3c4-0574032501cd)
+		(property "Reference" "J4"
+			(at 49.53 228.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(hide yes)
+				(justify left)
 			)
 		)
-		(property "Value" "+3.3V"
-			(at 0 3.556 0)
+		(property "Value" "Course 5V / 3A"
+			(at 49.53 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "ki_keywords" "global power"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "+3.3V_0_1"
-			(polyline
-				(pts
-					(xy -0.762 1.27) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 2.54) (xy 0.762 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J4")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "+3.3V_1_1"
-			(pin power_in line
-				(at 0 0 90)
-				(length 0)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
 	)
-(symbol "Core:GNDREF"
-		(power)
-		(pin_numbers
-			(hide yes)
+	(wire
+		(pts
+			(xy 40.64 233.68)
+			(xy 25.4 233.68)
 		)
-		(pin_names
-			(offset 0)
-			(hide yes)
+		(stroke
+			(width 0)
+			(type default)
 		)
-		(exclude_from_sim no)
+		(uuid db71e771-0741-4e2c-a988-52267df92fe0)
+	)
+	(global_label "+5V_LOAD"
+		(shape input)
+		(at 25.4 233.68 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 6500767a-c2de-445e-8dc1-84dd6b8f5cec)
+	)
+	(wire
+		(pts
+			(xy 40.64 236.22)
+			(xy 25.4 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 883e3353-445e-478e-9177-0d518b4bf91b)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 25.4 236.22 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid e4e6159b-c81d-4911-9a66-16880bef961f)
+	)
+	(symbol
+		(lib_id "Core:PWR_FLAG")
+		(at 25.4 233.68 0)
+		(unit 1)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid 4becb0f8-10b4-4b6c-9a66-266b2e161a39)
+		(property "Reference" "#FLG04"
+			(at 29.21 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 29.21 233.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "#FLG04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x02")
+		(at 45.72 256.54 0)
+		(unit 1)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "#PWR"
-			(at 0 -6.35 0)
+		(dnp no)
+		(uuid 0ef182f5-b66b-4ce3-b730-997b41bfd329)
+		(property "Reference" "J7"
+			(at 49.53 251.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
+			)
+		)
+		(property "Value" "Course 12V / 5A"
+			(at 49.53 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 40.64 256.54)
+			(xy 25.4 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4f82022c-3d66-436e-a619-c1cb83d1f12c)
+	)
+	(global_label "+12V_LOAD"
+		(shape input)
+		(at 25.4 256.54 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 71714966-9abd-4497-b84d-af1e809aa02f)
+	)
+	(wire
+		(pts
+			(xy 40.64 259.08)
+			(xy 25.4 259.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 65535f9e-2ed2-4f67-9b8d-f6f51992dbfc)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 25.4 259.08 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 63c2ffff-fcc8-4989-95d3-f08126f351ff)
+	)
+	(symbol
+		(lib_id "Core:PWR_FLAG")
+		(at 25.4 256.54 0)
+		(unit 1)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid 8220f064-1e96-424d-b5ff-c94fafc49cc8)
+		(property "Reference" "#FLG05"
+			(at 29.21 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Value" "GNDREF"
-			(at 0 -3.81 0)
+		(property "Value" "PWR_FLAG"
+			(at 29.21 256.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
-			(at 0 0 0)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "#FLG05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Core:PWR_FLAG")
+		(at 25.4 213.36 0)
+		(unit 1)
+		(in_bom no)
+		(on_board no)
+		(dnp no)
+		(uuid 0065f43e-8ed0-4a26-ad80-ab1058b54c1f)
+		(property "Reference" "#FLG02"
+			(at 29.21 210.82 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GNDREF\" , reference supply ground"
-			(at 0 0 0)
+		(property "Value" "PWR_FLAG"
+			(at 29.21 213.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "ki_keywords" "global power"
-			(at 0 0 0)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Core:C")
+		(at 116.84 218.44 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid d6d8665d-1e69-488b-bce8-7c5bc5d7e341)
+		(property "Reference" "C4"
+			(at 120.65 215.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u / 10V"
+			(at 120.65 218.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 116.84 214.63)
+			(xy 116.84 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 8bc16e84-fb8b-4e31-a0e7-520fdcabac3a)
+	)
+	(wire
+		(pts
+			(xy 116.84 210.82)
+			(xy 40.64 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4ec068cb-2311-40af-b1a0-cf14f5c73219)
+	)
+	(junction
+		(at 40.64 210.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid 112c89e2-0310-4213-8fc4-f528c91d74fd)
+	)
+	(wire
+		(pts
+			(xy 116.84 222.25)
+			(xy 116.84 226.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 5563e850-917c-405a-aa97-32ff36759878)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 116.84 226.06 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 5aa880dc-9c2f-41fe-80d4-3400df61bcfe)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x02")
+		(at 152.4 243.84 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 8c8f5b5c-6861-40ba-8678-177491899765)
+		(property "Reference" "J5"
+			(at 157.48 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5V displays / logic"
+			(at 157.48 241.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 147.32 243.84)
+			(xy 132.08 243.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid e099777b-9d3d-47e3-a032-11f20c93df28)
+	)
+	(global_label "+5V_LOAD"
+		(shape input)
+		(at 132.08 243.84 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid 24bfc1ac-2a26-425b-8c51-73d9546d41e7)
+	)
+	(wire
+		(pts
+			(xy 147.32 246.38)
+			(xy 132.08 246.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 36415c4e-4c89-41df-a5b1-f944bfbd4b88)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 132.08 246.38 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid a35e55da-0420-434f-b57a-f00741ada631)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x02")
+		(at 152.4 256.54 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid e0714543-9836-4e62-9ea6-8b587fe94c9e)
+		(property "Reference" "J6"
+			(at 157.48 251.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5V actuators / audio"
+			(at 157.48 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 147.32 256.54)
+			(xy 132.08 256.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4f5c3c5b-2c92-4d97-8633-57573d97b183)
+	)
+	(global_label "+5V_LOAD"
+		(shape input)
+		(at 132.08 256.54 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid ede268ca-89ba-40ba-bd39-a840f1fe5d76)
+	)
+	(wire
+		(pts
+			(xy 147.32 259.08)
+			(xy 132.08 259.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid a0894a5b-bad4-42cd-8e68-e97a5caf02cb)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 132.08 259.08 180)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify right)
+		)
+		(uuid fe3c2392-927b-489f-b837-395f61f3d0dc)
+	)
+	(text "J1: use ONE regulated source. Existing ~100mA board capacity\nfor TWO PICs + MCP + joystick + E-ink is unverified.\nDo not parallel regulator outputs. No 5V / 12V on PIC VDD."
+		(at 213.36 254 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid 4e0dda2c-d5a7-4e2f-bcd5-a7d719ef33a4)
+	)
+	(text "Each PIC: local 100n supply capacitors, separate 10u VCAP (ESR <=3ohm), MCLR pull-up and ICSP.\nSNAP headers match the lab adapter, NOT raw SNAP pin order. Program one target at a time; common powered logic rail.\nSupply connectors, measured current, protection and wire sizes remain TBD. Motor current returns go directly to distribution."
+		(at 15.24 279.4 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+			)
+			(justify left)
+		)
+		(uuid a9903e3e-3052-42ff-ab44-111832d57d6f)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x03")
+		(at 248.92 220.98 180)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid e9148e45-8f06-4536-bc93-b6f8d6217970)
+		(property "Reference" "J8"
+			(at 213.36 210.82 180)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 				(hide yes)
 			)
 		)
-		(symbol "GNDREF_0_1"
-			(polyline
-				(pts
-					(xy -0.635 -1.905) (xy 0.635 -1.905)
+		(property "Value" "Main: GND / TX / RX"
+			(at 213.36 213.36 180)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
+				(justify left)
+				(hide yes)
 			)
-			(polyline
-				(pts
-					(xy -0.127 -2.54) (xy 0.127 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -1.27) (xy 0 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.27) (xy -1.27 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J8")
+					(unit 1)
 				)
 			)
 		)
-		(symbol "GNDREF_1_1"
-			(pin power_in line
-				(at 0 0 270)
-				(length 0)
-				(name "~"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+	)
+	(symbol
+		(lib_id "Core:Conn_01x03")
+		(at 360.68 220.98 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 0007f903-14b7-48f8-bda5-d4169a763445)
+		(property "Reference" "J9"
+			(at 320.04 233.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(justify left)
+			)
+		)
+		(property "Value" "Sensor: GND / TX / RX"
+			(at 320.04 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "panic_at_the_pan_interfaces"
+				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6"
+					(reference "J9")
+					(unit 1)
 				)
 			)
 		)
-		(embedded_fonts no)
-	))
-(text "01  POWER + PIC32 CORE" (at 20 18 0) (effects (font (size 2.5 2.5)) (justify left)) (uuid 974d0390-228e-56f8-880b-c1743dbd547b))
-(text "P6 | Lab core preserved. Course power: 12 V / 5 A + 5 V / 3 A; actual supply hardware not yet inspected." (at 20 26 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid e3ffc9db-d2af-526d-8b1b-1f3e4ae29d5b))
-(text "3.3 V ENTRY" (at 20 39 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 0103be14-3a39-59d7-b889-8e325dabfc8a))
-(symbol (lib_id "Core:Conn_01x02") (at 45.72 55.88 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid aec5a439-6ee7-53bf-a9b6-2f6cca258a6e)
-      (property "Reference" "J1" (at 48.26 50.8 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "3V3 input" (at 48.26 53.339999999999996 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 45.72 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J1") (unit 1)))))
-(wire (pts (xy 40.64 55.88) (xy 30.48 55.88)) (stroke (width 0) (type default)) (uuid 5afba034-3581-537f-9680-67a97df57cf3))
-(global_label "+3.3V" (shape input) (at 30.48 55.88 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 46d42f7c-3040-514f-8445-551eb21edcc2))
-(wire (pts (xy 40.64 58.42) (xy 30.48 58.42)) (stroke (width 0) (type default)) (uuid 63c06fb5-11e5-5d4c-9bd3-f13a5dc46fbf))
-(wire (pts (xy 30.48 58.42) (xy 30.48 68.58)) (stroke (width 0) (type default)) (uuid f74a85e5-500f-52a6-9535-a27bed7a8621))
-(global_label "GNDREF" (shape input) (at 30.48 68.58 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid 8033fa02-78d1-5cfd-bdb7-4877b1c6363b))
-(symbol (lib_id "Core:PWR_FLAG") (at 30.48 55.88 0) (unit 1)
-      (in_bom no) (on_board no) (dnp no) (uuid cb7d0939-3968-5755-806c-0f2b41d12353)
-      (property "Reference" "#FLG01" (at 35.56 53.34 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-      (property "Value" "PWR_FLAG" (at 35.56 55.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-      (property "Footprint" "" (at 30.48 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#FLG01") (unit 1)))))
-(symbol (lib_id "Core:PWR_FLAG") (at 30.48 68.58 0) (unit 1)
-      (in_bom no) (on_board no) (dnp no) (uuid f97540c4-e234-5e17-8a83-f41d43bd1086)
-      (property "Reference" "#FLG02" (at 35.56 66.03999999999999 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-      (property "Value" "PWR_FLAG" (at 35.56 68.58 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-      (property "Footprint" "" (at 30.48 68.58 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#FLG02") (unit 1)))))
-(symbol (lib_id "Core:C") (at 76.2 63.5 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp yes) (uuid cff33984-e2e3-5cdd-ba62-6d9cf14e06b5)
-      (property "Reference" "C4" (at 81.28 60.96 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "10u / 10V (optional)" (at 81.28 63.5 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 76.2 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "C4") (unit 1)))))
-(wire (pts (xy 76.2 59.69) (xy 76.2 55.88)) (stroke (width 0) (type default)) (uuid d5c538b1-2a8b-52bf-b5d0-228f3e502b5b))
-(symbol (lib_id "Core:+3.3V") (at 76.2 55.88 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid c586c10c-e38d-5f8d-ab1b-2e9362b0659c)
- (property "Reference" "#PWR01" (at 76.2 55.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "+3.3V" (at 76.2 52.324 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR01") (unit 1)))))
-(wire (pts (xy 76.2 67.31) (xy 76.2 71.12)) (stroke (width 0) (type default)) (uuid cfa613f9-f29f-5300-8c1a-573f85c3f4a4))
-(symbol (lib_id "Core:GNDREF") (at 76.2 71.12 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid 912c832a-74a3-5e1f-ab87-4677fec53efb)
- (property "Reference" "#PWR02" (at 76.2 71.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "GNDREF" (at 76.2 74.676 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR02") (unit 1)))))
-(text "COURSE POWER (provisional, per slide)\n12 V / 5 A -> breadboard 3.3 V / 5 V module.\nModule allowance: about 100 mA total.\n3.3 V output -> J1; no 12 V at J1.\nModule 5 V output unused; separate from J4.\nC4: optional / DNP, beyond the working lab core." (at 20 88.9 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid 00f44804-4b94-5510-83bb-61480e84bbf3))
-(symbol (lib_id "Core:PIC32MX170F256B") (at 210.82 106.68 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid 2ee1c3e7-8bac-516e-8b6e-672318b0583a)
-      (property "Reference" "U1" (at 189.23 77.47 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "PIC32MX170F256B" (at 189.23 80.01 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 210.82 106.68 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "U1") (unit 1)))))
-(symbol (lib_id "Core:C") (at 170.18 88.9 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid 08ab865a-6ea6-5383-8d27-26544a49c276)
-      (property "Reference" "C1" (at 153.67 87.63 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "100n / 16V" (at 153.67 90.17 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 170.18 88.9 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "C1") (unit 1)))))
-(wire (pts (xy 170.18 85.09) (xy 184.15 85.09)) (stroke (width 0) (type default)) (uuid 49bbca15-8d31-5a9c-a7fb-e8b9f37e4e3e))
-(symbol (lib_id "Core:+3.3V") (at 170.18 85.09 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid ab3f452a-2485-5b6c-b46e-1ffbe5add985)
- (property "Reference" "#PWR03" (at 170.18 85.09 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "+3.3V" (at 170.18 81.534 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR03") (unit 1)))))
-(wire (pts (xy 170.18 92.71) (xy 184.15 92.71)) (stroke (width 0) (type default)) (uuid 8c077da6-8e16-587b-9d35-402d999c85f7))
-(symbol (lib_id "Core:GNDREF") (at 170.18 92.71 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid 0164a2c4-b450-5d5b-96b5-5a31d4afbecc)
- (property "Reference" "#PWR04" (at 170.18 92.71 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "GNDREF" (at 170.18 96.266 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR04") (unit 1)))))
-(symbol (lib_id "Core:C") (at 170.18 125.73 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid fe2cd8e5-95e1-5c52-be3c-82ab6fc06c51)
-      (property "Reference" "C2" (at 153.67 124.46 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "100n / 16V" (at 153.67 127.0 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 170.18 125.73 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "C2") (unit 1)))))
-(wire (pts (xy 170.18 121.92) (xy 184.15 121.92)) (stroke (width 0) (type default)) (uuid 294c01c0-0749-553c-addd-0b1ac7a431ce))
-(symbol (lib_id "Core:+3.3V") (at 170.18 121.92 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid 31834a89-f48d-5ac0-b5df-bff9f1b37cf9)
- (property "Reference" "#PWR05" (at 170.18 121.92 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "+3.3V" (at 170.18 118.364 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR05") (unit 1)))))
-(wire (pts (xy 170.18 129.54) (xy 184.15 129.54)) (stroke (width 0) (type default)) (uuid b6393ea1-aa8d-5ad9-b657-93cf6c476f53))
-(symbol (lib_id "Core:GNDREF") (at 170.18 129.54 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid dcd7d7b3-904e-55e6-af39-5b0d5e7dfbbe)
- (property "Reference" "#PWR06" (at 170.18 129.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "GNDREF" (at 170.18 133.096 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR06") (unit 1)))))
-(symbol (lib_id "Core:C") (at 201.93 147.32 270) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid fb1f8080-b616-5442-afa6-76f496e5c983)
-      (property "Reference" "C3" (at 210.82 146.05 90) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "10u / >=6.3V" (at 210.82 148.59 90) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 205.73999999999998 151.13 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "C3") (unit 1)))))
-(wire (pts (xy 223.52 85.09) (xy 254 85.09)) (stroke (width 0) (type default)) (uuid 9c51a624-26c9-5301-8378-3c6133895d2e))
-(label "MCLR" (at 236.22 85.09 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 12002698-b812-5ef4-a247-d7faf0114f21))
-(symbol (lib_id "Core:R") (at 254 73.66 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid 108b6088-41a9-5a32-88d1-d6e42b175c47)
-      (property "Reference" "R1" (at 259.08 71.11999999999999 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "10k" (at 259.08 73.66 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 254 73.66 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "R1") (unit 1)))))
-(wire (pts (xy 254 77.47) (xy 254 85.09)) (stroke (width 0) (type default)) (uuid 30592b81-477b-5830-b6bf-9f5df9ef554d))
-(wire (pts (xy 254 69.85) (xy 254 64.77)) (stroke (width 0) (type default)) (uuid ab1cb8b5-f3df-5aeb-af6c-b7a928387281))
-(symbol (lib_id "Core:+3.3V") (at 254.0 64.77 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid 1835ec20-ddb3-57ad-a7af-2992e6ea69df)
- (property "Reference" "#PWR07" (at 254.0 64.77 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "+3.3V" (at 254.0 61.214 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR07") (unit 1)))))
-(wire (pts (xy 223.52 93.98) (xy 307.34 93.98)) (stroke (width 0) (type default)) (uuid b037b931-4bba-59e0-b8f0-386f5b6da530))
-(label "PGED1" (at 238.76 93.98 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 3c9a3eec-8370-5716-8d11-a07666aaef08))
-(wire (pts (xy 223.52 96.52) (xy 307.34 96.52)) (stroke (width 0) (type default)) (uuid 670ac428-295a-527c-bbf9-c908d8308ca0))
-(label "PGEC1" (at 238.76 96.52 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid dca785c2-2ca4-56bb-8e63-0b071c85d911))
-(wire (pts (xy 223.52 109.22) (xy 238.76 109.22)) (stroke (width 0) (type default)) (uuid e997f143-7762-595f-8ecb-a64832b097bc))
-(label "UART_RX" (at 238.76 109.22 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid e31ac2cf-20c2-56d8-bf2b-3e1cd7bda767))
-(wire (pts (xy 223.52 111.76) (xy 238.76 111.76)) (stroke (width 0) (type default)) (uuid b2c7537f-3b6b-5197-bb41-b76de2a1b6bf))
-(label "UART_TX" (at 238.76 111.76 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 6e3c5edc-c932-5bf4-92f6-85015e51582a))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-(text "C1 / C2: 100 nF ceramic, close to supply pins.\nC3: 10 uF ceramic/tantalum, ESR <= 3 ohm.\nVCAP connects only to C3; not to 3.3 V or loads." (at 151 178 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid ea562a57-b8f6-595a-9fc1-d77657d07168))
-(text "CORE / LAB 2" (at 151 39 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 84b42da8-94b8-5e45-b7fd-b2c0056ca671))
-(text "Internal FRC + PLL; no external crystal.\nSPI1: displays. SPI2: MCP23S17.\nPin map V2 uses all 17 application GPIO; firmware pending." (at 151 204 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid 21a2ee19-49f2-5c6d-8936-f51d0e35caaf))
-(text "PROGRAMMING / ICSP1" (at 290 39 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 245ecd30-b39f-5b80-8daa-f4fcd4bf231c))
-(symbol (lib_id "Core:Conn_01x05") (at 312.42 91.44 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid e00d7d43-dd53-57f6-bada-d7a2bc83078a)
-      (property "Reference" "J2" (at 317.5 83.82 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "Lab ICSP harness" (at 317.5 86.36 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 312.42 91.44 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J2") (unit 1)))))
-(text "1 MCLR | 2 target VDD | 3 GND | 4 PGED | 5 PGEC\nMatch the Lab 2 adapter; not the raw SNAP pinout.\nUse external target power; do not back-feed 3V3.\nNo capacitors / pull-ups on PGEC or PGED." (at 274.32 52.07 0) (effects (font (size 1.35 1.35)) (justify left)) (uuid 5852c691-c742-5d11-9e5d-cf0a15da2f7c))
-(text "UART / PROJECT ADDITION (3.3 V SIGNALS)" (at 290 117 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid bbaa7fd4-6fea-5976-b50f-533ecd7ef045))
-(symbol (lib_id "Core:Conn_01x03") (at 345.44 134.62 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid e112f587-623f-5e20-8a86-d0a169cbb8da)
-      (property "Reference" "J3" (at 350.52 129.54 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "UART debug" (at 350.52 132.07999999999998 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 345.44 134.62 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J3") (unit 1)))))
-(wire (pts (xy 340.36 132.08) (xy 312.42 132.08)) (stroke (width 0) (type default)) (uuid d8df2444-4c16-5d30-aef1-0efbdf26b57c))
-(global_label "GNDREF" (shape input) (at 312.42 132.08 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 46f4e735-a916-5d5c-b876-ef22834c3eef))
-(wire (pts (xy 340.36 134.62) (xy 312.42 134.62)) (stroke (width 0) (type default)) (uuid 41acfb0e-dd94-5292-b678-b68e41705d19))
-(label "UART_TX" (at 312.42 134.62 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 0e06e990-af1d-5961-8666-8b6585f3bf36))
-(wire (pts (xy 340.36 137.16) (xy 312.42 137.16)) (stroke (width 0) (type default)) (uuid fdd8bd0a-7d6b-59f9-bc3b-b763ff7a1bf6))
-(label "UART_RX" (at 312.42 137.16 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid c7b8324d-fe51-5c56-a630-af998909eda1))
-(text "J3.2: MCU RB7 TX -> adapter RX\nJ3.3: MCU RB6 RX <- adapter TX\n115200 baud; adapter VCC is not connected." (at 290 153 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid c8689aa6-992e-5f51-aa29-ec202d650b2c))
-(text "PROVIDED 5 V / 3 A DISTRIBUTION" (at 20 116 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid bcf417d7-4c09-5c54-a81f-faab6329ffbf))
-(symbol (lib_id "Core:Conn_01x02") (at 45.72 134.62 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid 583b3893-b077-5c83-9aaf-ab342af0c0b0)
-      (property "Reference" "J4" (at 48.26 127 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "Provided 5V input (3A total)" (at 48.26 129.54 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 45.72 134.62 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J4") (unit 1)))))
-(wire (pts (xy 40.64 134.62) (xy 30.48 134.62)) (stroke (width 0) (type default)) (uuid 1ff74885-b3ef-58a4-a053-cef4b08f9707))
-(wire (pts (xy 30.48 134.62) (xy 30.48 152.4)) (stroke (width 0) (type default)) (uuid 87727d21-666f-5d52-bbf2-f284163d5819))
-(wire (pts (xy 30.48 152.4) (xy 116.84 152.4)) (stroke (width 0) (type default)) (uuid bd61d6da-0275-52c3-931c-a032d3334bb2))
-(global_label "+5V_LOAD" (shape input) (at 30.48 152.4 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid df3c420b-61dc-5f6d-b39f-876c6f5a99a9))
-(wire (pts (xy 40.64 137.16) (xy 38.1 137.16)) (stroke (width 0) (type default)) (uuid 27cd8e84-b979-5edd-8f00-a5f0a2afc747))
-(wire (pts (xy 38.1 137.16) (xy 38.1 162.56)) (stroke (width 0) (type default)) (uuid d17c7bd2-338b-51ae-a6e2-67266b826f51))
-(wire (pts (xy 38.1 162.56) (xy 109.22 162.56)) (stroke (width 0) (type default)) (uuid 8e67c0c6-e9b7-53b1-940e-d231a408543a))
-(global_label "GNDREF" (shape input) (at 38.1 162.56 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 00a1f6e0-f189-567a-b09f-061d3455267e))
-(symbol (lib_id "Core:Conn_01x02") (at 121.92 134.62 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid d19c86cd-42bc-5c15-a466-6adddd6a6d97)
-      (property "Reference" "J5" (at 127 127 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "Displays / logic" (at 127 129.54 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 121.92 134.62 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J5") (unit 1)))))
-(wire (pts (xy 116.84 134.62) (xy 116.84 152.4)) (stroke (width 0) (type default)) (uuid 0cf40dab-9cdf-5146-94a2-c5e8dbca5d90))
-(wire (pts (xy 116.84 137.16) (xy 109.22 137.16)) (stroke (width 0) (type default)) (uuid b44150c3-ff48-58a5-a597-9c94f52538c1))
-(wire (pts (xy 109.22 137.16) (xy 109.22 162.56)) (stroke (width 0) (type default)) (uuid 62e021be-5a8d-58b0-9277-c6d67b5280b7))
-(symbol (lib_id "Core:Conn_01x02") (at 121.92 180.34 0) (unit 1)
-      (in_bom yes) (on_board yes) (dnp no) (uuid 8ad32dcf-4f8a-5d4f-bf19-128c415dd791)
-      (property "Reference" "J6" (at 127 177.8 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Value" "Actuators" (at 127 180.34 0) (effects (font (size 1.27 1.27)) (justify left) ))
-      (property "Footprint" "" (at 121.92 180.34 0) (effects (font (size 1.27 1.27)) (hide yes)))
-      (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J6") (unit 1)))))
-(wire (pts (xy 116.84 152.4) (xy 116.84 180.34)) (stroke (width 0) (type default)) (uuid 0a12b8e6-141a-5a40-b008-e959a3eba3f7))
-(junction (at 116.84 152.4) (diameter 0) (color 0 0 0 0) (uuid 68824025-a293-59a2-920d-1359ee77dc4d))
-(wire (pts (xy 109.22 162.56) (xy 109.22 182.88)) (stroke (width 0) (type default)) (uuid 5166978e-979b-581a-b647-d7e2de863e59))
-(wire (pts (xy 109.22 182.88) (xy 116.84 182.88)) (stroke (width 0) (type default)) (uuid de0cdcde-5e66-5b73-8d06-7240b3eab11a))
-(junction (at 109.22 162.56) (diameter 0) (color 0 0 0 0) (uuid 9e700b5d-0791-5932-88f1-e022c67b297f))
-(text "Course 5 V / 3 A source -> J4 -> J5 + J6.\n3 A total shared by displays, actuators and logic.\nDirect distribution; not the breadboard module.\nCommon GND proposed; verify source returns first.\nMotor / drivers / wire sizes / protection TBD." (at 20 210 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid 799c8232-9a5a-5200-8d34-9ba5948f97cf))
-(text "BEFORE BUILDING" (at 290 187 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 8b129d0c-4cf0-5267-b200-fb40c5bb4704))
-(text "Loose PIC + SNAP operation: user confirmed.\nVerify supply connectors, returns and simultaneous ratings.\nModule pinout and source hardware are not yet verified.\nNo footprints selected; this is not a PCB release." (at 290 205 0) (effects (font (size 1.4 1.4)) (justify left)) (uuid c40edd88-3c94-5a7e-8d65-6da4f5b9a9e9))
-(text "Sources: Lab 2 core; Microchip DS60001168L; Lab 3 UART; course power slide supplied by user (ratings provisional)." (at 20 242 0) (effects (font (size 1.3 1.3)) (justify left)) (uuid d58e7c33-bfae-5607-ad6d-053aea9f4194))
-(text "Shared rails: +3.3V, +5V_LOAD, +12V_LOAD and GNDREF. Signals now join sheets via global labels. Pin map V2: independent SPI1 / SPI2; all 17 application GPIO reserved." (at 20 250 0) (effects (font (size 1.3 1.3)) (justify left)) (uuid 6c57cea2-8bcc-5ae2-830a-80db55f233f6))
-(embedded_fonts no)
-(wire (pts (xy 198.12 139.7) (xy 198.12 147.32)) (stroke (width 0) (type default)) (uuid 201816cb-938b-5467-a95f-2fef53edc80a))
-(wire (pts (xy 198.12 147.32) (xy 198.12 154.94)) (stroke (width 0) (type default)) (uuid 3859f169-8083-5fc6-86b0-de15b51cca6d))
-(wire (pts (xy 205.74 139.7) (xy 205.74 147.32)) (stroke (width 0) (type default)) (uuid 5309d034-a479-5fe2-ad80-6c5fef81d988))
-(label "VCAP" (at 205.74 142.24 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid f05d7c1e-0964-5c5d-abbe-178e997a2c6e))
-(symbol (lib_id "Core:GNDREF") (at 198.12 154.94 0) (unit 1)
- (in_bom no) (on_board no) (dnp no) (uuid 0e132a82-c041-5b2f-ab50-cc66182cd08a)
- (property "Reference" "#PWR08" (at 198.12 154.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
- (property "Value" "GNDREF" (at 198.12 158.496 0) (effects (font (size 1.27 1.27))))
- (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#PWR08") (unit 1)))))
-(junction (at 198.12 147.32) (diameter 0) (color 0 0 0 0) (uuid 5c902167-90c3-5d6e-bdea-e38780d1b2e8))
-(wire (pts (xy 254 85.09) (xy 274.32 85.09)) (stroke (width 0) (type default)) (uuid c588fd26-9287-5861-8c9d-ce94ce57895c))
-(wire (pts (xy 274.32 85.09) (xy 274.32 86.36)) (stroke (width 0) (type default)) (uuid a216bf2e-9aa9-5e7c-961c-c2b178197dc1))
-(wire (pts (xy 274.32 86.36) (xy 307.34 86.36)) (stroke (width 0) (type default)) (uuid 1896be5d-bbef-5bfd-afcf-0ffb46696d77))
-(wire (pts (xy 307.34 88.9) (xy 290.83 88.9)) (stroke (width 0) (type default)) (uuid d77b1b54-fad6-5b84-8bc5-8dccb0311e9a))
-(global_label "+3.3V" (shape input) (at 290.83 88.9 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 39dd30b8-f1e8-5517-8e65-e7f191e98cdc))
-(wire (pts (xy 307.34 91.44) (xy 290.83 91.44)) (stroke (width 0) (type default)) (uuid f466ba96-466f-5ba5-8ba0-4b5e0025923f))
-(global_label "GNDREF" (shape input) (at 290.83 91.44 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid dd027c23-350d-57f5-b414-d93baa74e633))
-(junction (at 254 85.09) (diameter 0) (color 0 0 0 0) (uuid c125bb8d-3614-5748-8eb2-99e10e1083cc))
-
-(symbol (lib_id "Core:PWR_FLAG") (at 30.48 152.4 0) (unit 1) (in_bom no) (on_board no) (dnp no) (uuid 4d51b6d8-40ca-5c9c-a947-60b3efc3af83)
-(property "Reference" "#FLG04" (at 35.56 147.32 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Value" "PWR_FLAG" (at 35.56 149.86 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#FLG04") (unit 1)))))
-(symbol (lib_id "Core:Conn_01x02") (at 205.74 226.06 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 4d5b5a1c-f249-5ba0-8ee7-54a5f324fa29)
-(property "Reference" "J7" (at 210.82000000000002 220.98 0) (effects (font (size 1.27 1.27)) (justify left) ))
-(property "Value" "Course 12V input (5A total)" (at 210.82000000000002 223.52 0) (effects (font (size 1.27 1.27)) (justify left) ))
-(instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "J7") (unit 1)))))
-(wire (pts (xy 200.66 226.06) (xy 162.56 226.06)) (stroke (width 0) (type default)) (uuid 4960f8cc-3eec-5fcf-ba23-205b2ed44abc))
-(global_label "+12V_LOAD" (shape input) (at 162.56 226.06 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 6f6e8521-933b-5691-ae1d-3f819c6057b5))
-(symbol (lib_id "Core:PWR_FLAG") (at 162.56 226.06 0) (unit 1) (in_bom no) (on_board no) (dnp no) (uuid 93eeb2e7-7e70-5d8f-8256-89fbe1cd8bec)
-(property "Reference" "#FLG05" (at 167.64000000000001 220.98 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Value" "PWR_FLAG" (at 167.64000000000001 223.52 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/37a487b1-3c9d-5765-be5a-a79f644c11b6" (reference "#FLG05") (unit 1)))))
-(wire (pts (xy 200.66 228.6) (xy 162.56 228.6)) (stroke (width 0) (type default)) (uuid cfb0342d-76ea-5e4c-a4bf-09b5beea17e3))
-(global_label "GNDREF" (shape input)  (at 162.56 228.6 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid 755a43ef-05c0-55c5-aead-50676c000398))
-(text "12 V MOTOR BRANCH | candidate driver on Actuators sheet" (at 150 216 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid 28fdc341-6ae5-5a31-a960-7d40f5f7c9a4))
-
-(wire (pts (xy 184.15 102.87) (xy 176.53 102.87)) (stroke (width 0) (type default)) (uuid 7e5683f9-7c3b-4039-9858-d929202a2e22))
-(global_label "DISPLAY_SS" (shape input) (at 176.53 102.87 180) (effects (font (size 1 1)) (justify right)) (uuid 9f1eaf2f-762c-4659-afe0-3c73fdb85b3a))
-(wire (pts (xy 184.15 105.41) (xy 176.53 105.41)) (stroke (width 0) (type default)) (uuid 9145b0e2-618d-45c2-ad09-ac259d835b57))
-(global_label "DISPLAY_MOSI" (shape input) (at 176.53 105.41 180) (effects (font (size 1 1)) (justify right)) (uuid 26d8510c-e767-4819-bcea-983d2c41ad1f))
-(wire (pts (xy 223.52 99.06) (xy 231.14 99.06)) (stroke (width 0) (type default)) (uuid 114777cb-4c07-4cfb-a8ea-ff7e19144276))
-(global_label "JOY_X_ADC" (shape input) (at 231.14 99.06 0) (effects (font (size 1 1)) (justify left)) (uuid faa472c2-099a-4362-af2b-f05b38b50717))
-(wire (pts (xy 223.52 101.6) (xy 231.14 101.6)) (stroke (width 0) (type default)) (uuid 957ddd15-962c-4b67-ae53-1182c0cfa6f6))
-(global_label "JOY_Y_ADC" (shape input) (at 231.14 101.6 0) (effects (font (size 1 1)) (justify left)) (uuid 2516c291-26bf-4972-9d68-ff439e1ab63b))
-(wire (pts (xy 184.15 107.95) (xy 176.53 107.95)) (stroke (width 0) (type default)) (uuid a97a3a21-24b0-421b-839c-b6b436215922))
-(global_label "US_ECHO_3V3" (shape input) (at 176.53 107.95 180) (effects (font (size 1 1)) (justify right)) (uuid b9f1291d-afea-4466-8e4a-2e9c0f97120b))
-(wire (pts (xy 184.15 110.49) (xy 176.53 110.49)) (stroke (width 0) (type default)) (uuid c1a2078f-d110-4614-91ed-4b10462150bc))
-(global_label "AUDIO_PWM" (shape input) (at 176.53 110.49 180) (effects (font (size 1 1)) (justify right)) (uuid 5727dc93-d4a8-404f-a9d8-8d26e2de84ff))
-(wire (pts (xy 223.52 104.14) (xy 231.14 104.14)) (stroke (width 0) (type default)) (uuid fc154a6f-d76d-41d8-a952-83d06b1015cd))
-(global_label "SPATULA_DIR" (shape input) (at 231.14 104.14 0) (effects (font (size 1 1)) (justify left)) (uuid fdffd4cf-9df0-47bf-8525-fe031462e171))
-(wire (pts (xy 184.15 113.03) (xy 176.53 113.03)) (stroke (width 0) (type default)) (uuid 3b338dd2-a560-4864-be33-e426f08393c2))
-(global_label "SPATULA_STEP" (shape input) (at 176.53 113.03 180) (effects (font (size 1 1)) (justify right)) (uuid 3d2ef769-9dce-418c-854a-c7e3a6ba9584))
-(wire (pts (xy 223.52 106.68) (xy 231.14 106.68)) (stroke (width 0) (type default)) (uuid 01a9bcf5-d942-4e40-a0a1-53576eaa750d))
-(global_label "TREAT_PWM" (shape input) (at 231.14 106.68 0) (effects (font (size 1 1)) (justify left)) (uuid fc49fcda-4720-448f-b400-6f843dda1309))
-(wire (pts (xy 223.52 114.3) (xy 231.14 114.3)) (stroke (width 0) (type default)) (uuid 43b26702-6d80-46ff-81a3-065a9933c75c))
-(global_label "EXPANDER_SS" (shape input) (at 231.14 114.3 0) (effects (font (size 1 1)) (justify left)) (uuid 46b91552-fe83-4f01-a19d-50d0daeea629))
-(wire (pts (xy 223.52 116.84) (xy 231.14 116.84)) (stroke (width 0) (type default)) (uuid 3104125c-5616-476b-9109-3c9ef75e4476))
-(global_label "SPATULA_WAKE" (shape input) (at 231.14 116.84 0) (effects (font (size 1 1)) (justify left)) (uuid 481de2ed-a0fe-458d-8ca1-14fc20703b06))
-(wire (pts (xy 223.52 119.38) (xy 231.14 119.38)) (stroke (width 0) (type default)) (uuid 4db78e6f-43a1-4b71-b3e0-f8073f877ac4))
-(global_label "SPATULA_HOME" (shape input) (at 231.14 119.38 0) (effects (font (size 1 1)) (justify left)) (uuid c9cd25a1-93cd-4867-b2bc-5d7a5a7bf6b9))
-(wire (pts (xy 223.52 121.92) (xy 231.14 121.92)) (stroke (width 0) (type default)) (uuid 16fca54e-c5d7-4a3b-bd9c-cd0126b31c67))
-(global_label "EXPANDER_MOSI" (shape input) (at 231.14 121.92 0) (effects (font (size 1 1)) (justify left)) (uuid 25d9c797-a771-4420-99e3-3c224e2e9a85))
-(wire (pts (xy 223.52 127.0) (xy 231.14 127.0)) (stroke (width 0) (type default)) (uuid f76edf63-4b3c-4663-ae77-55687df0c0ee))
-(global_label "EXPANDER_MISO" (shape input) (at 231.14 127.0 0) (effects (font (size 1 1)) (justify left)) (uuid c85a6554-8a42-4e6b-98fd-0c45b9c7436d))
-(wire (pts (xy 223.52 129.54) (xy 231.14 129.54)) (stroke (width 0) (type default)) (uuid 55b6d01c-0087-4d6a-8124-a817781f00f4))
-(global_label "DISPLAY_SCK" (shape input) (at 231.14 129.54 0) (effects (font (size 1 1)) (justify left)) (uuid 09747ea9-4097-4487-99ff-2a2fc77f546e))
-(wire (pts (xy 223.52 132.08) (xy 231.14 132.08)) (stroke (width 0) (type default)) (uuid 7be7e347-2e21-4b2f-8d29-d906efdb4104))
-(global_label "EXPANDER_SCK" (shape input) (at 231.14 132.08 0) (effects (font (size 1 1)) (justify left)) (uuid 4dcccf22-2a2e-43eb-96b8-cfc2d130dc39))
-
-(wire (pts (xy 223.52 124.46) (xy 231.14 124.46)) (stroke (width 0) (type default)) (uuid 20719c5e-1481-4418-96cb-4a156920b8f5))
-(global_label "US_TRIG" (shape input) (at 231.14 124.46 0) (effects (font (size 1 1)) (justify left)) (uuid 0c13e869-e6c6-45f1-be82-09b2d1ea8cda))
+	)
+	(wire
+		(pts
+			(xy 254 223.52)
+			(xy 294.64 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4539d5b1-6d09-4a06-904a-27d3fae77853)
+	)
+	(wire
+		(pts
+			(xy 294.64 223.52)
+			(xy 294.64 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b3d3b1fa-7aeb-436c-ad9e-32dd15d3c02c)
+	)
+	(wire
+		(pts
+			(xy 294.64 218.44)
+			(xy 355.6 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 38903213-5fa9-4368-9c2b-398072ea9b8a)
+	)
+	(global_label "GNDREF"
+		(shape input)
+		(at 264.16 223.52 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 3971db83-7376-4842-b549-1d13abd4453d)
+	)
+	(wire
+		(pts
+			(xy 254 220.98)
+			(xy 302.26 220.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 043f755c-6c18-4487-bbb0-0f28027520c0)
+	)
+	(wire
+		(pts
+			(xy 302.26 220.98)
+			(xy 302.26 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 000afafe-38dc-46b2-9400-6f021cbed18b)
+	)
+	(wire
+		(pts
+			(xy 302.26 223.52)
+			(xy 355.6 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid ab72cbac-99ed-4737-b225-20b5103b096f)
+	)
+	(global_label "MAIN_TO_SENSOR"
+		(shape input)
+		(at 264.16 220.98 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 40552c64-02be-4fc6-b104-bdc44b105aad)
+	)
+	(wire
+		(pts
+			(xy 254 218.44)
+			(xy 309.88 218.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 3d04af69-3669-455c-8649-a201a87b4cf1)
+	)
+	(wire
+		(pts
+			(xy 309.88 218.44)
+			(xy 309.88 220.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 0fd6eeb0-43ab-472f-a26e-3280a5174457)
+	)
+	(wire
+		(pts
+			(xy 309.88 220.98)
+			(xy 355.6 220.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 55fc253d-91e4-4e65-a415-22bab0b19814)
+	)
+	(global_label "SENSOR_TO_MAIN"
+		(shape input)
+		(at 264.16 218.44 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 31338ead-4dfb-45af-b063-868d83571779)
+	)
+	(text "C3  10u / >=6.3V"
+		(at 111.76 129.54 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+			)
+			(justify left)
+		)
+		(uuid c0d45e8d-022f-48aa-b1ba-3abac08b4235)
+	)
+	(text "C72  10u / >=6.3V"
+		(at 307.34 129.54 0)
+		(effects
+			(font
+				(size 1.15 1.15)
+			)
+			(justify left)
+		)
+		(uuid b7415060-75d6-493b-9c57-ed13c18423ad)
+	)
+	(text "J8  MAIN LINK"
+		(at 218.44 210.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid c10b53fe-7c55-4709-bfd0-a9a51f4a0b58)
+	)
+	(text "GND / TX / RX"
+		(at 218.44 213.36 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left)
+		)
+		(uuid ea031b15-3407-406b-bb92-29c79720e350)
+	)
+	(no_connect
+		(at 85.09 90.17)
+		(uuid 7951c67d-df2d-4a47-8815-e5c151d12207)
+	)
+	(no_connect
+		(at 320.04 104.14)
+		(uuid 3d2cbf4d-a2b9-45f7-9b79-a9489b4da5f3)
+	)
+	(wire
+		(pts
+			(xy 320.04 78.74)
+			(xy 327.66 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4708e84d-bd98-4d93-87a7-59a37955d7ae)
+	)
+	(global_label "US_TRIG"
+		(shape input)
+		(at 327.66 78.74 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 4b4f5089-c2b5-425f-b6fe-50062d352eeb)
+	)
+	(no_connect
+		(at 280.67 87.63)
+		(uuid 216c63d6-da9f-4ca6-b8d8-e8c7ca470882)
+	)
+	(wire
+		(pts
+			(xy 320.04 81.28)
+			(xy 327.66 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid bd646d67-4d1e-46c7-b9e4-a55e9c4a375b)
+	)
+	(global_label "US_ECHO_3V3"
+		(shape input)
+		(at 327.66 81.28 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 68f7aaea-74ca-46c2-930c-47f40ce09ec5)
+	)
+	(no_connect
+		(at 320.04 91.44)
+		(uuid 8b435c21-b342-493f-80b3-80450f2c636e)
+	)
+	(wire
+		(pts
+			(xy 320.04 83.82)
+			(xy 327.66 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 2962a134-d909-4d18-aae0-94a40c64aba3)
+	)
+	(label "SENSOR_DEBUG_TX"
+		(at 327.66 83.82 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left bottom)
+		)
+		(uuid 0c017a06-5bcd-4089-bfb1-383c07082904)
+	)
+	(wire
+		(pts
+			(xy 320.04 111.76)
+			(xy 327.66 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid f0cc72f2-1c02-4495-941c-dac1c7cfbc5b)
+	)
+	(global_label "AUDIO_PWM"
+		(shape input)
+		(at 327.66 111.76 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 566914c1-7ffa-4d70-a1c7-30813da1d45e)
+	)
+	(text "9600 8N1; *RX reserved, current code TX only"
+		(at 315 183 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid ba610c56-30c9-48e3-9b5e-416457744262)
+	)
+	(text "S51 spoon: pin 12 / OC4 -> U2 pins 17 / 3.\nE-ink direct: D/C 11, RST 18, BUSY 23; SPI1 pins unchanged."
+		(at 40.64 150 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 53d9e2d1-d74e-47dc-b598-c618440673e6)
+	)
+	(wire
+		(pts
+			(xy 124.46 83.82)
+			(xy 132.08 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid b9292e81-4774-471d-8fb8-05bf976da31c)
+	)
+	(global_label "EINK_DC"
+		(shape input)
+		(at 132.08 83.82 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid ebde6c22-e306-4a36-a1ba-d56b73151148)
+	)
+	(wire
+		(pts
+			(xy 124.46 96.52)
+			(xy 132.08 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 37cd9212-6bc5-44a9-a2a2-09107ad14368)
+	)
+	(global_label "EINK_RST"
+		(shape input)
+		(at 132.08 96.52 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 5695f55f-e796-4869-812e-02b6dc8c7190)
+	)
+	(wire
+		(pts
+			(xy 124.46 104.14)
+			(xy 132.08 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid d46931e3-f9ed-4b1b-8d63-7e568a73cbd4)
+	)
+	(global_label "EINK_BUSY"
+		(shape input)
+		(at 132.08 104.14 0)
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+			(justify left)
+		)
+		(uuid 9739cf0c-b9f0-47e7-a509-6b1b440582a7)
+	)
 )

@@ -1,0 +1,68 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/EInkBench/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "eink-bench",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/eink",
+                    "${workspaceFolder}/firmware/drivers/include"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections"
+                ],
+                "linker.heap-size": "1024",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "eink-bench",
+            "files": [
+                "firmware/bench/eink/main.c",
+                "firmware/bench/eink/BenchHardware.c",
+                "firmware/bench/eink/BenchImages.c",
+                "firmware/bench/score_timer/ClockConfig.c",
+                "firmware/drivers/src/EInkDisplay.c",
+                "firmware/bench/eink/BenchHardware.h",
+                "firmware/bench/eink/BenchImages.h",
+                "firmware/bench/eink/IngredientSprites.h",
+                "firmware/drivers/include/EInkDisplay.h"
+            ]
+        }
+    ]
+}

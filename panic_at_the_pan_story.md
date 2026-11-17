@@ -2,6 +2,8 @@
 
 ME 218a Fall 2026 · Karl’s Kitchen · Team 12
 
+**Implementation update — November 15, 2026:** current hardware uses two PIC32s, PIC1 e-ink and a limited S51 spoon servo. The original full-circle/LED-pan descriptions below are historical design intent. Use the [firmware architecture](firmware/docs/architecture.md) and [remaining decisions](firmware/docs/pending_decisions.md) for implemented behavior, selectable control modes and disabled hardware boundaries.
+
 **Plan update — November 8, 2026:** Heat and Stir changes are confirmed: remove the flame servo, show heat on an LED bar, and make the spatula follow joystick angle and return home at center. Display revision (November 9): the pan carries 3–4–3 centered rows of 8×8 modules (10 total). Flip detection, flip animation and flip-related activity/scoring changes are **optional**.
 
 ## 0. How to use this document
@@ -27,9 +29,9 @@ The fun comes from **doing everything in parallel**, like real cooking. While on
 
 ## 2. A game, start to finish
 
-The machine sits in **Welcome mode**. The pan’s LED array pulses a dish icon, inviting someone to cook. The score panel reads 0 and the timer panel reads 0:00. The Finish button is dark.
+The machine sits in **Welcome mode**. The pan’s LED array pulses a dish icon, inviting someone to cook. The stacked score/timer display continuously scrolls “Welcome to Panic at the Pan.” The Finish button is dark; the game clock is stopped.
 
-A guest walks up and flips one of the five ingredient switches, say chicken. That first flip **starts the game** and also counts as the first ingredient. The pan array shows a big chicken drumstick for a moment, then settles into a view of what’s in the pan. The timer panel starts counting.
+A guest presses the **Start button**. The status display scrolls **“YOUR DISH TODAY: chicken fried rice”** once. Ingredients remain locked and game/idle timers stay off during the intro. After the text exits, the display shows SCORE / TIME with 0 / 60 and the full countdown begins. The pan waits empty for an ingredient. The guest then flips one of the five ingredient switches, say chicken. The pan shows a chicken drumstick icon, then the ingredients currently in the pan. Switches operated before cooking begins do not add ingredients.
 
 Chicken needs a certain amount of heat. The guest holds a hand over the **hover zone** above the ultrasonic sensor: the closer the hand, the hotter the pan. The **sizzle sound** and **LED heat bar** track the hand-controlled heat; more of the bar lights as heat rises, and the score panel ticks upward the closer they hold the heat to chicken’s target.
 
@@ -53,17 +55,17 @@ If a guest wanders off mid-game and nothing is touched for **20 seconds**, the m
 
 ### 3.1 Timing
 
-- The game starts on the first ingredient switch flip.
+- A new debounced **Start button** press in Welcome starts the dish intro; cooking starts after the scroll. Repeat Start presses during the intro/play/results are ignored. Require release before another Start; holding it through reset does not restart the game.
 - The game ends automatically at **60 s** of elapsed time.
 - The **Finish button** is ignored for the first **30 s**. After that it lights up and ends the game when pressed. This guarantees the spec’s rule that a game never takes less than 30 s.
-- The timer panel shows elapsed time for the whole game.
+- The timer panel shows **remaining seconds, 60 → 0** (confirmed November 11, 2026). GameSM retains elapsed time internally for the 30/60-second rules.
 
 ### 3.2 Ingredients
 
 - There are **five** ingredient switches, one per ingredient.
 - Ingredients can be added in **any order**.
 - Each ingredient can be added **once per game**. Repeat flips are ignored.
-- A dish has a set of **right** ingredients. Adding a right one earns points and adding a wrong one loses points. **TBD:** the dish (or dishes), which ingredients are right, and how the player learns the recipe without written instructions.
+- A dish has a set of **right** ingredients. Adding a right one earns points and adding a wrong one loses points. The current dish is **chicken fried rice**. **TBD:** which physical ingredient keys belong to its recipe and how the player learns the recipe pictorially. The current keyboard bench awards a temporary +10 for every first ingredient.
 - Switches are read on **edges** (any change counts as a flip), so the next player doesn’t need to reset them. **TBD:** toggle switches vs. spring-return levers.
 
 ### 3.3 Heat
@@ -146,8 +148,8 @@ These formulas are starting points. **TBD:** final point values, and whether the
 | Pivoting pan and horizontal handle bar | Player-operated mechanism | Allow pan lift / tilt | Lightweight laser-cut pan sized around a 3–4–3-module display; physical dimensions TBD |
 | Pan-flip sensor (optional) | Input | Trigger optional flip animation | Angle threshold or handle-operated switch; return sensing TBD |
 | TREAT dispenser | Actuator | Reward at game end | Mechanism TBD |
-| Score LED panel (top left) | Display | Live score | Driver TBD (e.g. MAX7219 on SPI) |
-| Timer LED panel (top right) | Display | Elapsed time | Driver TBD |
+| Score/timer status display | Display | Repeating Welcome, then one dish scroll on Start; live score and countdown during play | Two stacked 8×32 strips; working SPI2 bench driver |
+| Start button | Digital input | Begin a game from Welcome | Momentary active-low contact on MCP GPA7 / pin 28 |
 | Pan LED array | Display | Ingredient icons, swirl, flip animation, GAME OVER, timeout, attract | 3–4–3 centered rows (10 total), moving with pan; 24/32/24 pixels wide and 24 pixels high |
 | LED array heat bar | Display | Heat level via illuminated length | Reuse existing panels if suitable; layout / colors TBD |
 | Sound module | Audio | Sizzle (proportional), burnt sound | TBD |
@@ -166,7 +168,7 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 |---|---|
 | Welcoming mode that invites play | Pulsing dish icon on the pan array |
 | ~60 s game, never < 30 s | Auto-end at 60 s; Finish button disabled before 30 s |
-| Creative display of elapsed time | Timer panel (**TBD:** make it more creative than plain digits) |
+| Creative display of elapsed time | Selected presentation: 60 → 0 remaining-time countdown; elapsed time is tracked internally. Creative presentation and compliance with this wording remain to be reviewed. |
 | 20 s idle → timeout, then reset | Idle timer in Game SM |
 | ≥ 3 distinct inputs | Ingredient switches, ultrasonic hover, joystick, Finish button |
 | ≥ 3 feedback modes | LED panels/heat bar, sizzle sound, motorized spatula, TREAT |
@@ -176,7 +178,7 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 | Visibly moving parts under PIC32 control | Rotating spatula and TREAT dispenser; pan tilt is player-operated |
 | Completion indication ≤ 30 s, shows degree of completion | GAME OVER + final score + TREAT, then reset |
 | Usable without words | Pictorial cues only; lit Finish button; icons on the pan array |
-| Only the PIC32MX170F256B controls the CHEF | One PIC32 runs everything (see §6) |
+| Only the PIC32MX170F256B controls the CHEF | Two PIC32MX170F256B controllers divide game and sensor/audio work (see §6) |
 
 ---
 
@@ -186,7 +188,7 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 - **MCU:** PIC32MX170F256B, programmed in **C**.
 - **Framework:** the ME 218 **Events and Services (ES) framework** as distributed by the course. Use the team’s copy of the framework. Do not re-implement it or substitute an RTOS.
-- **One PIC32** runs all services. (Using more than one has not been approved.)
+- **PIC1** runs all six ES services; **PIC2** owns switches, ultrasonic input, audio and the Finish lamp over UART2. Current pins are recorded in the hardware documentation.
 
 ### 6.2 Rules the code must follow
 
@@ -200,7 +202,7 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 | Service | States | Owns |
 |---|---|---|
-| **Game** | Welcome, Cooking (Early, Finishable), GameOver, TimedOut | Game clock, idle timer, Finish LED, timer panel, TREAT dispenser |
+| **Game** | Welcome, DishIntro, Cooking (Early, Finishable), GameOver, TimedOut | Welcome/dish banners, Start gate, game clock, idle timer, Finish LED, countdown, TREAT dispenser |
 | **Ingredient** | Ready, Locked | Record of which ingredients were added |
 | **Heat** | PanEmpty, Cooking, Overheating, Burning | Heat value and target, sizzle/burnt sound, LED heat bar and its burn warning (pattern TBD) |
 | **Stir** | Idle, NotStirring, Stirring | Stir time per ingredient, spatula motor |
@@ -211,6 +213,7 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 | Source | Posts | To |
 |---|---|---|
+| Start button checker (debounced press/release via sensor UART) | `START_PRESSED` with timestamp/session | Game |
 | Switch checker (debounced, edge-detected) | `SWITCH_FLIPPED(n)`, `USER_ACTIVITY` | Ingredient, Game |
 | Finish button checker (debounced) | `FINISH_PRESSED`, `USER_ACTIVITY` | Game |
 | Joystick checker (ADC, deadband + debounce) | `STIR_START`, `STIR_STOP`, `USER_ACTIVITY` | Stir, Pan Display, Game |
@@ -222,7 +225,8 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 | Timer | Owner | Duration | Purpose |
 |---|---|---|---|
-| `GAME_TICK` | Game | 1 s, repeating | Elapsed time, 30 s and 60 s checks |
+| `WELCOME_SCROLL` | Game | 50 ms, repeating in Welcome | Loop the status-display welcome banner |
+| `GAME_TICK` | Game | 1 s, repeating | Elapsed time from dish-scroll completion, 30 s and 60 s checks |
 | `IDLE_TIMER` | Game | 20 s, restarted on activity | Idle timeout |
 | `RESULT_TIMER` | Game | 10 s (≤ 30 s) | Hold GAME OVER and final score |
 | `TIMEOUT_DISPLAY` | Game | 5 s | Hold timeout icon |
@@ -270,13 +274,14 @@ Checkpoint 2 requires a state machine driven by keyboard input. Map keys to the 
 
 | Key | Simulates |
 |---|---|
+| `b` | `START_PRESSED` (begin only in Welcome) |
 | `1`–`5` | `SWITCH_FLIPPED(n)` |
 | `f` | `FINISH_PRESSED` |
 | `s` / `x` | `STIR_START` / `STIR_STOP` |
 | `+` / `-` | Hand moves closer / farther (step the simulated distance) |
 | `a` | `USER_ACTIVITY` |
 
-Also print each service’s state transitions to the terminal for debugging.
+Also print each service’s state transitions to the terminal for debugging. GameSMBench now supports Start/Finish/activity and ingredient keys with live +10 bench scoring. Hardware input adapters must preserve the same timestamp/session contract.
 
 ---
 
@@ -293,7 +298,7 @@ Also print each service’s state transitions to the terminal for debugging.
 
 ## 10. Open items (do not invent these)
 
-1. The dish or dishes, the right ingredients, and how the player learns the recipe pictorially.
+1. The right ingredients for chicken fried rice and how the player learns the recipe pictorially.
 2. All per-ingredient heat targets and optimal stir times.
 3. Scoring weights, and whether the score may go negative.
 4. Follower home angle, center deadband, startup reference, wraparound and what motion earns stir time. Holding a fixed angle should not automatically be treated as continued rotation; automatic return-home counting is undecided.

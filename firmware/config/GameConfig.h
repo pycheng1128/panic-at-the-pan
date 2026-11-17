@@ -3,12 +3,19 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <math.h>
 
 /* Agreed timings from the build brief, in milliseconds unless noted. */
 #define INGREDIENT_COUNT 5u
 #define GAME_LENGTH_S 60u
 #define FINISH_ENABLE_S 30u
 #define GAME_TICK_MS 1000u
+#define WELCOME_SCROLL_MS 50u
+#define WELCOME_TEXT "Welcome to Panic at the Pan"
+#define DISH_TEXT "YOUR DISH TODAY: chicken fried rice"
+/* Both banners use the same 8-pixel character advance and 50 ms step. */
+#define DISH_INTRO_MS ((32u + (sizeof DISH_TEXT - 1u) * 8u) * WELCOME_SCROLL_MS)
+#define GAME_INPUT_MAX_AGE_MS 1000u /* Local event backlog limit; UART2 pending. */
 #define IDLE_TIMEOUT_MS 20000u
 #define RESULT_DISPLAY_MS 10000u
 #define TIMEOUT_DISPLAY_MS 5000u
@@ -22,24 +29,66 @@
  * Consumers must require configured == true before using these values.
  * In particular, heat targets and optimal stir durations must be positive.
  */
+/* Select explicitly after the team approves the stir scoring curve. */
+typedef enum {
+    GAME_STIR_SCORE_UNCONFIGURED = 0,
+    GAME_STIR_SCORE_LINEAR_RELATIVE_ERROR
+} GameStirScoreRule_t;
+
+typedef enum {
+    GAME_BURN_TRANSFER_UNCONFIGURED = 0,
+    GAME_BURN_TRANSFER_RESET,
+    GAME_BURN_TRANSFER_PRESERVE
+} GameBurnTransferRule_t;
+
 typedef struct {
     bool configured;
     uint16_t distance_min_mm;
     uint16_t distance_max_mm;
     uint16_t heat_target[INGREDIENT_COUNT];
     uint16_t optimal_stir_ms[INGREDIENT_COUNT];
+    /* Maximum gap between fresh distance readings; a gap breaks burn timing. */
+    uint16_t heat_sample_max_age_ms;
+    GameBurnTransferRule_t burn_transfer_rule;
+    /* Motion timeout / maximum credited interval, not a minimum hold time. */
     uint16_t stir_debounce_ms;
+    uint32_t stir_motion_threshold_mdeg;
+    uint32_t stir_home_angle_mdeg;
+    GameStirScoreRule_t stir_score_rule;
     uint16_t animation_period_ms;
     uint8_t recipe_mask;
     int32_t points_right;
     int32_t penalty_wrong;
     int32_t penalty_burn;
-    float heat_weight;
-    float stir_weight;
+    float heat_weight; /* Points per second at perfect heat; elapsed-time integrated. */
+    float stir_weight; /* Maximum points for one ingredient's completed stir result. */
     bool allow_negative_score;
 } GameTuning_t;
 
 extern const GameTuning_t GameTuning;
+
+/* Header-only so the unchanged ingredient-only bench needs no extra link unit.
+ * There are no fallback game values. Geometry/control calibration remains in
+ * the hardware adapter; these fields describe normalized gameplay inputs.
+ */
+static inline bool GameTuning_IsValid(const GameTuning_t *t)
+{
+    if (!t || !t->configured || t->distance_min_mm >= t->distance_max_mm ||
+        !t->heat_sample_max_age_ms ||
+        (t->burn_transfer_rule != GAME_BURN_TRANSFER_RESET &&
+         t->burn_transfer_rule != GAME_BURN_TRANSFER_PRESERVE) || !t->stir_debounce_ms ||
+        !t->stir_motion_threshold_mdeg || t->stir_motion_threshold_mdeg > 180000u ||
+        t->stir_home_angle_mdeg >= 360000u ||
+        t->stir_score_rule != GAME_STIR_SCORE_LINEAR_RELATIVE_ERROR ||
+        !t->recipe_mask || (t->recipe_mask & ~((1u << INGREDIENT_COUNT) - 1u)) ||
+        t->points_right < 0 || t->penalty_wrong < 0 || t->penalty_burn < 0 ||
+        !isfinite(t->heat_weight) || t->heat_weight < 0 ||
+        !isfinite(t->stir_weight) || t->stir_weight < 0) return false;
+    for (unsigned i = 0; i < INGREDIENT_COUNT; ++i)
+        if (!t->heat_target[i] || t->heat_target[i] > 1000u || !t->optimal_stir_ms[i])
+            return false;
+    return true;
+}
 
 #if FINISH_ENABLE_S < 30 || GAME_LENGTH_S < FINISH_ENABLE_S
 #error "Game timing violates the project minimum duration."

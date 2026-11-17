@@ -1,43 +1,34 @@
 # Integration decisions
 
-The five module pages replace the old functional-block overview. Edit native KiCad schematics; module assembly ports are logical names, not physical header numbers.
-
-## Confirmed behavior
-
-- Joystick angle controls the spatula; centering returns it home.
-- Pan display: **3–4–3 centered rows**, 10 MAX7219 modules total; 24/32/24 pixels wide, 24 pixels high. Top/bottom inset: 4 pixels per side.
-- Score, timer and heat share the Display sheet; auxiliary sizes remain TBD.
-- Heat uses an LED bar. The flame mechanism is removed.
-- Treat dispenser releases one sealed pouch.
-- Pan-flip sensing/animation/bonus remain optional.
-- PIC pin map V2 is frozen for the current interfaces. **MCP23S17 GPA6 / pin 27 is reserved for `PAN_FLIP`**, so a future flip contact needs no additional PIC GPIO. GPA7 and GPB1–GPB7 remain spare.
-- Finish indicator: **2N7000 + 74ACT244 Gate buffer selected on 2026-11-09**; drawn; lamp/R29 and actual transistor pinout still need confirmation.
-
-## I/O responsibilities
+[Electrical distribution](electrical_distribution.md) · [Pin map](pin_map.md) · [Complete schematic](../review/overview/schematic.svg)
 
 | Controller | Inputs | Outputs |
 |---|---|---|
-| MCP23S17 expander (SPI2) | Five ingredient switches, Finish switch, optional pan-flip switch | Finish LED control through the 74ACT244 buffer and 2N7000 MOSFET |
-| PIC32 direct connections | Joystick X/Y (ADC), ultrasonic ECHO, spatula HOME switch | Displays (SPI1), spatula STEP/DIR/WAKE, treat PWM, audio PWM, ultrasonic TRIG |
+| Main PIC32 U1 | Joystick ADC, E-ink BUSY, UART2 sensor reports | Pan SPI1; score/timer/heat SPI2; S51 spoon PWM, treat PWM |
+| Sensor PIC32 U4 | Ultrasonic ECHO, MCP23S17 switches, UART2 commands | Ultrasonic TRIG; audio PWM; Finish LED command through MCP |
+| MCP23S17 U11 | Five ingredients, Finish, Start on GPA7, optional flip on GPA6 | Finish LED on GPB0 through 74ACT244 + 2N7000 |
 
-Use the expander for ordinary switch inputs. Keep analog inputs and signals requiring precise timing directly on the PIC32. Ultrasonic TRIG is an output; ECHO is an input. The PIC32 reads the expander over SPI2 and updates displays over SPI1; the two peripherals do not communicate directly.
+## Confirmed direction
 
-See [pin map V2](pin_map.md) for physical pin numbers. Actuator assignments assume the proposed STEP/DIR driver and treat servo.
+- Both PICs are PIC32MX170F256B DIP-28; each has separate ICSP and debug UART1.
+- Pan: tested **296×128 Adafruit 2.9-inch E-ink**, direct PIC1 SPI1. Status: two stacked 8×32 MAX7219 strips on PIC1 SPI2, 16×32 total.
+- Heat: **three rows of eight discrete LEDs**, same lit count. The planned ninth MAX7219 adds no PIC pins; current eight-driver bench requires the heat assembly disconnected.
+- Spoon: owned Smraza S51 positional servo at the handle. PIC1 pin12 → U2 17/3; intended sweep ≤90° after calibration. CW/CCW joystick control is a bench draft; original X-only motion worked. Flame mechanism removed.
+- One sealed treat pouch per completed game. Flip sensing/animation/bonus remains optional; GPA6 is reserved.
+- Finish: separate momentary contact and LED within one button. Main controls the 30 s eligibility rule; sensor drives the selected buffer + 2N7000 circuit.
+- Start: SW27 momentary contact on GPA7 / pin 28, with R37 10 kΩ pull-up. A fresh Start press ends the repeating welcome banner, scrolls the dish intro, then begins countdown; ingredients cannot start a game.
 
-## Decisions before wiring
+## Remaining decisions
 
-| Item | Current draft / next decision |
+| Item | Next check |
 |---|---|
-| GPIO budget | [Pin map V2](pin_map.md): **17 of 17** application GPIO. SPI1 displays / SPI2 MCP23S17; expander handles six switches, optional flip and Finish indicator. STEP/DIR motor interface remains assumed. |
-| Spatula | Proposed stepper + home switch; choose motor torque, travel, mounting and driver. Homing plus step counting is not continuous position feedback. |
-| Supplies | Course 12 V / 5 A and 5 V / 3 A. Inspect actual supply; measure shared loads. Breadboard regulator allowance ~100 mA. |
-| Display chain | Verify board headers, RSET/current and auxiliary counts; reused four-module driver needs later expansion. |
-| Interface buffers | U10/U21 are proposed single-gate parts requiring adapters; spare channels of the owned 74ACT244 could replace them after signal routing is settled. |
-| Finish indicator | **2N7000 + approximately 5 V Gate drive via 74ACT244 selected.** Circuit now drawn; confirm lamp current and R29; see [Inputs notes](inputs.md#finish-indicator--selected-2026-11-09). |
-| Newly identified candidates | LSM303D for optional pan tilt sensing; TB6612FNG for a possible DC motor approach. Neither is selected or confirmed acquired; see [Inputs](inputs.md#candidate--lsm303d) / [Actuators](actuators.md#candidate--tb6612fng). |
-| Other parts | Confirm ultrasonic model, Finish lamp, treat servo and audio board/speaker. |
-| Wiring | Choose connectors, protection, wire sizes and flexible pan cable routing. |
+| Power | Inspect supplies; close shared 5 V/3 A and two-PIC 3.3 V budgets. Existing regulator allowance ~100 mA. |
+| Motion | S51 selected; calibrate linkage travel and current. Treat servo/gate remain TBD. |
+| Displays | Confirm E-ink controller/update policy and heat LED ratings; integrate ninth status driver. |
+| Inputs | Confirm ultrasonic model, joystick resistance and Finish lamp/R29. |
+| Firmware | Integrate tested benches, MCP switches, heat and reliable UART2 events/restart handling. |
+| Wiring | Select connectors, protection, wire sizes and flexible pan cable routing. |
 
-Global rails and signal labels connect the sheets. PIC32 pin assignments and MCP23S17 are drawn; firmware initialization remains pending.
+U10 is the dedicated PIC2 74ACT244 trigger buffer; U21 remains the proposed treat buffer. U2 input17/output3 now serves the S51; R40 pulls its input LOW. LSM303D/TB6612FNG remain unselected alternatives, described in their module notes.
 
-Each module's notes link its component references. Original course PDFs remain in the repository; downloaded local datasheets are Git-ignored under `/datasheet/`.
+Native KiCad files are the source of truth. Identical global labels join pages; local passives are wired directly where practical. E-ink/status/S51 bench tests worked; audio/ultrasonic success is teammate-reported. Integrated-system and PCB validation remain pending.

@@ -1,33 +1,20 @@
 # Firmware
 
-**Buildable scaffold only.** Six services are registered; gameplay, keyboard simulation, sensors and actuators are not implemented. Placeholder drivers report `DRIVER_NOT_CONFIGURED`.
-
-## Build
-
-From the repository root:
+Two integrated targets now connect all six game state machines with the existing display, joystick libraries and a reliable UART2 link. PIC2 owns MCP switches, ultrasonic input, audio and the Finish lamp. The combined images are software-verified; hardware integration and calibration remain pending.
 
 ```sh
 make -C firmware check
+make -C firmware test
 ```
 
-Requires Make, Python 3, XC32 and the PIC32MX Device Family Pack. Produces ELF/HEX files in `build/` and verifies copied-source hashes; does not flash hardware. [Toolchain setup and overrides](docs/build.md).
+Start with [architecture](docs/architecture.md), [build choices](docs/build.md) and [remaining decisions](docs/pending_decisions.md). Default full-game behavior provides Welcome→dish intro → 60-second cooking, Finish after30 seconds, idle timeout, unique ingredients and zero score. Formal scoring/heat/stir need explicit tuning; spoon, treat and ninth-driver heat hardware remain gated. E-ink preserves the 180-second update interval.
 
-## Structure
+| Checkpoint | Guide | Build |
+|---|---|---|
+| Game/Ingredient/explicit +10 Score | [GameSMBench](bench/game_sm/README.md) | `make -C firmware game-sm` |
+| Two stacked score/timer strips | [ScoreTimerBench](bench/score_timer/README.md) | `make -C firmware score-timer` |
+| Working X-only joystick/S51 | [JoystickServoBench_2](bench/joystick_servo_2/README.md) | `make -C firmware joystick-servo-2` |
+| CW/CCW experiment | [JoystickServoBench](bench/joystick_servo/README.md) | `make -C firmware joystick-servo` |
+| Tested ingredient e-ink icons | [EInkBench](bench/eink/README.md) | `make -C firmware eink` |
 
-| Folder | Purpose |
-|---|---|
-| `app/` | Startup and event checkers |
-| `config/` | Services, timers, constants and hardware pin-map reference |
-| `services/` | Game, Ingredient, Heat, Stir, Score and Pan Display |
-| `drivers/` | Device interfaces, stubs and preserved lab drivers |
-| `vendor/es_framework/` | Course Events and Services framework |
-| `docs/` | Architecture, decisions and provenance |
-
-## Before implementation
-
-- Implement [pin map V2](../hardware/docs/pin_map.md) and calibration; UART/core-timer setup is inherited from the labs.
-- Adapt the display driver's blocking SPI wait and fixed 32×8 buffer.
-- Review incomplete SPI APIs and the font bounds warning. Reused drivers are compiled but not called.
-- Unsupported service events currently halt the framework with `FailedRun`.
-
-[Architecture](docs/architecture.md) · [Pending decisions](docs/pending_decisions.md) · [Source provenance](docs/reuse.md) · [Build validation](docs/validation.md)
+Standalone checkpoint sources and teammate source remain unchanged. [Validation history](docs/validation.md) · [reuse provenance](docs/reuse.md).

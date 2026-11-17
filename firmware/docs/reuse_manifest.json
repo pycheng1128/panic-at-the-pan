@@ -168,5 +168,35 @@
     "source": "../Lab3/Lab3_Part4/ProjectHeaders/FontStuff.h",
     "destination": "firmware/drivers/reused/FontStuff.h",
     "sha256": "0e99c92e2b992d8b5a25fb626a587e7dc2e67d874a856254d8a821a5834d194a"
+  },
+  {
+    "source": "PIC32_AD_Lib/PIC32_ADLib20.pdf",
+    "destination": "firmware/vendor/pic32_adc/PIC32_ADLib20.pdf",
+    "sha256": "8e0db7b44f1313a50b027cc68b8c0e80fb4921de9a217b994ca0cfe37f9b475b"
+  },
+  {
+    "source": "PIC32_AD_Lib/PIC32_AD_Lib.c",
+    "destination": "firmware/vendor/pic32_adc/PIC32_AD_Lib.c",
+    "sha256": "a848ee7d3fc2afcee76c9dec303a1285e0d020bbd5773cfbe9503a04d1b94b78"
+  },
+  {
+    "source": "PIC32_AD_Lib/PIC32_AD_Lib.h",
+    "destination": "firmware/vendor/pic32_adc/PIC32_AD_Lib.h",
+    "sha256": "8017c1e8b34ed37d26fb63b75a9632997238e354a2c2870fb585885740d19386"
+  },
+  {
+    "source": "PIC32_PWM_Lib/PIC32_PWMLib21.pdf",
+    "destination": "firmware/vendor/pic32_pwm/PIC32_PWMLib21.pdf",
+    "sha256": "992791d783c1b015116ee5afc94f7679efc02701042ce7695144a6c7ec510056"
+  },
+  {
+    "source": "PIC32_PWM_Lib/PWM_PIC32.c",
+    "destination": "firmware/vendor/pic32_pwm/PWM_PIC32.c",
+    "sha256": "c20759ddb7f9a6f5b0bb3a03941bc618da365b6643a4fcf59eaa76377196c81b"
+  },
+  {
+    "source": "PIC32_PWM_Lib/PWM_PIC32.h",
+    "destination": "firmware/vendor/pic32_pwm/PWM_PIC32.h",
+    "sha256": "0db19d41f6600aea6d28e0933a9913aabaefcca4994d6ab968fc620b4399934a"
   }
 ]

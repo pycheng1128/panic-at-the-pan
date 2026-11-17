@@ -2,6 +2,8 @@
 
 [Open KiCad project](panic_at_the_pan_interfaces.kicad_pro). Double-click a module box in the overview, or use the Hierarchy Navigator.
 
+[All-wire wiring view](review/overview/connected_schematic.svg): widened continuous wires, labeled IC pins, explicit junctions and crossing bridges.
+
 [Complete system schematic](review/overview/schematic.svg): one zoomable drawing with all five circuits and their system connections.
 
 | Module | Schematic | Notes |
@@ -20,6 +22,8 @@
 
 The project and overview stay here as the main entry points. Local `.kicad_prl` settings are Git-ignored.
 
-**Draft:** [Pin map V2](docs/pin_map.md) uses all 17 application GPIO. Confirm final parts and the shared 5 V / 3 A budget before wiring. PIC32 programming works (user-reported); peripherals are not bench-tested.
+**Current:** two PIC32s; E-ink pan and 16×32 score/timer on separate SPI buses; MCP23S17 retained; planned heat uses 24 discrete LEDs. [Controller distribution](docs/electrical_distribution.md) · [Pin map](docs/pin_map.md). Parts and current budgets still need bench validation.
+
+**November 14:** schematics now reflect the tested PIC1 E-ink, status strips and S51 wiring, plus the PIC2 audio/ultrasonic allocation. [Integration details](docs/pic2_integration_plan.md). Existing PIC1 test pins are preserved; complete-system firmware is pending.
 
 [Previews / review](review/README.md) · [Integration decisions](docs/design_notes.md) · [Run checks](tools/README.md) · [Purchase list](../purchase_list.md)

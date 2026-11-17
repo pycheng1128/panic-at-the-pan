@@ -8,6 +8,10 @@
 #include <stdint.h>
 #include "DriverStatus.h"
 
-DriverStatus_t InputButtons_Read(uint8_t *ingredient_bits, bool *finish_pressed);
+/* Contact levels only; the future event checker must debounce edges and
+ * attach detection timestamps/session information before posting events.
+ */
+DriverStatus_t InputButtons_Read(uint8_t *ingredient_bits, bool *finish_pressed,
+                                bool *start_pressed);
 
 #endif

@@ -1,22 +1,31 @@
-# Actuators — proposed
+# Actuators
 
 [Schematic](../sheets/actuators.kicad_sch) · [Preview](../review/actuators/schematic.svg)
 
-| Part | Draft choice | Still needed |
+| Actuator | Status | Control |
 |---|---|---|
-| Spatula | Bipolar stepper + DRV8825 carrier + home switch | Motor torque, size, current and mounting |
-| Treat release | 5 V positional servo + pouch gate | Servo model, travel, stall current and gate test |
+| Spoon at pan handle | ✅ Owned Smraza S51 positional servo; original X-only bench moved it | PIC1 pin12 / RA4 / OC4 → 74ACT244 U2 input17 → output3 |
+| Treat dispenser | Model and pouch gate still TBD | PIC1 pin14 / RB5 / OC2 → proposed U21 buffer |
 
-The spatula homes at startup, then tracks angle by counting steps. Centering the joystick returns to that reference. Missed steps require homing again; this is not continuous position feedback. A normal continuous-rotation servo cannot provide this behavior alone.
+## S51 wiring
 
-- **12 V:** U20 candidate Pololu 2133; C40 = 100 µF electrolytic nearby. Set winding-current limit before use. Full-step mode shown; no motor hot-plugging. [Carrier documentation](https://www.pololu.com/product/2133)
-- **Control:** `SPATULA_STEP`, `SPATULA_DIR`, `SPATULA_WAKE`, `SPATULA_HOME`. WAKE defaults low. After waking, wait ≥1.7 ms; STEP high/low ≥1.9 µs. [DRV8825 timing](https://www.ti.com/lit/ds/symlink/drv8825.pdf)
-- **Treat:** `TREAT_PWM` passes through a proposed 5 V [SN74AHCT1G125](https://www.ti.com/product/SN74AHCT1G125). This small surface-mount part needs an adapter. Servo current comes directly from load distribution. C42 is a provisional bulk value.
+| Servo wire | Connect to |
+|---|---|
+| Orange / signal | U2 output3 (`SPOON_PWM_5V`) |
+| Red / power | External 5 V load rail |
+| Brown / ground | Common GND shared with PIC1, buffer and supply |
 
-**Pins reserved:** STEP RA4, DIR RB4, WAKE RB9, HOME RB10; treat PWM RB5/OC2. [Pin map V2](pin_map.md) fits with the MCP23S17. A change from STEP/DIR to another driver requires another pin review.
+U2 (74ACT244) and proposed U21 (SN74AHCT1G125) are **signal buffers**, not motor power drivers. The S51 contains its own motor driver; its red wire takes motor power directly from the 5 V load supply.
 
-Motor/servo choices are proposals. Confirm current, protection, cable ratings and shared supply capacity. Assembly ports are logical labels, not header pin numbers. No flame actuator.
+U2 is drawn on the Display sheet. Input17 connects to PIC1 pin12 with **R40 = 10 kΩ to GND**; it is no longer directly grounded. Keep U2 VCC20 at 5 V, GND10 and enables1/19 at GND, with C5 = 100 nF across its supply. C40 = 470 µF / 10 V near the servo is provisional bulk bypassing.
 
-## Candidate — TB6612FNG
+- **PWM:** 50 Hz / 20 ms frame using Timer2 + OC4. Initial bench pulses: **1250 / 1500 / 1750 µs**.
+- **Travel:** intended maximum total sweep about 90°. Calibrate the mounted servo; pulse width is not measured angle.
+- **Control:** [X-only checkpoint](../../firmware/bench/joystick_servo_2/README.md) and [CW/CCW bench](../../firmware/bench/joystick_servo/README.md) use the same wiring. New angular control still needs hardware confirmation.
+- The old DRV8825, stepper and HOME switch are removed. Pins11/18/23 now connect to the tested [E-ink interface](pan_eink_bench.md) in the native display sheet.
 
-User identified this part; not selected or confirmed acquired. This dual H-bridge can drive two brushed DC motors or one compatible bipolar stepper. For a DC spatula motor, angle following would also require position feedback (e.g. encoder) and closed-loop control; PWM/direction alone do not set angle. For a stepper, it requires coil sequencing and lacks the DRV8825's STEP/DIR interface and adjustable current regulation, so it is not a drop-in replacement. Keep the current DRV8825 proposal pending motor selection; check motor stall/winding current, supply and carrier thermal limits before adopting TB6612FNG. [Pololu carrier documentation](https://www.pololu.com/product/713) · [Toshiba datasheet](https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG).
+## Treat and remaining checks
+
+Treat servo model, closed/open pulses, torque and stall current remain TODO. U21 is a proposed SN74AHCT1G125 with an adapter; C42 is provisional. If the selected servo accepts 50 Hz, OC2 can share Timer2 with the spoon, with separate pulse widths. Coordinate initialization and stopping: the current spoon bench owns/stops Timer2 and cannot yet share it safely with another servo output.
+
+Both servos draw power from the shared **5 V / 3 A** load supply, not the ~100 mA breadboard regulator. Confirm total load, startup/stall current and mechanical clearance. Do not parallel power-supply outputs. Servo symbols use logical signal/power labels, not connector-position numbers.
