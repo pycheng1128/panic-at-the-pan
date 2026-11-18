@@ -47,7 +47,7 @@ const EInkAsyncPort *ButtonEInkPort_Init(uint32_t (*clock)(void)) {
 /* --- Actuator fakes (Treat.c / Stirrer.c / Servo50Hz.c are PIC32-only). --- */
 static bool treat_rotated, stir_off, stir_activity, stir_cooking;
 static uint8_t stir_circles;
-static unsigned treat_releases, treat_closes, treat_services, treat_start_closes;
+static unsigned treat_releases, treat_services, treat_start_closes;
 static char treat_key;
 void Servo50Hz_Init(void) {}
 bool Servo50Hz_Write(Servo50Hz_Channel c,uint16_t us) { (void)c; return us>=SERVO50HZ_MIN_US && us<=SERVO50HZ_MAX_US; }
@@ -55,7 +55,6 @@ void Servo50Hz_Disable(Servo50Hz_Channel c) { (void)c; }
 bool Servo50Hz_Routed(void) { return true; }
 void Treat_Init(uint32_t now) { (void)now; treat_rotated=false; }
 void Treat_Release(uint32_t now) { (void)now; ++treat_releases; treat_rotated=true; }
-void Treat_CloseIfRotated(uint32_t now) { (void)now; if(treat_rotated) { ++treat_closes; treat_rotated=false; } }
 void Treat_Close(uint32_t now) { (void)now; ++treat_start_closes; treat_rotated=false; }
 bool Treat_Rotated(void) { return treat_rotated; }
 void Treat_Service(uint32_t now) { (void)now; ++treat_services; }
@@ -287,7 +286,7 @@ static void test_finish_flow(void) {
     release(0x80);
     gpio=0x7f; step(5); gpio=0xff; step(5); gpio=0x7f; step(5); gpio=0xff; step(100);
     assert(QueryGameSM()==GAME_WELCOME); /* Contact bounce has no edge. */
-    unsigned releases=treat_releases, closes=treat_closes;
+    unsigned releases=treat_releases;
     begin();
     assert(stir_cooking && CookSM_Output().lcd_mode==COOK_LCD_WAITING);
     control_matches_cook();
@@ -316,10 +315,11 @@ static void test_finish_flow(void) {
     assert(dmode==D_BIG && !strcmp(big_text,"10") && QueryGameSM()==GAME_OVER);
     assert(ButtonEInk_Status().desired==0 && ButtonEInk_Status().clearing);
     assert(treat_releases==releases); /* 10 < 50: no treat. */
+    unsigned closes=treat_start_closes;
     step(2990); assert(QueryGameSM()==GAME_OVER);
     wait_welcome(20);
     assert(clock_ms-big_at==END_SCORE_MS && dmode==D_BANNER);
-    assert(treat_releases==releases && treat_closes==closes); /* Untouched. */
+    assert(treat_releases==releases && treat_start_closes==closes); /* Untouched. */
     step(150); assert(!ButtonSensor_Lamp(&sensor) && ButtonSensor_StartLamp(&sensor));
     step(4000); assert(ButtonEInk_Status().known && ButtonEInk_Status().shown==0);
     release(0x21);
@@ -346,11 +346,17 @@ static void test_timeout_treat(void) {
     assert(big_at-end_msg_at==(32u+20u*8u)*WELCOME_SCROLL_MS); /* 4.8 s */
     assert(!strcmp(big_text,"50") && treat_releases==releases+1 && treat_rotated);
     assert(ButtonEInk_Status().desired==0);
-    unsigned closes=treat_closes;
+    unsigned closes=treat_start_closes;
     wait_welcome(END_SCORE_MS+5);
-    assert(treat_closes==closes+1 && !treat_rotated); /* Closed only because it rotated. */
-    step(4000); release(0x1b);
-    puts("PASS: 60 s -> TIME'S UP. GAME OVER (4.8 s), treat at big score >= 50, closed at Welcome");
+    step(4000);
+    assert(treat_rotated && treat_start_closes==closes); /* Still open on Welcome. */
+    release(0x1b); step(200);
+    assert(treat_rotated && treat_start_closes==closes);
+    begin(); /* The next game's start closes it: begin() asserts the close. */
+    wait_welcome(IDLE_TIMEOUT_MS+1000); /* back to Welcome by idle, no treat */
+    assert(!treat_rotated && treat_releases==releases+1);
+    step(200);
+    puts("PASS: 60 s -> TIME'S UP. GAME OVER (4.8 s), treat at big score >= 50, open until next start");
 }
 
 static void test_late_points(void) {

@@ -105,9 +105,8 @@ static bool output(GameSMAction_t action, int32_t value)
         GameBenchState = (GameSMState_t)value;
 #ifdef GAME_BUTTONS_BENCH
         GameButtons_State();
-        /* Close the dispenser only if this game's big score opened it. */
-        if (value == GAME_WELCOME) Treat_CloseIfRotated(now_ms());
-        /* Every game starts with the gate closed, whatever its state. */
+        /* The big score's open gate stays open through Welcome; every game
+         * starts with the gate closed, whatever its state. */
         if (value == GAME_DISH_INTRO) Treat_Close(now_ms());
 #endif
         printf("\r\nState: %s\r\n", names[value]);

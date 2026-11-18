@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 /* Treat dispenser (MG995 on Servo50Hz SERVO_TREAT). final_game_spec.md:
- * power-up -> closed; big score with score >= 30 -> rotate to release and stay;
- * next Welcome -> back to closed only if it rotated (flag).
+ * power-up -> closed; big score with score >= 50 -> rotate to release and stay
+ * open (through Welcome); next game start -> closed.
  * Positions are placeholders until calibrated with Treat_Key on hardware.
  */
 /* Bench-confirmed direction: 1000 us = CLOSED, 2000 us = OPEN (a swapped build
@@ -28,9 +28,8 @@
 
 void Treat_Init(uint32_t now_ms);           /* commands closed */
 void Treat_Release(uint32_t now_ms);        /* rotate to release, set the flag */
-void Treat_CloseIfRotated(uint32_t now_ms); /* at Welcome; clears the flag */
-/* Unconditional close at every game start, so play always begins closed even
- * if the gate was opened by hand or left open by a reset. Clears the flag. */
+/* Unconditional close at every game start: closes the gate left open by the
+ * last big score, or opened by hand. Clears the flag. */
 void Treat_Close(uint32_t now_ms);
 bool Treat_Rotated(void);
 void Treat_Service(uint32_t now_ms);        /* call every main-loop pass */

@@ -9,28 +9,17 @@ static void test_power_up_and_flag(void)
     Treat_Init(0);
     CHECK(T.pulsing && T.pulse_us == TREAT_CLOSED_US && T.writes == 1);
     CHECK(!Treat_Rotated());
-    Treat_CloseIfRotated(10);               /* not rotated: no move at all */
-    CHECK(T.writes == 1);
     Treat_Release(20);
     CHECK(Treat_Rotated() && T.pulse_us == TREAT_RELEASE_US && T.pulsing);
     Treat_Release(30);                      /* repeat keeps the one flag */
     CHECK(Treat_Rotated() && T.pulse_us == TREAT_RELEASE_US);
-    Treat_CloseIfRotated(40);
-    CHECK(!Treat_Rotated() && T.pulse_us == TREAT_CLOSED_US && T.pulsing);
-    unsigned writes = T.writes;
-    Treat_CloseIfRotated(50);               /* flag cleared: second call does nothing */
-    CHECK(T.writes == writes && T.pulse_us == TREAT_CLOSED_US);
-    CHECK(fake_servo[SERVO_SPOON].writes == 0);
     /* Game start: always commands closed, rotated or not, and clears the flag. */
-    writes = T.writes;
-    Treat_Close(60);
+    unsigned writes = T.writes;
+    Treat_Close(40);
     CHECK(T.writes == writes + 1 && T.pulse_us == TREAT_CLOSED_US && T.pulsing && !Treat_Rotated());
-    Treat_Release(70);
-    Treat_Close(80);
-    CHECK(T.pulse_us == TREAT_CLOSED_US && !Treat_Rotated());
-    writes = T.writes;
-    Treat_CloseIfRotated(90);               /* already closed by Treat_Close: no move */
-    CHECK(T.writes == writes);
+    Treat_Close(50);                        /* already closed: still re-commanded */
+    CHECK(T.writes == writes + 2 && T.pulse_us == TREAT_CLOSED_US && !Treat_Rotated());
+    CHECK(fake_servo[SERVO_SPOON].writes == 0);
 }
 
 static void test_drive_window(void)
@@ -48,7 +37,7 @@ static void test_drive_window(void)
     Treat_Service(6000 + TREAT_DRIVE_MS);
     Treat_Service(60000);                   /* open: keeps pulsing until closed */
     CHECK(T.pulsing && T.disables == 1 && Treat_Rotated());
-    Treat_CloseIfRotated(0xFFFFFFF0u);      /* window survives ms wraparound */
+    Treat_Close(0xFFFFFFF0u);               /* window survives ms wraparound */
     Treat_Service(0xFFFFFFF0u + TREAT_DRIVE_MS - 1);
     CHECK(T.pulsing && T.pulse_us == TREAT_CLOSED_US);
     Treat_Service(0xFFFFFFF0u + TREAT_DRIVE_MS);
@@ -59,7 +48,7 @@ static void test_drive_window(void)
     Treat_Release(200000);
     Treat_Service(900000);
     CHECK(T.pulsing && T.pulse_us == TREAT_RELEASE_US);
-    Treat_CloseIfRotated(900001);
+    Treat_Close(900001);
 #endif
 }
 
@@ -75,7 +64,7 @@ static void test_keys(void)
     /* The nudged values are what the game later uses. */
     Treat_Release(6);
     CHECK(T.pulse_us == TREAT_RELEASE_US - 25u);
-    Treat_CloseIfRotated(7);
+    Treat_Close(7);
     CHECK(T.pulse_us == TREAT_CLOSED_US + 50u);
     /* Bounds: release saturates at the top, closed at the bottom. */
     Treat_Key('o', 8);

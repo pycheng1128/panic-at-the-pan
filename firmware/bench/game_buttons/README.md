@@ -49,7 +49,7 @@ Everything builds, and the host tests pass. **The combined final images have not
 7. **End.** Then the big score shows for 3 s.
    - The E-ink clears.
    - The treat releases if the score is ≥ 50.
-   - Welcome returns and the treat closes.
+   - Welcome returns; an open treat gate stays open until Start is pressed for the next game.
 8. **Idle timeout.** With no activity for 20 s, the game goes straight to Welcome with no treat.
    - Activity is ingredient switch ON/OFF, joystick movement, the flip switch, or a hand within 40 cm.
 

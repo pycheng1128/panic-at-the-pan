@@ -43,13 +43,6 @@ void Treat_Release(uint32_t now_ms)
     move(true, now_ms);
 }
 
-void Treat_CloseIfRotated(uint32_t now_ms)
-{
-    if (!rotated) return;       /* never rotated: don't move it at all */
-    rotated = false;
-    move(false, now_ms);
-}
-
 void Treat_Close(uint32_t now_ms)
 {
     rotated = false;

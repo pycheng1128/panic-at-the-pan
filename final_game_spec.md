@@ -12,7 +12,7 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 | **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
 | **End message** | Top strip scrolls **"TIME'S UP. GAME OVER"** (at 60 s) or **"GAME OVER"** (Finish pressed); bottom strip holds the final score | Icons stay visible | Same as Welcome | Music | Both off | Spoon returns home |
 | **Big score**: after the message scrolls off | Final score in a big font across both strips, **3 s** | Starts clearing to white | Same as Welcome | Music | Both off | **Treat dispensed** if score ≥ 50 |
-| → **Welcome** | | white | | | Start ON | Treat servo returns to closed **only if it rotated this game** |
+| → **Welcome** | | white | | | Start ON | Treat gate **stays open** if it opened; it closes when the next game starts |
 
 - **Scroll speed:** all scrolling text runs at **2×** the old speed (25 ms per column). Dish intro ≈ 7.8 s; end messages ≈ 4.8 s ("TIME'S UP. GAME OVER") or ≈ 2.6 s ("GAME OVER").
 - **Finish button:** ignored before 30 s of cooking. After that it ends the game.
@@ -97,8 +97,8 @@ Start presses and early Finish presses are **not** activity.
 ## Treat dispenser (MG995, PIC1 pin 14)
 
 - At power-up: move to **closed**.
-- When the big score appears and the score is ≥ 50: rotate to **release** and **stay**.
-- At the next Welcome: rotate back to closed **only if** it rotated (a flag remembers this).
+- When the big score appears and the score is ≥ 50: rotate to **release** and **stay open**, through Welcome.
+- When the next game starts (Start pressed): always rotate to **closed**.
 - Closed and release positions are calibrated on the built dispenser.
 
 ## Sound (PIC2 speaker)
