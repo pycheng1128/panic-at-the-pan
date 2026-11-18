@@ -178,14 +178,21 @@ int main(void)
     clear_deltas(); circles(2); assert(delta_count == 2 && delta_sum == 2000);
     hand = false;
 
-    /* Flips: +2, +2, then -2 each; count resets with the next ingredient. */
+    /* Flips: +2 each up to the ingredient's own count, then -2 each; the count
+     * restarts with the next ingredient. Protein 2 (burnt still flips). */
     clear_deltas(); flip(); flip(); flip(); flip();
     assert(delta_count == 4 && deltas[0] == 2000 && deltas[1] == 2000 &&
            deltas[2] == -2000 && deltas[3] == -2000);
     add(1); clear_deltas(); flip(); assert(delta_count == 1 && deltas[0] == 2000);
     add(1); flip(); assert(delta_count == 2 && deltas[1] == 2000); /* repeat ignored */
-    /* Vegetables (the wrong ingredient) earn no flip points. */
-    add(2); clear_deltas(); flip(); flip(); flip(); assert(delta_count == 0);
+    flip(); flip(); flip();                                         /* carb 4 */
+    assert(delta_count == 5 && deltas[2] == 2000 && deltas[3] == 2000 && deltas[4] == -2000);
+    add(2); clear_deltas(); flip(); flip();                         /* vegetables 1 */
+    assert(delta_count == 2 && deltas[0] == 2000 && deltas[1] == -2000);
+    add(3); clear_deltas(); flip(); flip(); flip(); flip();         /* spice 3 */
+    assert(delta_count == 4 && delta_sum == 4000 && deltas[3] == -2000);
+    add(4); clear_deltas(); flip(); flip();                         /* oil 0 */
+    assert(delta_count == 2 && deltas[0] == -2000 && deltas[1] == -2000);
 
     /* End scores circles not yet taken, then flushes pending heat; no stir bonus. */
     reset_all(114); start(115); add(1); set_hand(240);

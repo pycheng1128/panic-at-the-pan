@@ -24,7 +24,7 @@ typedef struct {
 
 static const uint16_t target_mm[INGREDIENTS] = COOK_TARGET_MM;
 static const uint8_t ideal_circles[INGREDIENTS] = COOK_IDEAL_CIRCLES;
-static const uint8_t flip_scored[INGREDIENTS] = COOK_FLIP_SCORED;
+static const uint8_t ideal_flips[INGREDIENTS] = COOK_IDEAL_FLIPS;
 
 static CookSMPort_t io;
 static Message messages[MESSAGE_SLOTS];
@@ -315,9 +315,10 @@ ES_Event_t RunCookSM(ES_Event_t event)
         return done;
     }
     default: /* FLIP_PRESSED */
-        if (!cooking || message.generation != round_generation || !has_ingredient ||
-            !flip_scored[ingredient]) return done; /* empty pan / vegetables: 0 */
+        if (!cooking || message.generation != round_generation || !has_ingredient)
+            return done; /* empty pan: 0 */
         if (flips < UINT8_MAX) ++flips;
-        return delta(flips <= COOK_FLIP_FREE ? COOK_FLIP_MILLI : -COOK_FLIP_MILLI) ? done : fail();
+        return delta(flips <= ideal_flips[ingredient] ? COOK_FLIP_MILLI : -COOK_FLIP_MILLI)
+            ? done : fail();
     }
 }

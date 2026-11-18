@@ -17,15 +17,14 @@
 #define COOK_TICK_MS            100u
 #define COOK_TARGET_MM          { 140u, 240u, 320u, 280u, 100u }
 #define COOK_IDEAL_CIRCLES      { 3u, 5u, 0u, 6u, 0u } /* full joystick circles */
-#define COOK_FLIP_SCORED        { 1u, 1u, 0u, 1u, 1u } /* vegetables (wrong): no flip points */
+#define COOK_IDEAL_FLIPS        { 2u, 4u, 1u, 3u, 0u } /* flips that earn points, per ingredient */
 #define COOK_BAND_MM            40u    /* JUST RIGHT = target +/- band */
 #define COOK_FALLOFF_MM         80u    /* heat points reach 0 this far from target */
 #define COOK_HEAT_MAX_MILLI_PER_S 1000 /* +1 point/s exactly on target */
 #define COOK_BURN_MS            3000u  /* continuous TOO MUCH before burning */
 #define COOK_BURN_MILLI         (-10000)
 #define COOK_CIRCLE_MILLI       1000   /* +1 per circle up to the ideal count, -1 beyond */
-#define COOK_FLIP_FREE          2u     /* first flips per ingredient that earn points */
-#define COOK_FLIP_MILLI         2000   /* +2 for each free flip, -2 for each extra */
+#define COOK_FLIP_MILLI         2000   /* +2 per flip up to the ideal count, -2 beyond */
 #define COOK_HAND_MIN_MM        30u    /* readings outside 30..400 mm mean "no hand" */
 #define COOK_HAND_MAX_MM        400u
 #define COOK_ZONE_CONFIRM_TICKS 2u     /* published zone needs this many agreeing ticks */

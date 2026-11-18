@@ -39,6 +39,7 @@ Start presses and early Finish presses are **not** activity.
 | Chicken fried rice | right **+10** | right **+10** | **wrong −10** | right **+10** | right **+10** |
 | Heat target (hand distance) | 14 cm | 24 cm | 32 cm | 28 cm | 10 cm |
 | Ideal stir circles | 3 | 5 | 0 | 6 | 0 |
+| Ideal flips | 2 | 4 | 1 | 3 | 0 |
 
 - Each ingredient counts **once per game**, added in **any order**. Switch **ON** adds it; **OFF** only counts as activity.
 - A switch already ON when cooking starts must go OFF then ON to count.
@@ -75,8 +76,9 @@ Start presses and early Finish presses are **not** activity.
 
 ## Pan flip (limit switch, MCP GPA6)
 
-- **For each ingredient:** the first **2 flips earn +2 each**; every flip after that costs **−2**. The count resets when the next ingredient is added.
-- **Vegetables** (the wrong ingredient): flips score nothing.
+- **For each ingredient:** **+2 per flip** up to that ingredient's ideal flip count, then **−2 for every flip beyond** it. The count resets when the next ingredient is added.
+- **Oil** has an ideal of 0, so every flip costs −2.
+- A burnt ingredient still scores its flips.
 - **Empty pan:** flips score nothing, but still count as activity.
 
 ## Scoring summary
@@ -87,7 +89,7 @@ Start presses and early Finish presses are **not** activity.
 | Heat | up to +1/s on target (see Heat) |
 | Burn | −10 once per burnt ingredient |
 | Stir | +1 per full circle up to the ideal count, then −1 each |
-| Flip | +2 for each of the first 2 per ingredient, then −2 each (none for Vegetables) |
+| Flip | +2 per flip up to the ideal count, then −2 each |
 
 - The score **never goes below 0** and is shown live on the dashboard.
 - **Treat** only if the final score is **≥ 50** and the game ended by Finish or 60 s.
