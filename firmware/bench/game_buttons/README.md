@@ -15,7 +15,7 @@ This folder holds the final game firmware for both PICs. Behaviour follows
 
 The two PICs talk over UART2.
 
-Everything builds, and the host tests pass. **The combined final images have not yet run on hardware.**
+Everything builds, and the host tests pass. Commit b877530 (git tag `checked-off`) was verified on the built machine; the November 18 changes after it still need a hardware run.
 
 ## Program
 

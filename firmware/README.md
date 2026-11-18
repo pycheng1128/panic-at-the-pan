@@ -1,13 +1,23 @@
 # Firmware
 
-Two integrated targets now connect all six game state machines with the existing display, joystick libraries and a reliable UART2 link. PIC2 owns MCP switches, ultrasonic input, audio and the Finish lamp. The combined images are software-verified; hardware integration and calibration remain pending.
+**The final game is GameButtonsPIC1 + GameButtonsPIC2**, in [bench/game_buttons](bench/game_buttons/README.md):
+
+- **PIC1** runs GameSM, IngredientSM, CookSM and ScoreSM, plus the LED strips, E-ink pan, joystick/spoon and treat.
+- **PIC2** runs the MCP inputs and lamps, the ultrasonic sensor, the LCD heat screen and the speaker.
+
+Rules: [final_game_spec.md](../final_game_spec.md). State machines: [panic_at_the_pan_fsm.md](../panic_at_the_pan_fsm.md). Flash with the MPLAB projects GameButtonsPIC2 and GameButtonsPIC1 (see the [root README](../README.md)).
 
 ```sh
-make -C firmware check
-make -C firmware test
+make -C firmware/bench/game_buttons all     # both hex files
+make -C firmware/bench/game_buttons test
+make -C firmware/tests/cook test; make -C firmware/tests/actuators test
 ```
 
-Start with [architecture](docs/architecture.md), [build choices](docs/build.md) and [remaining decisions](docs/pending_decisions.md). Default full-game behavior provides Welcome→dish intro → 60-second cooking, Finish after30 seconds, idle timeout, unique ingredients and zero score. Formal scoring/heat/stir need explicit tuning; spoon, treat and ninth-driver heat hardware remain gated. E-ink preserves the 180-second update interval.
+## Other targets
+
+The six-service **full-game image** (`pic1/`, `pic2/`; `make -C firmware check` / `make -C firmware test`) is the November 15 integration, with separate Heat/Stir/Pan services and unconfigured scoring. It is not used for the show. [Architecture](docs/architecture.md), [build choices](docs/build.md) and [pending decisions](docs/pending_decisions.md) describe it.
+
+The standalone hardware checkpoints from the earlier milestones:
 
 | Checkpoint | Guide | Build |
 |---|---|---|

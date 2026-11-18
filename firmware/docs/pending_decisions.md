@@ -1,5 +1,7 @@
 # Remaining decisions and hardware checks
 
+> **Note (Nov 18):** this list was written for the six-service full-game image. For the final GameButtons game almost all of it is decided: recipe, scoring, heat, stir, flips, spoon, treat, E-ink, LCD heat screen and audio are in [final_game_spec.md](../../final_game_spec.md). Still open there: the spoon pulse endpoints, and a hardware run of the November 18 changes.
+
 The integrated PIC1/PIC2 targets build; they have not been flashed or jointly tested. Keep using the standalone checkpoints while wiring. No source change confirms a physical connection.
 
 | Item | Current boundary | Required decision/check |

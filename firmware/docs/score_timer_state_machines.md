@@ -1,5 +1,7 @@
 # Timer and score state machines
 
+> **Historical (November 12 milestone).** Timing and scoring have changed since: 25 ms scroll steps, a 7.8 s dish intro, an end message plus a 3 s big score, and full scoring. The current design is in [panic_at_the_pan_fsm.md](../../panic_at_the_pan_fsm.md).
+
 **Current milestone — November 12, 2026:** GameSM, IngredientSM and ingredient-only ScoreSM run together in [GameSMBench](../bench/game_sm/README.md).
 
 ## GameSM

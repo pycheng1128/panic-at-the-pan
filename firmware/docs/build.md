@@ -1,5 +1,7 @@
 # Build reference
 
+> **Note (Nov 18):** the commands below build the six-service full-game image, which is not used for the show. The final images build with `make -C firmware/bench/game_buttons all` (or the MPLAB projects GameButtonsPIC1 / GameButtonsPIC2); see [bench/game_buttons](../bench/game_buttons/README.md).
+
 Use GNU Make, Python 3, MPLAB XC32 and a PIC32MX Device Family Pack for `32MX170F256B`.
 
 ```sh

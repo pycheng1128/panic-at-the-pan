@@ -1,5 +1,7 @@
 # Firmware architecture
 
+> **Note (Nov 18):** this page describes the six-service **full-game image** in `firmware/pic1` and `firmware/pic2` (November 15). The show runs the **GameButtons** images instead: four services (GameSM, IngredientSM, CookSM, ScoreSM), full scoring, and a fast E-ink mode with no cooldown. See [bench/game_buttons](../bench/game_buttons/README.md) and [panic_at_the_pan_fsm.md](../../panic_at_the_pan_fsm.md).
+
 PIC1 runs six course Events and Services machines. PIC2 polls the input expander and ultrasonic sensor, drives audio and the Finish lamp, and exchanges packets with PIC1. Existing standalone benches remain separate images.
 
 ```mermaid

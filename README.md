@@ -1,8 +1,8 @@
 # Panic at the Pan
 
-ME218a · Team 12. A PIC32 cooking arcade: select ingredients, control heat with a hovering hand, and stir with a joystick.
+ME218a · Team 12. A PIC32 cooking arcade: add ingredients, control heat with a hovering hand, stir with a joystick and flip the pan.
 
-**Status:** integrated PIC1/PIC2 firmware builds and host state-machine tests pass; joint hardware validation and gameplay calibration remain pending. Existing hardware benches remain separate checkpoints.
+**Status:** the final game (GameButtonsPIC1 + GameButtonsPIC2) runs on the built machine. Commit b877530 is the verified version (git tag `checked-off`). The November 18 rule changes after it (stir circles, spoon smoothing, per-ingredient flips, treat gate stays open) pass the host tests and still need a hardware run.
 
 ## Program the machine (final game)
 
@@ -26,10 +26,10 @@ Full checklists, calibration and troubleshooting: [firmware/bench/game_buttons/R
 - [Purchase list](purchase_list.md) — parts, availability and budget.
 - [Firmware](firmware/README.md) — structure and build command.
 - [Final game spec](final_game_spec.md) — decisions for the final version (Nov 17); wins over the brief where they differ.
-- [Game brief](panic_at_the_pan_story.md) / [state machines](panic_at_the_pan_fsm.md) — intended behavior.
+- [Game brief](panic_at_the_pan_story.md) / [state machines](panic_at_the_pan_fsm.md) — how the game plays and how the firmware is structured (updated Nov 18 to the final game).
 - [Course specification](ME218a_F26_Project_Spec_V2.pdf) — authoritative requirements.
 - [Original slides](ME218A%20Design%20Review.pptx) — earlier concept.
 
-Current mechanisms: joystick-controlled stirring direction, rising flame, and one sealed Gushers pouch per completed game. Reuse existing MAX7219 displays.
+Mechanisms: a joystick-driven spoon that swings side to side, and a servo-gated treat dispenser that opens for a score of 50 or more.
 
-**Next:** add supply/board datasheets, then review the Power + PIC32 circuit before wiring.
+**Next:** run the November 18 changes on the machine; if one misbehaves, `git checkout checked-off` restores the verified firmware.

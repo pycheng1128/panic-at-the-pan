@@ -1,164 +1,174 @@
 # Panic at the Pan — Game Story and Build Brief
 
-ME 218a Fall 2026 · Karl’s Kitchen · Team 12
+ME 218a Fall 2026 · Karl's Kitchen · Team 12
 
-**Implementation update — November 15, 2026:** current hardware uses two PIC32s, PIC1 e-ink and a limited S51 spoon servo. The original full-circle/LED-pan descriptions below are historical design intent. Use the [firmware architecture](firmware/docs/architecture.md) and [remaining decisions](firmware/docs/pending_decisions.md) for implemented behavior, selectable control modes and disabled hardware boundaries.
-
-**Plan update — November 8, 2026:** Heat and Stir changes are confirmed: remove the flame servo, show heat on an LED bar, and make the spatula follow joystick angle and return home at center. Display revision (November 9): the pan carries 3–4–3 centered rows of 8×8 modules (10 total). Flip detection, flip animation and flip-related activity/scoring changes are **optional**.
+**Updated November 18, 2026 to match the final game** (the GameButtonsPIC1 and GameButtonsPIC2 firmware). Earlier drafts described a spatula rotating like a clock hand, an LED-array pan, a rising flame, and scoring by stir time. None of those were built; the old text is in git history.
 
 ## 0. How to use this document
 
-This brief describes **what the game is and how it should feel**, so a coding agent can set up the PIC32 firmware project. Read it together with two other files:
+This brief describes **what the game is and how it plays**. Read it together with:
 
 1. **ME218a_F26_Project_Spec_V2.pdf**: the course requirements. It wins on anything that is a *requirement*.
-2. **panic_at_the_pan_fsm.md**: Draft 2 includes the confirmed Heat and Stir changes. Its optional section records proposed flip detection, animation and Game/Score handling; these are outside the confirmed baseline.
-
-The purchase list, schematics and firmware also still reflect the earlier hardware plan. Update them after the open decisions below are settled.
-
-Anything marked **TBD** has not been decided by the team. Do not invent values for TBD items. Leave a clearly named constant or a `// TODO(team):` comment instead.
+2. **[final_game_spec.md](final_game_spec.md)**: the exact rules and numbers. It wins over this brief wherever the two differ.
+3. **[panic_at_the_pan_fsm.md](panic_at_the_pan_fsm.md)**: the state machines and the events between them.
+4. **[firmware/bench/game_buttons/README.md](firmware/bench/game_buttons/README.md)**: how to flash, wire, calibrate and troubleshoot the machine.
 
 ---
 
 ## 1. The premise
 
-A fire has knocked out the lab’s appliances, and the SPDL has become Karl’s Kitchen, an emergency mess hall running on low-voltage power. Our CHEF (Culinary Hardware Entertainment Fixture) is **Panic at the Pan**: a countertop cooking station where a player cooks a dish in about 60 seconds by juggling three things at once. They add the right ingredients, keep the heat right with their hand, and stir each ingredient for the right amount of time.
+A fire has knocked out the lab's appliances, and the SPDL has become Karl's Kitchen, an emergency mess hall running on low-voltage power. Our CHEF (Culinary Hardware Entertainment Fixture) is **Panic at the Pan**: a countertop cooking station where a player cooks a dish in about 60 seconds by juggling four things at once. They add the right ingredients, keep the heat right with their hand, stir with a joystick, and flip the pan.
 
-The fun comes from **doing everything in parallel**, like real cooking. While one hand controls the heat, the other flips ingredient switches and stirs. Nothing waits for anything else.
+The fun comes from **doing everything in parallel**, like real cooking. While one hand controls the heat, the other flips ingredient switches, stirs and flips. Nothing waits for anything else.
 
 ---
 
 ## 2. A game, start to finish
 
-The machine sits in **Welcome mode**. The pan’s LED array pulses a dish icon, inviting someone to cook. The stacked score/timer display continuously scrolls “Welcome to Panic at the Pan.” The Finish button is dark; the game clock is stopped.
+The machine sits in **Welcome mode**:
 
-A guest presses the **Start button**. The status display scrolls **“YOUR DISH TODAY: chicken fried rice”** once. Ingredients remain locked and game/idle timers stay off during the intro. After the text exits, the display shows SCORE / TIME with 0 / 60 and the full countdown begins. The pan waits empty for an ingredient. The guest then flips one of the five ingredient switches, say chicken. The pan shows a chicken drumstick icon, then the ingredients currently in the pan. Switches operated before cooking begins do not add ingredients.
+- The two LED strips scroll "Welcome to Panic at the Pan".
+- Background music plays.
+- The LCD heat bar sweeps by itself under "WAITING FOR HEAT INPUTS".
+- The **Start button glows**.
+- The E-ink pan is blank white.
 
-Chicken needs a certain amount of heat. The guest holds a hand over the **hover zone** above the ultrasonic sensor: the closer the hand, the hotter the pan. The **sizzle sound** and **LED heat bar** track the hand-controlled heat; more of the bar lights as heat rises, and the score panel ticks upward the closer they hold the heat to chicken’s target.
+A guest presses **Start**. The strips scroll **"YOUR DISH TODAY: chicken fried rice"** once, about 8 seconds. Then they switch to SCORE / TIME, showing 0 / 60, and the countdown begins. The pan is empty: the LCD reads "WAITING" and its bar simply follows the guest's hand.
 
-With the other hand they move a **joystick** to stir. A small physical **spatula rotates around the pan like a clock hand**, driven by one motor, and the pan array shows a swirl. Pointing the joystick up, right, down or left places the spatula at the corresponding angle. Circling the joystick makes the spatula follow around the pan. Releasing the joystick to center returns the spatula to a fixed **home angle**. Each ingredient has an ideal stir time, and the machine is quietly counting.
+The guest flips the **Protein** switch. A chicken icon appears on the E-ink pan, and the score jumps **+10**. The LCD now shows two marks: the "just right" band for protein, 14 cm above the sensor.
 
-Before finishing with the chicken, they flip the onion switch. Onion has a **different heat target**, so the guest now has to move their hand to a new height to keep it cooking well. Chicken’s stir time is locked in and scored. Stirring now counts toward the onion. A player who adds an ingredient and never stirs it scores a stir time of zero for it, and that’s their choice.
+The guest holds a hand over the **ultrasonic sensor**: the closer the hand, the hotter the pan. The label follows the hand: NOT ENOUGH, JUST RIGHT or TOO MUCH. The **sizzle** changes with it. On target, the score climbs about **one point per second**.
 
-The guest gets distracted and holds their hand too close. The heat goes far past the onion’s target. After three seconds of that, the onion **burns** and a burnt sound plays. There is **no moving flame or flame servo**. A visible burn cue is still **TBD**; the heat bar continues to communicate heat level. A burnt ingredient stays burnt. Lowering the heat doesn’t save it. The pan earns no heat points until the guest adds the next ingredient, which clears the burn warning and gives a fresh target.
+With the other hand, they **stir**:
 
-**Optional pan flip:** the player lifts the pan about a horizontal bar passing through its handle. If included, a flip registers either when the pan passes a chosen angle or when its handle presses a switch during the lift. The LED panels move with the pan; a flip animation is proposed. A score bonus is **not yet part of scoring**. The sensing method and return requirement remain **TBD**; a full inversion is not specified.
+- The joystick swings a small spoon side to side over the pan.
+- Every **full circle** of the joystick is one stir, scored on the spot.
+- Chicken likes 3 stirs. A fourth costs a point.
 
-At 30 seconds, the **Finish button lights up**, quietly telling the player they may stop whenever they like. They keep cooking until 50 seconds, then press it. (If they hadn’t, the game would have ended on its own at 60 seconds.)
+They also **flip the pan**: the first two flips for chicken earn +2 each. A third would cost 2.
 
-The pan array shows **GAME OVER**, the score panel holds the final score, and the machine **dispenses a TREAT**. After a short pause, everything resets to Welcome mode for the next guest.
+Next they add **Carb** (the rice):
 
-If a guest wanders off mid-game and nothing is touched for **20 seconds**, the machine shows a pictorial timeout (for example, a sleeping chef), gives **no** TREAT, and returns to Welcome mode.
+- The new target is 24 cm, so the hand has to move to a new height.
+- The stir and flip counts restart.
+- Rice likes 5 stirs and 4 flips.
+
+They get distracted and hold their hand too close. After **3 seconds in TOO MUCH**:
+
+- The LCD reads **BURNT**, a buzz plays, and the score drops **10**.
+- The rice earns no more heat points, but its stirs and flips still count.
+- Adding the next ingredient clears the burn and gives a fresh target.
+
+The guest also tries **Vegetables**. They don't belong in this dish: **−10**. The score never drops below zero.
+
+At 30 seconds, the **Finish button lights up**: the player may stop whenever they like. They keep cooking until 50 seconds, then press it. (Otherwise the game would end on its own at 60 seconds, with "TIME'S UP".)
+
+The ending:
+
+1. The top strip scrolls **"GAME OVER"**, and the bottom strip shows the final score.
+2. The score fills both strips in a big font for 3 seconds, and the E-ink pan clears.
+3. With **50 points or more**, the **treat gate opens**. It stays open until the next guest presses Start.
+4. The machine returns to Welcome.
+
+If a guest wanders off and nothing is touched for **20 seconds**, the machine goes straight back to Welcome, with **no** treat.
 
 ---
 
-## 3. Game rules
+## 3. Game rules (summary)
+
+Exact values are in [final_game_spec.md](final_game_spec.md).
 
 ### 3.1 Timing
 
-- A new debounced **Start button** press in Welcome starts the dish intro; cooking starts after the scroll. Repeat Start presses during the intro/play/results are ignored. Require release before another Start; holding it through reset does not restart the game.
-- The game ends automatically at **60 s** of elapsed time.
-- The **Finish button** is ignored for the first **30 s**. After that it lights up and ends the game when pressed. This guarantees the spec’s rule that a game never takes less than 30 s.
-- The timer panel shows **remaining seconds, 60 → 0** (confirmed November 11, 2026). GameSM retains elapsed time internally for the 30/60-second rules.
+- **Start:** only a fresh Start press in Welcome starts the dish intro. Cooking and the 60 s clock begin when the intro text has scrolled off.
+- **Game length:** the game ends by itself at **60 s**.
+- **Finish:** ignored for the first **30 s**. After that the button is lit, and pressing it ends the game.
+- **Countdown:** the strips show the remaining seconds, **60 → 0**.
 
-### 3.2 Ingredients
+### 3.2 Ingredients and recipe
 
-- There are **five** ingredient switches, one per ingredient.
-- Ingredients can be added in **any order**.
-- Each ingredient can be added **once per game**. Repeat flips are ignored.
-- A dish has a set of **right** ingredients. Adding a right one earns points and adding a wrong one loses points. The current dish is **chicken fried rice**. **TBD:** which physical ingredient keys belong to its recipe and how the player learns the recipe pictorially. The current keyboard bench awards a temporary +10 for every first ingredient.
-- Switches are read on **edges** (any change counts as a flip), so the next player doesn’t need to reset them. **TBD:** toggle switches vs. spring-return levers.
+- **Switches:** five toggle switches, one per ingredient.
+- **Adding:** a switch turned **ON** adds its ingredient, **once per game**, in **any order**. Turning a switch OFF only counts as activity.
+- **Recipe:** chicken fried rice uses Protein, Carb, Spice and Oil, each **+10**. **Vegetables is wrong: −10.**
+- **No hint:** there is no recipe hint. The player discovers the recipe.
 
-### 3.3 Heat
+| | Protein | Carb | Vegetables | Spice | Oil |
+|---|---|---|---|---|---|
+| Recipe | +10 | +10 | −10 | +10 | +10 |
+| Heat target (hand distance) | 14 cm | 24 cm | 32 cm | 28 cm | 10 cm |
+| Ideal stirs (full circles) | 3 | 5 | 0 | 6 | 0 |
+| Ideal flips | 2 | 4 | 1 | 3 | 0 |
 
-- Heat is a **continuous** value computed from hand distance above the ultrasonic sensor. Closer means hotter. Out of range or no hand means minimum heat.
-- The heat **target** is set by the **most recently added** ingredient. Each ingredient has its own target.
-- Heat is sampled every 100 ms. Each sample earns points in proportion to how close heat is to the target. This continuous scoring is how we meet the spec’s “analog input, no simple thresholds” rule.
-- The sizzle sound follows the heat value; the LED array bar shows increasing heat with increasing illuminated length. Segment count, color and target marker are **TBD**. Heat computation and scoring stay continuous even though the bar has discrete LEDs.
+### 3.3 Heat and burning
 
-### 3.4 Burning
+- **Target:** set by the most recently added ingredient.
+- **Zones:** JUST RIGHT is the target **±4 cm**. TOO MUCH is closer than that; NOT ENOUGH is farther, or no hand at all.
+- **Heat points:** up to **+1 point per second** exactly on target, falling linearly to 0 at 8 cm off. This is continuous scoring from an analog input, not a simple threshold.
+- **Burning:** **3 s straight in TOO MUCH** burns the current ingredient: **−10** once, and the burnt sound plays. A burnt ingredient earns no more heat points. Adding the next ingredient clears the burn.
 
-- **Burn line** = 1.5 × current target.
-- Heat above the burn line starts a **3 s** burn timer. Dropping back below cancels it.
-- If heat stays above the burn line for 3 s, the current ingredient **burns**:
-  - A visible burn warning is shown (**TBD:** pattern and display; preserve readable heat feedback).
-  - A burnt sound plays.
-  - A one-time burn penalty is applied.
-  - Heat points stop.
-- A burnt ingredient **stays burnt**. The only way out is adding the next ingredient. That clears the burn warning, sets the new target, and resumes normal cooking.
-- If the last ingredient burns, the burn warning remains until the game ends.
-- No flame positioning servo or pop-out mechanism is used.
+### 3.4 Stirring
 
-### 3.5 Stirring
+- **Spoon:** the joystick's left-right position moves the spoon about **±22.5°**, during cooking only. Releasing the stick returns the spoon home.
+- **One stir = one full joystick circle**, in either direction:
+  - going back and forth does not count;
+  - letting the stick return to the centre before the circle is complete cancels it.
+- **Scoring:** each stir is scored at once. **+1 per circle** up to the ingredient's ideal count, then **−1 for each extra circle**. The count restarts with each new ingredient.
 
-- One motor rotates a physical spatula around the pan like a clock hand. The spatula follows joystick input during cooking.
-- Control is a **two-axis joystick position follower**, superseding the earlier direction-only proposal. Joystick direction commands the corresponding spatula angle around the full circle; circling the joystick moves the spatula around the pan.
-- Inside a center deadband, command a fixed home angle. Home angle, deadband, startup referencing, travel speed and behavior across the 0°/360° boundary are **TBD**.
-- Motor type, position feedback, speed and torque remain **TBD**. Do not finalize the earlier continuous-rotation servo candidate before resolving position control.
-- Stir-time detection must be revised for position following: holding a deflected joystick can hold the spatula stationary. **TBD:** count commanded angular movement or measured motor movement, and whether automatic return-home motion counts. Joystick input alone does not verify actual motor motion.
-- Stop the spatula at game end or timeout. Define whether stirring pauses while the pan is raised.
-- Stir time accumulates for the **most recently added ingredient** only.
-- When a new ingredient is added (or the game ends), the previous ingredient’s total stir time is scored against its **optimal stir time**. Closer to optimal earns more points.
-- The pan array shows a swirl while the player is stirring.
+### 3.5 Pan flip
 
-### Pan lift / flip — optional
+- **Sensor:** flipping the pan presses a limit switch.
+- **Scoring:** **+2 per flip** up to the ingredient's ideal flip count, then **−2 for each extra flip**. The count restarts with each new ingredient.
+- **Empty pan:** flips score nothing.
 
-- The player moves the pan by hand; no pan-flip motor is specified.
-- A horizontal bar through the handle forms the pivot. The pan lifts away from the counter as it rotates about this bar.
-- **Option A:** sense the pan passing a chosen tilt angle. Sensor type and angle are **TBD**.
-- **Option B:** place a switch so the handle presses it at a chosen point in the lift. Switch placement establishes the trigger position; it need not measure angle continuously.
-- An underside rest sensor remains an option if a separate return-to-counter signal is needed. Define whether a return is required before another flip can count.
-- Optional flip animation: a detected flip triggers an animation on the pan display. The animation and its priority relative to ingredient icons and stirring are **TBD**.
-- A flip bonus is optional and undecided; no flip points are included in the current scoring formulas.
-- **TBD:** repeat detection, idle activity and behavior of heat/stirring while lifted. Define these before adding flip events to the FSM.
+### 3.6 Scoring summary
 
-### 3.6 Scoring
+| Source | Points |
+|---|---|
+| Right / wrong ingredient | +10 / −10 |
+| Heat | up to +1 per second on target |
+| Burn | −10 once per burnt ingredient |
+| Stir | +1 per circle up to the ideal count, then −1 each |
+| Flip | +2 per flip up to the ideal count, then −2 each |
 
-The score panel shows a **live** score throughout the game, not just at the end. Score changes come from four sources:
+The score is shown **live** on the strips and **never goes below 0**.
 
-| Source | When | Effect |
-|---|---|---|
-| Ingredient added | Each new ingredient | + `P_RIGHT` if in recipe, − `P_WRONG` if not |
-| Heat | Every 100 ms sample while not burning | + `K_HEAT × closeness`, where closeness = max(0, 1 − \|heat − target\| / target) |
-| Burn | Once, when an ingredient burns | − `P_BURN` |
-| Stir | When an ingredient’s stir window closes | + `K_STIR × max(0, 1 − \|t − optimal\| / optimal)` |
+### 3.7 End of game and treat
 
-These formulas are starting points. **TBD:** final point values, and whether the displayed score may go negative.
+- **End sequence** (60 s or Finish): an end message, then the big score for 3 s, then Welcome. The whole sequence takes well under 30 s.
+- **Treat:** only if the final score is **≥ 50**. The gate opens at the big score and stays open until the next game starts.
 
-### 3.7 End of game and TREAT
+### 3.8 Idle timeout and activity
 
-- On game end (60 s or Finish): show GAME OVER on the pan array, hold the final score, dispense one TREAT, wait the result time (≤ 30 s per the spec), then return to Welcome mode.
-- TREAT: one sealed Gushers pouch per completed game (requires teaching-team approval).
+- **Timeout:** **20 s** with no activity during cooking ends the game and goes straight back to Welcome, with no treat.
+- **Activity is:**
+  - an ingredient switch turned ON or OFF;
+  - the flip switch;
+  - a joystick move;
+  - a hand within 40 cm of the sensor.
 
-### 3.8 Idle timeout
-
-- **20 s** with no user activity during a game → pictorial timeout on the pan array, no TREAT, then return to Welcome mode.
-- Activity = any switch flip, Finish press, joystick stir, or a hand entering ultrasonic range.
+  Start and early Finish presses are not activity.
 
 ---
 
 ## 4. The physical machine
 
-| Element | Type | Role | Hardware status |
+| Element | Type | Role | Hardware |
 |---|---|---|---|
-| 5 ingredient switches | Digital input | Add ingredients | Switch type TBD |
-| Finish button with built-in LED | Digital input + LED output | End game after 30 s | TBD |
-| Ultrasonic sensor (hover zone) | Non-contact, analog distance | Heat control | Model TBD (e.g. HC-SR04-style: trigger pulse + echo timing via input capture) |
-| Joystick | Two analog inputs (ADC X/Y) | Direction commands spatula angle; center commands home | Home angle / deadband TBD |
-| Spatula motor and rotating arm | Actuator | Rotate spatula around the pan like a clock hand | One motor; type, feedback and mounting TBD |
-| Pivoting pan and horizontal handle bar | Player-operated mechanism | Allow pan lift / tilt | Lightweight laser-cut pan sized around a 3–4–3-module display; physical dimensions TBD |
-| Pan-flip sensor (optional) | Input | Trigger optional flip animation | Angle threshold or handle-operated switch; return sensing TBD |
-| TREAT dispenser | Actuator | Reward at game end | Mechanism TBD |
-| Score/timer status display | Display | Repeating Welcome, then one dish scroll on Start; live score and countdown during play | Two stacked 8×32 strips; working SPI2 bench driver |
-| Start button | Digital input | Begin a game from Welcome | Momentary active-low contact on MCP GPA7 / pin 28 |
-| Pan LED array | Display | Ingredient icons, swirl, flip animation, GAME OVER, timeout, attract | 3–4–3 centered rows (10 total), moving with pan; 24/32/24 pixels wide and 24 pixels high |
-| LED array heat bar | Display | Heat level via illuminated length | Reuse existing panels if suitable; layout / colors TBD |
-| Sound module | Audio | Sizzle (proportional), burnt sound | TBD |
+| 5 ingredient switches | Digital inputs | Add ingredients | Toggle switches on the PIC2 MCP23S17 expander |
+| Start button with lamp | Digital input + lamp | Begin a game from Welcome | MCP GPA7; lamp lit in Welcome |
+| Finish button with lamp | Digital input + lamp | End the game after 30 s | MCP; lamp lit from 30 s |
+| Pan-flip limit switch | Digital input | Flip points | MCP GPA6 |
+| Ultrasonic sensor (hover zone) | Non-contact, analog distance | Heat control | HC-SR04-style 5 V sensor on PIC2 (trigger buffer, echo divider) |
+| Joystick | Two analog inputs (ADC X/Y) | Spoon position, stir circles | PIC1 pins 6 and 7 |
+| Spoon servo (S51) | Actuator | Swings the spoon side to side | PIC1 pin 12 (OC4); powered from its own 5 V supply |
+| Treat dispenser (MG995 servo gate) | Actuator | Opens for a score ≥ 50 | PIC1 pin 14 (OC2) |
+| Score / timer strips | Display | Banners, live score and countdown, end message, big score | Two stacked 8×32 MAX7219 strips on PIC1 |
+| E-ink pan | Display | Icons of the added ingredients | 2.9-inch IL0373 on PIC1 |
+| Heat screen | Display | Heat bar, target band marks, zone or BURNT label | ST7789 LCD on PIC2 |
+| Speaker | Audio | Music, sizzle that follows the zone, burnt buzz | PIC2 PWM → RC filter → PAM8302 amplifier |
+| Two PIC32MX170F256B | Controllers | PIC1 runs the game; PIC2 handles inputs, LCD and sound | Linked over UART2 |
 
-**Pin assignments are TBD** and come from the team’s KiCad schematic. The target chip is the 28-pin **PIC32MX170F256B**, so pins are tight. Displays should share one SPI bus if their drivers allow daisy-chaining.
-
-**Display size means modules, not inches:** the centered 3–4–3 arrangement uses 10 modules (640 LEDs) within a 32×24-pixel bounding canvas. Top/bottom rows have a 4-pixel inset on both sides. Three-module rows need individual modules or appropriately separable assemblies; do not assume four-module boards can be cut. Confirm the available strip count, actual board dimensions and mechanical fit before buying or cutting. Final pan dimensions, material, thickness and loaded mass remain TBD; the lightweight intent does not yet establish the weight with displays installed.
-
-The LED panels tilt with the pan; whether the spatula motor also tilts is still **TBD**. Allow cable movement at the pivot. Recheck the pin budget for both joystick axes, the flip sensor and any motor position feedback. Review display chain length and power for the 10-module array.
+Wiring and pins: [game_buttons README](firmware/bench/game_buttons/README.md) and [hardware/docs](hardware/docs/pin_map.md).
 
 ---
 
@@ -166,19 +176,19 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 | Spec requirement | How Panic at the Pan meets it |
 |---|---|
-| Welcoming mode that invites play | Pulsing dish icon on the pan array |
-| ~60 s game, never < 30 s | Auto-end at 60 s; Finish button disabled before 30 s |
-| Creative display of elapsed time | Selected presentation: 60 → 0 remaining-time countdown; elapsed time is tracked internally. Creative presentation and compliance with this wording remain to be reviewed. |
-| 20 s idle → timeout, then reset | Idle timer in Game SM |
-| ≥ 3 distinct inputs | Ingredient switches, ultrasonic hover, joystick, Finish button |
-| ≥ 3 feedback modes | LED panels/heat bar, sizzle sound, motorized spatula, TREAT |
-| Analog input used non-trivially | Ultrasonic distance → continuous heat → proportional sound and points |
+| Welcoming mode that invites play | Scrolling welcome banner, music, self-sweeping heat bar, glowing Start button |
+| ~60 s game, never < 30 s | Auto-end at 60 s; Finish ignored before 30 s, and its lamp lights at 30 s |
+| Creative display of elapsed time | 60 → 0 countdown number on the strips. Chosen as-is; still to review against the spec's wording |
+| 20 s idle → timeout, then reset | GameSM idle timer goes straight back to Welcome. There is no separate timeout screen; this is noted in the spec |
+| ≥ 3 distinct inputs | Ingredient switches, ultrasonic hover, joystick, flip switch, Start and Finish buttons |
+| ≥ 3 feedback modes | LED strips, E-ink pan, LCD heat bar, sound, moving spoon, treat |
+| Analog input used non-trivially | Ultrasonic distance → continuous heat points with a linear falloff, plus the LCD bar and sizzle zone. Joystick ADC → proportional spoon position and circle counting |
 | Non-contact sensing | Ultrasonic hover zone |
-| Electromechanical actuation beyond TREAT | PIC32-controlled spatula motor |
-| Visibly moving parts under PIC32 control | Rotating spatula and TREAT dispenser; pan tilt is player-operated |
-| Completion indication ≤ 30 s, shows degree of completion | GAME OVER + final score + TREAT, then reset |
-| Usable without words | Pictorial cues only; lit Finish button; icons on the pan array |
-| Only the PIC32MX170F256B controls the CHEF | Two PIC32MX170F256B controllers divide game and sensor/audio work (see §6) |
+| Electromechanical actuation beyond TREAT | PIC32-driven spoon servo |
+| Visibly moving parts under PIC32 control | Spoon and treat gate |
+| Completion indication ≤ 30 s, shows degree of completion | End message + big final score (about 6–8 s), treat for ≥ 50 points, then reset |
+| Usable without words | Lit buttons, ingredient icons, heat bar with band marks, sizzle and burnt sound. The text banners help but are not needed to play |
+| Only PIC32MX170F256B controls the CHEF | Two PIC32MX170F256B controllers |
 
 ---
 
@@ -186,102 +196,74 @@ The LED panels tilt with the pan; whether the spatula motor also tilts is still 
 
 ### 6.1 Platform
 
-- **MCU:** PIC32MX170F256B, programmed in **C**.
-- **Framework:** the ME 218 **Events and Services (ES) framework** as distributed by the course. Use the team’s copy of the framework. Do not re-implement it or substitute an RTOS.
-- **PIC1** runs all six ES services; **PIC2** owns switches, ultrasonic input, audio and the Finish lamp over UART2. Current pins are recorded in the hardware documentation.
+- **MCU:** two **PIC32MX170F256B**, programmed in **C**.
+- **PIC1** runs the ME 218 **Events and Services framework** with four state machines.
+- **PIC2** runs a plain non-blocking loop: inputs, ultrasonic, LCD, audio and lamps.
+- **Link:** the two exchange input edges, distance readings and a control heartbeat over UART2.
 
-### 6.2 Rules the code must follow
+### 6.2 Rules the code follows
 
-1. **No blocking code.** No delay loops, no `while` loops waiting on hardware. All timing uses framework timers that post timeout events.
-2. **Each output device has exactly one owner service.** Other services request changes by posting events.
-3. **The score has one owner** (Score service). Nobody else modifies it.
-4. **Numbers are variables, not states.** Heat, target, elapsed time, stir time and score are module-level variables. States represent changes in behavior only.
-5. Reconcile **panic_at_the_pan_fsm.md** with this story before implementing revised hardware behavior. Do not implement the removed flame mechanism or invent undecided pan-flip rules.
+1. **No blocking code.** All timing uses framework timers or non-blocking polling.
+2. **Each output device has exactly one owner.**
+3. **The score has one owner** (ScoreSM). Nobody else changes it.
+4. **Numbers are variables, not states.** Target, zone, elapsed time, circle and flip counts and score are variables; states only represent changes in behaviour.
 
-### 6.3 Services
+### 6.3 State machines and modules (PIC1)
 
 | Service | States | Owns |
 |---|---|---|
-| **Game** | Welcome, DishIntro, Cooking (Early, Finishable), GameOver, TimedOut | Welcome/dish banners, Start gate, game clock, idle timer, Finish LED, countdown, TREAT dispenser |
-| **Ingredient** | Ready, Locked | Record of which ingredients were added |
-| **Heat** | PanEmpty, Cooking, Overheating, Burning | Heat value and target, sizzle/burnt sound, LED heat bar and its burn warning (pattern TBD) |
-| **Stir** | Idle, NotStirring, Stirring | Stir time per ingredient, spatula motor |
-| **Score** | Idle, Active | Score, score panel |
-| **Pan Display** | Attract, Playing (NewIngredient, PanView, Swirl), GameOverText, TimeoutIcon; optional flip animation integration TBD | Pan LED array; flip animation only if included |
+| **GameSM** | Welcome, DishIntro, Cooking (Early, Finishable), GameOver (EndMessage, BigScore), Fault | Banners and dashboard, game clock, idle timer, Start/Finish rules, lamps, when the treat may open |
+| **IngredientSM** | Locked, Ready | Which ingredients were added |
+| **CookSM** | Off, PanEmpty, Cooking, Burnt | Heat, burn, stir-circle and flip points; LCD and sound state for PIC2 |
+| **ScoreSM** | Idle, Active | The score |
 
-### 6.4 Event sources (event checkers and interrupts)
+Polled modules (not state machines):
 
-| Source | Posts | To |
-|---|---|---|
-| Start button checker (debounced press/release via sensor UART) | `START_PRESSED` with timestamp/session | Game |
-| Switch checker (debounced, edge-detected) | `SWITCH_FLIPPED(n)`, `USER_ACTIVITY` | Ingredient, Game |
-| Finish button checker (debounced) | `FINISH_PRESSED`, `USER_ACTIVITY` | Game |
-| Joystick checker (ADC, deadband + debounce) | `STIR_START`, `STIR_STOP`, `USER_ACTIVITY` | Stir, Pan Display, Game |
-| Ultrasonic echo (input capture ISR) | Stores latest distance (no event); `USER_ACTIVITY` when a hand enters range | Heat reads it on each `HEAT_SAMPLE`; Game |
+- **Stirrer:** joystick → spoon, and circle counting.
+- **Treat:** the dispenser servo.
+- **Score/timer display:** the LED strips.
+- **ButtonEInk:** the E-ink pan.
+- **GameButtons / PeerLink:** the UART2 link and input mapping.
 
-**TBD:** exact stir-detection rule for angle following. The earlier deflection-only proposal is insufficient because a held joystick can command a stationary angle. Pan-flip detection events, rearming and animation priority are not yet defined; Pan Display owns the animation output.
+The details are in [panic_at_the_pan_fsm.md](panic_at_the_pan_fsm.md).
 
-### 6.5 Timers
+### 6.4 Where the code lives
 
-| Timer | Owner | Duration | Purpose |
-|---|---|---|---|
-| `WELCOME_SCROLL` | Game | 50 ms, repeating in Welcome | Loop the status-display welcome banner |
-| `GAME_TICK` | Game | 1 s, repeating | Elapsed time from dish-scroll completion, 30 s and 60 s checks |
-| `IDLE_TIMER` | Game | 20 s, restarted on activity | Idle timeout |
-| `RESULT_TIMER` | Game | 10 s (≤ 30 s) | Hold GAME OVER and final score |
-| `TIMEOUT_DISPLAY` | Game | 5 s | Hold timeout icon |
-| `HEAT_SAMPLE` | Heat | 100 ms, repeating | Sample heat, update outputs, post points |
-| `BURN_TIMER` | Heat | 3 s | Burn after sustained overheat |
-| `STIR_TICK` | Stir | 50 ms, repeating | Spatula motor update, stir-time counting |
-| `ICON_TIMER` | Pan Display | 1.5 s | How long a new-ingredient icon shows |
-| `ANIM_TIMER` | Pan Display | TBD | Attract and swirl animation frames |
-
-### 6.6 Suggested file layout
-
-One `.c`/`.h` pair per service (`GameSM`, `IngredientSM`, `HeatSM`, `StirSM`, `ScoreSM`, `PanDisplaySM`), plus hardware driver modules (`Ultrasonic`, `Joystick`, a spatula motor driver once selected, `LedPanels`, `Sound`, `Dispenser`), `EventCheckers.c`, a `GameConfig.h` holding every tunable constant from §7, and the framework’s configuration header listing services, events, timers and event checkers.
+| Path | Contents |
+|---|---|
+| `firmware/bench/game_buttons/` | Both PIC mains, GameButtons adapter, Stirrer, Treat, E-ink pan, PIC2 sensor side |
+| `firmware/bench/game_sm/BenchIO.c` | Fans GameSM actions out to the other services and to the displays and servos |
+| `firmware/services/` | GameSM, IngredientSM, CookSM, ScoreSM |
+| `firmware/link/` | UART2 PeerLink protocol |
+| `firmware/pic2/` | MCP inputs, LCD heat view, audio |
+| `firmware/drivers/` | LED strips, servos, joystick ADC |
+| `firmware/config/` | `GameConfig.h` (timing), `ES_Configure.h` (services, events, timers) |
 
 ---
 
 ## 7. Tunable parameters
 
-Put all of these in one header (`GameConfig.h`) so the team can tune without hunting through code.
-
-| Constant | Default | Notes |
-|---|---|---|
-| `GAME_LENGTH_S` | 60 | |
-| `FINISH_ENABLE_S` | 30 | Must stay ≥ 30 (spec) |
-| `IDLE_TIMEOUT_MS` | 20000 | Spec value |
-| `RESULT_DISPLAY_MS` | 10000 | Must stay ≤ 30000 (spec) |
-| `TIMEOUT_DISPLAY_MS` | 5000 | |
-| `HEAT_SAMPLE_MS` | 100 | |
-| `BURN_FACTOR` | 1.5 | Burn line = factor × target |
-| `BURN_RECOVER_FACTOR` | 1.4 | Hysteresis for Overheating → Cooking |
-| `BURN_TIME_MS` | 3000 | |
-| `STIR_TICK_MS` | 50 | |
-| `STIR_DEBOUNCE_MS` | TBD | |
-| `ICON_DISPLAY_MS` | 1500 | |
-| `DIST_MIN_CM`, `DIST_MAX_CM` | TBD | Hand distance range mapped to heat |
-| `HEAT_TARGET[5]` | TBD | One per ingredient |
-| `OPTIMAL_STIR_MS[5]` | TBD | One per ingredient |
-| `RECIPE_MASK` | TBD | Which of the 5 ingredients are right |
-| `P_RIGHT`, `P_WRONG`, `P_BURN`, `K_HEAT`, `K_STIR` | TBD | Scoring weights |
+| What | Where |
+|---|---|
+| Game length, Finish gate, idle timeout, scroll speed, big-score time | `firmware/config/GameConfig.h` |
+| Heat targets, band, falloff, burn time and penalty, ideal circles and flips, points per circle and flip | `firmware/services/include/CookSM.h` |
+| Recipe (`RECIPE_MASK`), ±10 ingredient points, score floor at 0 | `firmware/bench/game_sm/BenchIO.c` |
+| Treat threshold (50) and servo positions | `firmware/bench/game_buttons/Treat.h` |
+| Spoon endpoints | `firmware/bench/game_buttons/Stirrer.h` |
 
 ---
 
-## 8. Keyboard test mode (Checkpoint 2)
+## 8. Debug keys
 
-Checkpoint 2 requires a state machine driven by keyboard input. Map keys to the same events the hardware produces, so every service can be tested without sensors:
+Both PICs print to a debug UART at 115200 baud.
 
-| Key | Simulates |
-|---|---|
-| `b` | `START_PRESSED` (begin only in Welcome) |
-| `1`–`5` | `SWITCH_FLIPPED(n)` |
-| `f` | `FINISH_PRESSED` |
-| `s` / `x` | `STIR_START` / `STIR_STOP` |
-| `+` / `-` | Hand moves closer / farther (step the simulated distance) |
-| `a` | `USER_ACTIVITY` |
-
-Also print each service’s state transitions to the terminal for debugging. GameSMBench now supports Start/Finish/activity and ingredient keys with live +10 bench scoring. Hardware input adapters must preserve the same timestamp/session contract.
+| Board | Key | Effect |
+|---|---|---|
+| PIC1 | `s` | Status: link, lamps, CookSM output, spoon/treat, distance, UART counters |
+| PIC1 | `j` | Joystick/spoon report, including `circles=` |
+| PIC1 | `o` / `c` / `+` / `-` / `d` | Treat: release, close, nudge 25 µs, servo registers |
+| PIC1 | `a`, `1`–`5` | Simulated activity / ingredient switch (Start and Finish are physical only) |
+| PIC2 | `s` | Status: MCP, link, raw inputs, lamps |
 
 ---
 
@@ -289,35 +271,19 @@ Also print each service’s state transitions to the terminal for debugging. Gam
 
 | Date | Milestone | Firmware focus |
 |---|---|---|
-| 11/8 | Checkpoint 1: schematic, state diagram, BOM | Project skeleton, services registered, events defined, empty state machines compile |
-| 11/13 | Checkpoint 2: 3 inputs sensed, ≥ 3-state SM on keyboard, actuation working | Keyboard test mode; Game, Ingredient and Score SMs working; spatula motor moving |
-| 11/17 | Checkpoint 3: everything integrated | All sensors, all actuators, all six services |
-| 11/18 | Grading session and public show | Must work on the first try |
+| 11/8 | Checkpoint 1: schematic, state diagram, BOM | Project skeleton, services registered, events defined |
+| 11/13 | Checkpoint 2: 3 inputs sensed, ≥ 3-state SM on keyboard, actuation working | Keyboard test mode; Game, Ingredient and Score SMs; spoon servo moving |
+| 11/17 | Checkpoint 3: everything integrated | GameButtons images on both PICs: all inputs, displays, sound, spoon and treat |
+| 11/18 | Grading session and public show | Checked-off firmware (git tag `checked-off`) plus the Nov 18 rule changes |
 
 ---
 
-## 10. Open items (do not invent these)
+## 10. Open items
 
-1. The right ingredients for chicken fried rice and how the player learns the recipe pictorially.
-2. All per-ingredient heat targets and optimal stir times.
-3. Scoring weights, and whether the score may go negative.
-4. Follower home angle, center deadband, startup reference, wraparound and what motion earns stir time. Holding a fixed angle should not automatically be treated as continued rotation; automatic return-home counting is undecided.
-5. Exact hardware parts, drivers and pin assignments (from the team schematic).
-6. Spatula orbit, physical pan dimensions/material/loaded mass, motor mounting, required torque and rotation feedback.
-7. Sound hardware and how the sizzle is varied.
-8. A more creative time display than plain digits.
-9. Heat-bar layout and visible burn warning, including the last ingredient burning.
-10. Pan-flip method: angle threshold or handle-operated switch; trigger position and return sequence. Define the animation and decide whether to award a bonus.
-11. Fit, available strip count and power for the 3–4–3-module pan display; whether the spatula motor tilts with the pan; cable routing, movement stops and clearance from fingers and the spatula. The LEDs do tilt with the pan.
-12. Whether lifting pauses stirring or heat scoring, and what counts as activity.
-
----
-
-## 11. Instructions for the coding agent
-
-- Keep the course ES framework and six-service structure in §6.3. Update the FSM to match confirmed story changes before implementing them; flip detection, animation priority and any bonus rules remain TBD.
-- Keep every hardware access behind a small driver module so services stay hardware-independent and testable from the keyboard.
-- Use named constants from `GameConfig.h` for every number in §7.
-- For TBD items, leave clear placeholders and list them in a short “what the team must fill in” note.
-- Do not add an RTOS, a second processor, or blocking code.
-- Explain your structure in comments so every team member can walk a CA through it. The teaching team will question the team on the design.
+1. **Deferred:**
+   - more dishes with different recipes;
+   - a required ingredient order;
+   - a pictorial recipe hint.
+2. **Course-spec wording to review:** the displayed timeout condition after 20 s idle, and the "creative" display of elapsed time.
+3. **Calibration on the built machine:** the spoon pulse endpoints.
+4. **Hardware run still needed** for the November 18 changes (stir circles, spoon smoothing, per-ingredient flips, treat gate staying open). If any of them misbehaves, the `checked-off` tag is the last version verified on the machine.

@@ -163,3 +163,15 @@ Implemented by an Astra Extra High lead with two delegated Astra High agents. A 
 Default PIC1 static data/BSS is approximately 15.5 KiB, with 4 KiB stack and 1 KiB runtime heap reserved. Linker allocation is not a measured stack high-water mark.
 
 No hardware was flashed. Formal tuning, mounted servo travel, ninth-driver heat output, dispenser mechanics, burnt-sound choice, combined UART/ADC/range/audio timing and supply behavior remain pending. E-ink retains its 180-second boot/refresh cooldown. Remote Finish timestamps use a conservative 20 ms allowance; scoring preserves awards processed before PIC1 receives End rather than retroactively truncating at the remote press time. See [current architecture](architecture.md) and [remaining decisions](pending_decisions.md).
+
+## Final game images — 2026-11-17/18
+
+- GameButtonsPIC1 and GameButtonsPIC2 ran on the built machine. Random crashes stopped once the spoon servo got its own 5 V supply (it had been dragging down the shared rail). The user then marked commit b877530 as the checked-off version (git tag `checked-off`).
+- November 18 changes, one commit each after the tag:
+  - the zone-change chime is removed (PIC2);
+  - stirring is scored by full joystick circles;
+  - the spoon is smoothed (median of 3, low-pass, 4 µs output hysteresis);
+  - flip counts are per ingredient;
+  - the treat gate stays open until the next game.
+- Every commit passed all host ASan/UBSan suites and XC32 release and debug builds of both images before it was made. Mutation checks confirmed that the new stirrer tests fail when the median filter, the hysteresis, the centre reset or the sector-jump guard is removed.
+- These changes have not yet been confirmed on hardware.
