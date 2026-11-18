@@ -70,6 +70,7 @@ Start presses and early Finish presses are **not** activity.
   - A burnt ingredient still scores its circles.
   - Circles with an empty pan score nothing.
 - Joystick moves still count as activity for the idle timer.
+- The spoon is smoothed: single-sample spikes are dropped and tiny wobbles are ignored, so a still stick holds the spoon still.
 - Outside cooking, the spoon stays still at home.
 
 ## Pan flip (limit switch, MCP GPA6)
@@ -117,6 +118,5 @@ Start presses and early Finish presses are **not** activity.
 - More dishes with different recipes.
 - Required ingredient order.
 - A pictorial recipe hint.
-- Steadier spoon motion.
 
 **Spec notes:** the course spec asks for a displayed timeout condition after 20 s idle, and a "creative" display of elapsed time. Both were chosen as-is for now: straight to Welcome, and a 60 → 0 number.

@@ -28,6 +28,7 @@
  * reached full travel one way only: this stick's two sides span very
  * different counts (rest ~330), so a fixed 0/1023 end left one side short. */
 #define RANGE_START 120u
+#define PULSE_HYSTERESIS_US 4u  /* ignore sub-4 us wander: a still stick never jitters */
 /* A stir = one full joystick circle: the stick (outside the centre zone)
  * passes through all 8 45-degree sectors in one direction. Back-and-forth
  * cancels; returning to the centre discards a partial circle. */
@@ -45,6 +46,9 @@ static uint16_t pulse_us = STIR_PULSE_CENTER_US, still_x, still_y;
 static uint32_t still_sum_x, still_sum_y, still_n;
 static int32_t ref_dx, ref_dy;
 static bool fresh, learned, was_out, moved, activity, have_still;
+static uint16_t hist_x[3], hist_y[3];   /* median-of-3 spike filter */
+static uint8_t hist_n;
+static int32_t smooth_x_q4;             /* extra low-pass on X (x16) */
 static int8_t prev_sector = -1;
 static int8_t sector_steps;             /* signed sector progress of this circle */
 static uint8_t circles_pending;
@@ -79,6 +83,7 @@ void Stirrer_Init(uint32_t now_ms)
     restart_adc(now_ms);
     raw_x = raw_y = centre_x = centre_y = 512u;
     fresh = learned = was_out = moved = activity = have_still = false;
+    hist_n = 0;
     prev_sector = -1; sector_steps = 0; circles_pending = 0; circles_total = 0;
     boot_ms = last_sample = last_service = now_ms;
     still_n = 0;
@@ -173,18 +178,40 @@ static void detect_motion(uint16_t x, uint16_t y, uint32_t now_ms)
     was_out = out;
 }
 
+static uint16_t median3(const uint16_t v[3])
+{
+    uint16_t a = v[0], b = v[1], c = v[2];
+    if (a > b) { uint16_t t = a; a = b; b = t; }
+    if (b > c) b = c;
+    return a > b ? a : b;
+}
+
 static void take_sample(uint16_t x, uint16_t y, uint32_t now_ms, bool cooking)
 {
     raw_x = x; raw_y = y;
     fresh = true;
     last_sample = now_ms;
-    track_stillness(x, y, now_ms, cooking);
+    /* Median of the last 3 removes single-sample ADC spikes before anything
+     * else (centre, range, motion, spoon) sees them. */
+    if (hist_n == 0) {
+        hist_x[0] = hist_x[1] = hist_x[2] = x;
+        hist_y[0] = hist_y[1] = hist_y[2] = y;
+        smooth_x_q4 = (int32_t)x << 4;
+        hist_n = 3;
+    } else {
+        hist_x[0] = hist_x[1]; hist_x[1] = hist_x[2]; hist_x[2] = x;
+        hist_y[0] = hist_y[1]; hist_y[1] = hist_y[2]; hist_y[2] = y;
+    }
+    uint16_t mx = median3(hist_x), my = median3(hist_y);
+    smooth_x_q4 += (((int32_t)mx << 4) - smooth_x_q4) / 4;
+    uint16_t sx = (uint16_t)((smooth_x_q4 + 8) >> 4);
+    track_stillness(mx, my, now_ms, cooking);
     if (!learned) return;
-    detect_motion(x, y, now_ms);
-    /* Grow each side's end to the farthest X reached (live config: no re-arm). */
-    if (x < config.adc_min) config.adc_min = follower.config.adc_min = x;
-    if (x > config.adc_max) config.adc_max = follower.config.adc_max = x;
-    Follower_Sample(&follower, x, y, now_ms);
+    detect_motion(mx, my, now_ms);
+    /* Grow each side's end to the farthest (spike-free) X reached; live config. */
+    if (mx < config.adc_min) config.adc_min = follower.config.adc_min = mx;
+    if (mx > config.adc_max) config.adc_max = follower.config.adc_max = mx;
+    Follower_Sample(&follower, sx, my, now_ms);
 }
 
 void Stirrer_Service(uint32_t now_ms, bool cooking)
@@ -211,7 +238,12 @@ void Stirrer_Service(uint32_t now_ms, bool cooking)
             state = follower.state;
         }
     }
-    pulse_us = (cooking && state == FOLLOWER_ACTIVE) ? follower.pulse_us : STIR_PULSE_CENTER_US;
+    uint16_t want = (cooking && state == FOLLOWER_ACTIVE) ? follower.pulse_us : STIR_PULSE_CENTER_US;
+    /* Hysteresis: tiny wander around a still target never reaches the servo;
+     * home and both ends are always exact. */
+    unsigned diff = want > pulse_us ? (unsigned)(want - pulse_us) : (unsigned)(pulse_us - want);
+    if (diff >= PULSE_HYSTERESIS_US || want == STIR_PULSE_CENTER_US ||
+        want == STIR_PULSE_MIN_US || want == STIR_PULSE_MAX_US) pulse_us = want;
     (void)Servo50Hz_Write(SERVO_SPOON, pulse_us);
 }
 

@@ -46,7 +46,7 @@ static void test_learned_centre_and_follow(void)
     }
     CHECK(S.pulse_us == STIR_PULSE_MAX_US);
     fake_x = 0;
-    run(1000, true);
+    run(1200, true);                        /* 500 us at 10 us/20 ms + filter lag */
     CHECK(S.pulse_us == STIR_PULSE_MIN_US);
     run(1, false);                          /* cooking ends: home now */
     CHECK(S.pulse_us == STIR_PULSE_CENTER_US);
@@ -254,6 +254,42 @@ static void test_circles(void)
     CHECK(Stirrer_TakeCircles() == 0);
 }
 
+static void test_smoothing(void)
+{
+    static const int noise[] = {0, 8, 8, -8, -8, 4, -4, 0};
+    now = 150000;
+    fake_x = 330; fake_y = 500;
+    Stirrer_Init(now);
+    run(1000, false);
+    fake_x = 800;                           /* grow the + side to 800 */
+    run(1000, true);
+    CHECK(S.pulse_us == STIR_PULSE_MAX_US);
+    /* Held near 600 with +/-8 counts of slow wander: settles, then stays put
+     * (without the 4 us hysteresis this dithers every few samples). */
+    for (int i = 0; i < 100; ++i) { fake_x = (uint16_t)(600 + noise[i % 8]); run(10, true); }
+    uint16_t held = S.pulse_us;
+    CHECK(held > STIR_PULSE_CENTER_US + 50u && held < STIR_PULSE_MAX_US - 50u);
+    unsigned changes = 0;
+    for (int i = 0; i < 300; ++i) {
+        fake_x = (uint16_t)(600 + noise[i % 8]);
+        run(10, true);
+        if (S.pulse_us != held) { ++changes; held = S.pulse_us; }
+    }
+    CHECK(changes <= 1);                    /* at most one catch-up step, no dither */
+    /* A one-sample spike to 1023 is removed by the median: spoon unmoved... */
+    fake_x = 1023; run(10, true);
+    fake_x = 600;
+    for (int i = 0; i < 30; ++i) { run(10, true); CHECK(S.pulse_us == held); }
+    /* ...and it did not stretch the range: 800 is still full travel. */
+    fake_x = 800;
+    run(1000, true);
+    CHECK(S.pulse_us == STIR_PULSE_MAX_US);
+    /* Home and both ends stay exact despite the hysteresis. */
+    fake_x = 330;
+    run(1000, true);
+    CHECK(S.pulse_us == STIR_PULSE_CENTER_US);
+}
+
 int main(void)
 {
     fake_servo_reset();
@@ -263,6 +299,7 @@ int main(void)
     test_relearn();
     test_fault_recovery();
     test_circles();
+    test_smoothing();
     Stirrer_Report();
     printf("test_stirrer: PASS\n");
     return 0;
