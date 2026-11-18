@@ -212,7 +212,7 @@ Wiring and pins: [game_buttons README](firmware/bench/game_buttons/README.md) an
 
 | Service | States | Owns |
 |---|---|---|
-| **GameSM** | Welcome, DishIntro, Cooking (Early, Finishable), GameOver (EndMessage, BigScore), Fault | Banners and dashboard, game clock, idle timer, Start/Finish rules, lamps, when the treat may open |
+| **GameSM** | Welcome, DishIntro, CookingEarly, CookingFinishable, GameOver, TimedOut, Fault | Banners and dashboard, game clock, idle timer, Start/Finish rules, lamps, when the treat may open |
 | **IngredientSM** | Locked, Ready | Which ingredients were added |
 | **CookSM** | Off, PanEmpty, Cooking, Burnt | Heat, burn, stir-circle and flip points; LCD and sound state for PIC2 |
 | **ScoreSM** | Idle, Active | The score |

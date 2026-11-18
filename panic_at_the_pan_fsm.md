@@ -10,6 +10,13 @@ ME 218a Team 12 · Karl's Kitchen CHEF
 
 Values that are just numbers (heat target, elapsed time, zone, circle and flip counts, score) are **variables**, not states. States only capture changes in *behaviour*.
 
+**How to read the state diagrams:**
+
+- **Arrows** are labelled `EVENT [guard] / action`.
+- **Lines inside a state box** are events the state handles without leaving it, in the same `EVENT / action` form. `entry /` is what the state does when it is entered.
+- **`ES_TIMEOUT(X)`** is the timeout of framework timer X: `SCROLL` (25 ms), `GAME_TICK` (1 s), `IDLE` (20 s), `RESULT` (3 s), `COOK_TICK` (100 ms).
+- **Each state machine's table** lists the same events as "state, event [guard], service (action), next state".
+
 ---
 
 ## 1. System overview
@@ -93,52 +100,62 @@ Each output has **one owner**, so no two machines fight over the same display, s
 
 ## 2. GameSM (top level)
 
-GameSM owns the game clock, the 20 s idle timer, the banners, and when Start and Finish are allowed.
+GameSM owns the game clock, the 20 s idle timer, the banners, and when Start and Finish are allowed. Its states are the code's `GameSMState_t` values.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'themeVariables': {'fontSize': '16px'}}}%%
 stateDiagram-v2
-    [*] --> Welcome
-    Welcome --> DishIntro : START_PRESSED
-    DishIntro --> Cooking : intro done
-    state Cooking {
-        [*] --> Early
-        Early --> Finishable : 30 s
-    }
-    Cooking --> TimedOut : IDLE_TIMEOUT
+    Welcome : Welcome
+    Welcome : entry / post GAME_RESET, Start lamp on
+    Welcome : ES_TIMEOUT(SCROLL) / scroll banner
+    DishIntro : DishIntro
+    DishIntro : entry / post GAME_RESET, close treat
+    DishIntro : ES_TIMEOUT(SCROLL) / scroll dish text
+    Early : CookingEarly
+    Early : entry / post GAME_START, show 0 / 60
+    Early : ES_TIMEOUT(GAME_TICK) / countdown
+    Early : USER_ACTIVITY / restart IDLE
+    Finishable : CookingFinishable
+    Finishable : entry / Finish lamp on
+    Finishable : ES_TIMEOUT(GAME_TICK) / countdown
+    Finishable : USER_ACTIVITY / restart IDLE
+    GameOver : GameOver
+    GameOver : entry / post GAME_END, end message
+    GameOver : ES_TIMEOUT(SCROLL) / scroll message
+    GameOver : message gone / big score, treat check
+    TimedOut : TimedOut
+    TimedOut : entry / post GAME_END(idle)
+
+    [*] --> Welcome : ES_INIT
+    Welcome --> DishIntro : START_PRESSED [link ready]
+    DishIntro --> Early : ES_TIMEOUT(SCROLL)<br/>[text gone]
+    Early --> Finishable : ES_TIMEOUT(GAME_TICK)<br/>[30 s]
+    Finishable --> GameOver : FINISH_PRESSED<br/>or ES_TIMEOUT(GAME_TICK)<br/>[60 s]
+    Early --> TimedOut : ES_TIMEOUT(IDLE)
+    Finishable --> TimedOut : ES_TIMEOUT(IDLE)
     TimedOut --> Welcome : at once
-    Finishable --> GameOver : FINISH_PRESSED
-    Cooking --> GameOver : 60 s
-    state GameOver {
-        [*] --> EndMessage
-        EndMessage --> BigScore : message done
-    }
-    BigScore --> Welcome : 3 s
+    GameOver --> Welcome : ES_TIMEOUT(RESULT)
 ```
 
-| Transition | Trigger | Action |
-|---|---|---|
-| Welcome → DishIntro | `START_PRESSED`: a fresh press, with the link ready | — |
-| DishIntro → Cooking | The dish text has scrolled off (≈ 7.8 s) | Post `GAME_START` |
-| Early → Finishable | `GAME_TICK`, 30 s of cooking | Finish lamp on |
-| Finishable → GameOver | `FINISH_PRESSED`, press made ≥ 30 s into cooking | Post `GAME_END(completed)` |
-| Cooking → GameOver | `GAME_TICK`, 60 s of cooking | Post `GAME_END(completed)` |
-| Cooking → TimedOut → Welcome | `IDLE_TIMEOUT`: 20 s with no activity | Post `GAME_END(idle)`, then go straight to Welcome in the same step. **No treat.** |
-| EndMessage → BigScore | The end message has scrolled off | Big score; **treat opens if the score is ≥ 50** |
-| BigScore → Welcome | `RESULT_TIMER`, 3 s | — |
-| Any state except Welcome → Welcome | `GAME_ABORT`: the link has been lost for 1.2 s (§7) | No treat |
-
-Not drawn: any service fault puts GameSM in **Fault**. PIC1 then prints the reason and resets itself (§7).
-
-| State | Entry actions | Inside the state |
-|---|---|---|
-| **Welcome** | Post `GAME_RESET` to IngredientSM, ScoreSM and CookSM. E-ink clears. Finish lamp off; Start lamp on once the link is ready. Scroll "Welcome to Panic at the Pan" across both strips, 25 ms per column, repeating. Treat untouched: an open gate stays open. | `WELCOME_SCROLL_TIMER` → next column. Finish, switches and flips are ignored. |
-| **DishIntro** | Post `GAME_RESET` again, so a late reset cannot leave a service armed. **Treat closes.** Start lamp off. Scroll "YOUR DISH TODAY: chicken fried rice" once. | Start, Finish and switches are ignored. |
-| **Cooking** (entry) | Record the start time. Post `GAME_START`. Dashboard: score 0, time 60. Start `GAME_TICK` (1 s) and `IDLE_TIMER` (20 s). | `USER_ACTIVITY` → restart the idle timer. `GAME_TICK` → recompute the time from the clock and update the countdown. Start presses are ignored. |
-| **Early** (< 30 s) | Finish lamp off. | `FINISH_PRESSED` is ignored unless the press itself happened ≥ 30 s into cooking. |
-| **Finishable** (30–60 s) | Finish lamp on ("you may stop now"). | — |
-| **GameOver / EndMessage** | Stop the game timers. Finish lamp off. The top strip scrolls "TIME'S UP. GAME OVER" (at 60 s, ≈ 4.8 s) or "GAME OVER" (Finish pressed, ≈ 2.6 s) once. The bottom strip holds the final score. Icons stay. | Late score changes from this round still count. |
-| **GameOver / BigScore** | Final score in a big font across both strips. E-ink starts clearing. Start `RESULT_TIMER` (3 s). | — |
+| State | Event [guard] | Service (action) | Next state |
+|---|---|---|---|
+| (power-up) | `ES_INIT` | Post `GAME_RESET`. Start lamp on once the link is ready. Start the welcome banner. | Welcome |
+| Welcome | `ES_TIMEOUT(SCROLL)` | Scroll "Welcome to Panic at the Pan" one column across both strips; restart `SCROLL` | Welcome |
+| Welcome | `START_PRESSED` [fresh press, link ready] | Post `GAME_RESET`. **Close the treat.** Start lamp off. Start "YOUR DISH TODAY: chicken fried rice". | DishIntro |
+| DishIntro | `ES_TIMEOUT(SCROLL)` [text still on screen] | Scroll one column | DishIntro |
+| DishIntro | `ES_TIMEOUT(SCROLL)` [text gone, ≈ 7.8 s] | Record the start time. Post `GAME_START`. Dashboard 0 / 60. Start `GAME_TICK` and `IDLE`. | CookingEarly |
+| CookingEarly, CookingFinishable | `ES_TIMEOUT(GAME_TICK)` | Recompute the time from the clock, update the countdown, restart `GAME_TICK` | same |
+| CookingEarly, CookingFinishable | `USER_ACTIVITY` | Restart `IDLE` | same |
+| CookingEarly | `ES_TIMEOUT(GAME_TICK)` [30 s] | Finish lamp on | CookingFinishable |
+| CookingEarly | `FINISH_PRESSED` [press < 30 s] | Ignore | CookingEarly |
+| CookingFinishable | `FINISH_PRESSED`, or `ES_TIMEOUT(GAME_TICK)` [60 s] | Stop timers. Finish lamp off. Post `GAME_END(completed)`. The top strip scrolls "GAME OVER" (Finish) or "TIME'S UP. GAME OVER" (60 s); the bottom strip shows the score. | GameOver |
+| CookingEarly, CookingFinishable | `ES_TIMEOUT(IDLE)` [20 s with no activity] | Stop timers. Post `GAME_END(idle)`. | TimedOut |
+| TimedOut | — (same step) | Post `GAME_RESET`. **No treat.** | Welcome |
+| GameOver | `ES_TIMEOUT(SCROLL)` [message on screen] | Scroll one column | GameOver |
+| GameOver | `ES_TIMEOUT(SCROLL)` [message gone] | Big score across both strips. E-ink starts clearing. **Open the treat if the score is ≥ 50.** Start `RESULT` (3 s). | GameOver |
+| GameOver | `ES_TIMEOUT(RESULT)` | Post `GAME_RESET`. Start the welcome banner. | Welcome |
+| Any state except Welcome | `GAME_ABORT` [link lost for 1.2 s] | Post `GAME_RESET`. No treat. | Welcome |
+| Any | `ES_ERROR` | Stop timers, lamps off | Fault: PIC1 resets (§7) |
 
 **Rules:**
 
@@ -152,7 +169,7 @@ Not drawn: any service fault puts GameSM in **Fault**. PIC1 then prints the reas
 
   Start and early Finish presses are **not** activity.
 - **Generations:** every lifecycle change bumps a generation number. Inputs and messages carry it, so anything queued before a Start, End or Reset is dropped.
-- **Start** only works in Welcome, with the link ready, from a fresh press. A button held across a boundary must be released first.
+- **Start** only works in Welcome, with the link ready, from a fresh press. A button held across a boundary must be released first. Start presses in every other state are ignored.
 
 ---
 
@@ -161,23 +178,30 @@ Not drawn: any service fault puts GameSM in **Fault**. PIC1 then prints the reas
 IngredientSM accepts each ingredient once per game, and only after `GAME_START`.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'themeVariables': {'fontSize': '16px'}}}%%
 stateDiagram-v2
-    [*] --> Locked
-    Locked --> Ready : GAME_START
-    Ready --> Ready : SWITCH_FLIPPED
+    Locked : Locked
+    Locked : SWITCH_FLIPPED / ignore
+    Locked : GAME_RESET / clear mask
+    Ready : Ready
+    Ready : SWITCH_FLIPPED [new] / post INGREDIENT_ADDED
+    Ready : SWITCH_FLIPPED [repeat] / ignore
+    [*] --> Locked : ES_INIT
+    Locked --> Ready : GAME_START / clear mask
     Ready --> Locked : GAME_END
-    Ready --> Locked : GAME_RESET
+    Ready --> Locked : GAME_RESET / clear mask
 ```
 
-| Event | Action |
-|---|---|
-| `GAME_START` | Clear the ingredient mask and go to Ready. |
-| `SWITCH_FLIPPED n` in Ready, first time | Mark n as added. Send `INGREDIENT_ADDED n` to ScoreSM and CookSM, and add n's icon to the E-ink. |
-| `SWITCH_FLIPPED n`, repeat | Ignored. Order does not matter, and each ingredient counts once. |
-| `SWITCH_FLIPPED` while Locked, from an old generation, or after the 60 s or idle deadline | Ignored. |
-| `GAME_END` | Lock. |
-| `GAME_RESET` | Lock and clear the mask, in either state. |
+| State | Event [guard] | Service (action) | Next state |
+|---|---|---|---|
+| (power-up) | `ES_INIT` | — | Locked |
+| Locked | `GAME_START` | Clear the ingredient mask | Ready |
+| Locked | `SWITCH_FLIPPED` | Ignore | Locked |
+| Locked | `GAME_RESET` | Clear the mask | Locked |
+| Ready | `SWITCH_FLIPPED n` [first time, game still running] | Mark n as added. Post `INGREDIENT_ADDED n` to ScoreSM and CookSM. Add n's icon to the E-ink. | Ready |
+| Ready | `SWITCH_FLIPPED n` [repeat, old generation, or past the 60 s or idle deadline] | Ignore | Ready |
+| Ready | `GAME_END` | — | Locked |
+| Ready | `GAME_RESET` | Clear the mask | Locked |
 
 - **Only ON edges count.** Inputs 0–4 become `SWITCH_FLIPPED`; OFF edges are only activity. A switch already ON when cooking starts must go OFF and then ON to count.
 - **IngredientSM only reports which ingredient** was added; ScoreSM decides whether it is right or wrong.
@@ -189,31 +213,53 @@ stateDiagram-v2
 - **Tick:** while cooking, CookSM runs a 100 ms `COOK_TICK`.
 - **Real elapsed time:** each tick uses the time actually elapsed since the last tick, capped at 0.5 s, so a late tick never changes the points.
 - **Score output:** every point change goes to ScoreSM as `SCORE_DELTA`, in thousandths of a point.
-- **Playing** groups the three active states: `GAME_END` or `GAME_RESET` from any of them returns to Off.
+- **Playing** groups the three active states, so one arrow carries `GAME_END` and `GAME_RESET` for all of them.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'themeVariables': {'fontSize': '16px'}}}%%
 stateDiagram-v2
-    [*] --> Off
-    Off --> Playing : GAME_START
+    Off : Off
+    Off : FLIP_PRESSED / ignore
+    PanEmpty : PanEmpty
+    PanEmpty : ES_TIMEOUT(COOK_TICK) / drop circles
+    PanEmpty : FLIP_PRESSED / no points
+    Cooking : Cooking
+    Cooking : ES_TIMEOUT(COOK_TICK) / circles, zone, heat
+    Cooking : FLIP_PRESSED / flip points
+    Cooking : INGREDIENT_ADDED / post heat, new target
+    Burnt : Burnt
+    Burnt : ES_TIMEOUT(COOK_TICK) / circles, zone
+    Burnt : FLIP_PRESSED / flip points
+    [*] --> Off : ES_INIT
+    Off --> Playing : GAME_START / start COOK_TICK
     state Playing {
-        direction LR
         [*] --> PanEmpty
-        PanEmpty --> Cooking : INGREDIENT_ADDED
-        Cooking --> Burnt : TOO MUCH 3 s
-        Burnt --> Cooking : INGREDIENT_ADDED
+        PanEmpty --> Cooking : INGREDIENT_ADDED<br/>/ set target
+        Cooking --> Burnt : ES_TIMEOUT(COOK_TICK)<br/>[TOO MUCH 3 s]<br/>/ post SCORE_DELTA −10
+        Burnt --> Cooking : INGREDIENT_ADDED<br/>/ clear burn, new target
     }
-    Playing --> Off : GAME_END or GAME_RESET
+    Playing --> Off : GAME_END / post last points<br/>GAME_RESET / drop heat
 ```
 
-**What each state does on `COOK_TICK` and `FLIP_PRESSED`:**
+| State | Event [guard] | Service (action) | Next state |
+|---|---|---|---|
+| (power-up) | `ES_INIT` | — | Off |
+| Off | `GAME_START` | Start `COOK_TICK` | PanEmpty |
+| Off | `FLIP_PRESSED` | Ignore | Off |
+| PanEmpty | `ES_TIMEOUT(COOK_TICK)` | Take the Stirrer's circles and drop them; restart `COOK_TICK` | PanEmpty |
+| PanEmpty | `FLIP_PRESSED` | No points | PanEmpty |
+| PanEmpty | `INGREDIENT_ADDED n` | Target from n; show its zone at once | Cooking |
+| Cooking | `ES_TIMEOUT(COOK_TICK)` | Score circles, update the zone, post heat points, add up TOO MUCH time, restart `COOK_TICK` (steps below) | Cooking |
+| Cooking | `ES_TIMEOUT(COOK_TICK)` [3 s straight in TOO MUCH] | Post `SCORE_DELTA` −10. Burn counter +1, so PIC2 plays the burnt sound. | Burnt |
+| Cooking | `FLIP_PRESSED` | **+2** per flip up to the ingredient's ideal count, **−2** beyond | Cooking |
+| Cooking | `INGREDIENT_ADDED m` | Post the leftover heat. Target from m. Reset the flip, circle and burn counts. | Cooking |
+| Burnt | `ES_TIMEOUT(COOK_TICK)` | Score circles and update the zone; no heat points | Burnt |
+| Burnt | `FLIP_PRESSED` | Flip points, as in Cooking | Burnt |
+| Burnt | `INGREDIENT_ADDED m` | Clear the burn. Target from m. Reset the counts. | Cooking |
+| PanEmpty, Cooking, Burnt | `GAME_END` | Score circles not yet taken, post pending heat, stop `COOK_TICK` | Off |
+| PanEmpty, Cooking, Burnt | `GAME_RESET` | Stop `COOK_TICK`; pending heat is dropped | Off |
 
-| State | `COOK_TICK` | `FLIP_PRESSED` |
-|---|---|---|
-| **Off** | No tick runs | Ignored |
-| **PanEmpty** | Circles are taken and dropped | No points |
-| **Cooking** | Circle points, zone, heat points, burn timer | Flip points |
-| **Burnt** | Circle points, zone; no heat points | Flip points |
+A repeat `INGREDIENT_ADDED` for an ingredient already added is ignored in every state.
 
 **The steps of a `COOK_TICK`:**
 
@@ -222,16 +268,7 @@ stateDiagram-v2
 | Circles | Take the full circles the Stirrer counted since the last tick. With an ingredient in the pan (burnt or not), score **+1 per circle** up to that ingredient's ideal count and **−1 for each circle beyond** it. |
 | Zone | Compare the hand distance with the target. **JUST RIGHT** is within ±4 cm, **TOO MUCH** is closer, **NOT ENOUGH** is farther. No hand, or a reading outside 3–40 cm, counts as NOT ENOUGH. The displayed zone only changes after 2 ticks agree. |
 | Heat points | When not burnt: up to **+1 point per second** exactly on target, falling linearly to 0 at 8 cm off. Posted about once per whole point. |
-| Burn | Time in TOO MUCH adds up; any other zone resets it. After **3 s** the ingredient burns: **−10** once, and the burn counter goes up by 1 so PIC2 plays the burnt sound. |
-
-**Other events:**
-
-| Event | Action |
-|---|---|
-| `INGREDIENT_ADDED m` | Settle the previous ingredient up to now and post its leftover heat. Set the target from m. Clear the burn, the flip count, the circle count and the burn timer. Show the new zone at once. From Cooking this stays in Cooking. A repeat of the same ingredient is ignored. |
-| `FLIP_PRESSED` | **+2 per flip** up to the ingredient's ideal flip count, then **−2 for each flip beyond** it. |
-| `GAME_END` | Score circles not yet taken, post pending heat, stop the tick, go to Off. |
-| `GAME_RESET` | Stop the tick and go to Off. Pending heat is dropped. |
+| Burn | Time in TOO MUCH adds up; any other zone resets it. After **3 s** the ingredient burns (see the table above). |
 
 **Per-ingredient values** (from `CookSM.h`):
 
@@ -257,23 +294,30 @@ stateDiagram-v2
 ScoreSM is the only service allowed to change the score. The dashboard shows the score live during cooking.
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'themeVariables': {'fontSize': '16px'}}}%%
 stateDiagram-v2
-    [*] --> Idle
-    Idle --> Active : GAME_START
-    Active --> Active : INGREDIENT_ADDED, SCORE_DELTA
-    Active --> Idle : GAME_RESET
+    Idle : Idle
+    Idle : INGREDIENT_ADDED, SCORE_DELTA / ignore
+    Active : Active
+    Active : INGREDIENT_ADDED / ±10, show score
+    Active : SCORE_DELTA / add, floor at 0, show score
+    [*] --> Idle : ES_INIT
+    Idle --> Active : GAME_START / score = 0, show 0
+    Active --> Idle : GAME_RESET / score = 0
 ```
 
-| Event | Score change |
-|---|---|
-| `GAME_START` | Go to Active with score 0; the dashboard shows 0. |
-| `INGREDIENT_ADDED n` | **+10** if n is in the recipe (Protein, Carb, Spice, Oil); **−10** for Vegetables. Once per ingredient. |
-| `SCORE_DELTA` | Add CookSM's heat, burn, circle and flip changes. |
-| After every change | The score never goes below 0; points lost below 0 are not remembered. For example, Vegetables first gives 0, then Protein gives 10. The display shows whole points and only repaints when the whole number changes. |
-| `GAME_RESET` | Go to Idle with score 0, without drawing over the Welcome banner. |
+| State | Event [guard] | Service (action) | Next state |
+|---|---|---|---|
+| (power-up) | `ES_INIT` | Score = 0 | Idle |
+| Idle | `GAME_START` | Score = 0; the dashboard shows 0 | Active |
+| Idle | `INGREDIENT_ADDED`, `SCORE_DELTA` | Ignore | Idle |
+| Active | `INGREDIENT_ADDED n` [first time] | **+10** if n is in the recipe (Protein, Carb, Spice, Oil); **−10** for Vegetables. Floor at 0. Show the score. | Active |
+| Active | `SCORE_DELTA` | Add CookSM's heat, burn, circle or flip change. Floor at 0. Show the score when the whole number changes. | Active |
+| Active | `GAME_RESET` | Score = 0, without drawing over the Welcome banner | Idle |
+| Any | A message from any other round | Ignore | same |
 
-ScoreSM deliberately **ignores `GAME_END`**. Changes earned in the round still count during the end sequence, such as the last circles and heat posted at End. Messages from any other round are dropped.
+- **Floor at 0:** points lost below 0 are not remembered. For example, Vegetables first gives 0, then Protein gives 10.
+- **`GAME_END` is deliberately ignored.** Changes earned in the round still count during the end sequence, such as the last circles and heat posted at End.
 
 ---
 
