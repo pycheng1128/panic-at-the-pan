@@ -16,14 +16,14 @@
  *     0 Protein, 1 Carb, 2 Vegetables, 3 Spice, 4 Oil. --- */
 #define COOK_TICK_MS            100u
 #define COOK_TARGET_MM          { 140u, 240u, 320u, 280u, 100u }
-#define COOK_IDEAL_STIR_MS      { 3000u, 7000u, 5000u, 9000u, 0u }
+#define COOK_IDEAL_CIRCLES      { 3u, 5u, 0u, 6u, 0u } /* full joystick circles */
+#define COOK_FLIP_SCORED        { 1u, 1u, 0u, 1u, 1u } /* vegetables (wrong): no flip points */
 #define COOK_BAND_MM            40u    /* JUST RIGHT = target +/- band */
 #define COOK_FALLOFF_MM         80u    /* heat points reach 0 this far from target */
 #define COOK_HEAT_MAX_MILLI_PER_S 1000 /* +1 point/s exactly on target */
 #define COOK_BURN_MS            3000u  /* continuous TOO MUCH before burning */
 #define COOK_BURN_MILLI         (-10000)
-#define COOK_STIR_MAX_MILLI     10000  /* per ingredient */
-#define COOK_OIL_STIR_ZERO_MS   3000u  /* oil: 10 at 0 s, 0 at this much stirring */
+#define COOK_CIRCLE_MILLI       1000   /* +1 per circle up to the ideal count, -1 beyond */
 #define COOK_FLIP_FREE          2u     /* first flips per ingredient that earn points */
 #define COOK_FLIP_MILLI         2000   /* +2 for each free flip, -2 for each extra */
 #define COOK_HAND_MIN_MM        30u    /* readings outside 30..400 mm mean "no hand" */
@@ -58,16 +58,17 @@ typedef struct {
     /* Latest fresh hand distance (<= ~350 ms old, within 30..400 mm).
      * Returns false when there is no hand. */
     bool (*distance_mm)(uint16_t *mm);
-    bool (*joystick_off_centre)(void); /* stir-time input */
+    /* Full joystick circles completed since the last call (consumes them). */
+    uint8_t (*take_stir_circles)(void);
 } CookSMPort_t;
 
 bool CookSM_BindPort(const CookSMPort_t *port);
 /* Foreground ingress with owned round generation, like ScoreSM/IngredientSM.
- * GAME_START: begin cooking (WAITING). GAME_END: score the current ingredient's
- * stir time, stop scoring, go ATTRACT. GAME_RESET: clear everything, ATTRACT. */
+ * GAME_START: begin cooking (WAITING). GAME_END: flush pending heat (and any
+ * last circles), stop scoring, go ATTRACT. GAME_RESET: clear everything, ATTRACT. */
 bool CookSM_PostLifecycle(ES_EventType_t type, uint32_t generation);
-/* Accepted (first-time) ingredient only. Scores the previous ingredient's stir
- * time, clears burn, sets the new target, resets flip/stir counters. */
+/* Accepted (first-time) ingredient only. Clears burn, sets the new target,
+ * resets the flip and circle counters. Circles score live, as they happen. */
 bool CookSM_PostIngredient(uint8_t ingredient, uint32_t round_generation);
 /* Pan-flip limit switch press during cooking. Empty pan: no points. */
 bool CookSM_PostFlip(uint32_t round_generation);

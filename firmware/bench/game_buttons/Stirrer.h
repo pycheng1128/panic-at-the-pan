@@ -25,8 +25,10 @@ void Stirrer_Service(uint32_t now_ms, bool cooking);
 /* Centre is learned (stick still 0.3 s at boot; re-learned after 3 s still
  * outside cooking). "Moving" = stick direction changes >= 8 deg, or it leaves /
  * returns to the centre zone. */
-bool Stirrer_OffCentre(void);     /* true while MOVING (stir time); name kept for the port */
+bool Stirrer_OffCentre(void);     /* true while MOVING (diagnostic "moving=" in the report) */
 bool Stirrer_TakeActivity(void);  /* true once per detected move */
+/* Full joystick circles (8 sectors in one direction) since the last call. */
+uint8_t Stirrer_TakeCircles(void);
 uint16_t Stirrer_RawX(void);
 uint16_t Stirrer_PulseUs(void);   /* last commanded spoon pulse */
 void Stirrer_Report(void);        /* printf joystick/centre/motion/follower state ('j' key) */

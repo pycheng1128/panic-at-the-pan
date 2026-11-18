@@ -35,10 +35,10 @@ static bool display(int32_t value)
     assert(allow_round && value >= 0); /* floor_zero: never shows a negative */
     displayed = value; ++renders; return true;
 }
-static bool hand; static uint16_t hand_mm; static bool stirring;
+static bool hand; static uint16_t hand_mm; static uint8_t stir_circles;
 static uint32_t now_ms(void) { return clock_ms; }
 static bool distance_mm(uint16_t *mm) { *mm = hand_mm; return hand; }
-static bool off_centre(void) { return stirring; }
+static uint8_t take_circles(void) { uint8_t n = stir_circles; stir_circles = 0; return n; }
 
 static void run(void)
 {
@@ -79,7 +79,7 @@ static void reset(void)
 int main(void)
 {
     const ScoreSMPort_t score_port = {current_generation, accepts_round, display, 10, 0x1Bu, true};
-    const CookSMPort_t cook_port = {now_ms, distance_mm, off_centre};
+    const CookSMPort_t cook_port = {now_ms, distance_mm, take_circles};
     assert(ScoreSM_BindPort(&score_port) && CookSM_BindPort(&cook_port));
     assert(InitScoreSM(0) && InitCookSM(1)); run();
 
@@ -106,15 +106,16 @@ int main(void)
     assert(ScoreSM_Value() == 15 && displayed == 15);
     hand_mm = 90; ticks(30);                               /* burn: -10, heat 1.125 */
     assert(CookSM_Output().burnt && ScoreSM_Value() == 6);
-    hand = false; stirring = true; ticks(30); stirring = false; /* 3 s stir */
-    ingredient(3);                                         /* stir +10, right +10 */
-    assert(ScoreSM_Value() == 26);
-    assert(CookSM_PostFlip(round_gen)); run(); assert(ScoreSM_Value() == 28);
-    /* End: Game moves to results (new generation); late stir still counts:
-     * 5 s of spice's 9 s = 10000*5000/9000 = 5555 millipoints. */
-    stirring = true; ticks(50); stirring = false;
+    hand = false; stir_circles = 3; ticks(1);              /* burnt still stirs: +3 */
+    assert(ScoreSM_Value() == 9);
+    ingredient(3); assert(ScoreSM_Value() == 19);          /* right +10 */
+    stir_circles = 2; ticks(1); assert(ScoreSM_Value() == 21); /* live, spice ideal 6 */
+    assert(CookSM_PostFlip(round_gen)); run(); assert(ScoreSM_Value() == 23);
+    /* End: Game moves to results (new generation); circles not yet taken
+     * still count, the earned round is kept. */
+    stir_circles = 1;
     ++generation; assert(CookSM_PostLifecycle(GAME_END, generation)); run();
-    assert(ScoreSM_Value() == 33 && displayed == 33);
+    assert(ScoreSM_Value() == 24 && displayed == 24);
     reset(); assert(ScoreSM_Value() == 0 && CookSM_Output().lcd_mode == COOK_LCD_ATTRACT);
     assert(!ScoreSM_HasFault() && !CookSM_HasFault());
 

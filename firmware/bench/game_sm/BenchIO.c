@@ -283,7 +283,7 @@ bool GameBenchIO_Init(void)
         GameSM_InputGeneration, GameSM_AcceptsScoreRound, score_display,
         10, RECIPE_MASK, true
     };
-    const CookSMPort_t cook_port = { now_ms, GameButtons_DistanceMm, Stirrer_OffCentre };
+    const CookSMPort_t cook_port = { now_ms, GameButtons_DistanceMm, Stirrer_TakeCircles };
 #else
     const ScoreSMPort_t score_port = {
         GameSM_InputGeneration, GameSM_AcceptsScoreRound, score_display,

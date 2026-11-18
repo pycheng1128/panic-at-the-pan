@@ -38,7 +38,7 @@ Start presses and early Finish presses are **not** activity.
 |---|---|---|---|---|---|
 | Chicken fried rice | right **+10** | right **+10** | **wrong −10** | right **+10** | right **+10** |
 | Heat target (hand distance) | 14 cm | 24 cm | 32 cm | 28 cm | 10 cm |
-| Ideal stir time | 3 s | 7 s | 5 s | 9 s | 0 s |
+| Ideal stir circles | 3 | 5 | 0 | 6 | 0 |
 
 - Each ingredient counts **once per game**, added in **any order**. Switch **ON** adds it; **OFF** only counts as activity.
 - A switch already ON when cooking starts must go OFF then ON to count.
@@ -62,16 +62,20 @@ Start presses and early Finish presses are **not** activity.
 
 - **Side to side:** the joystick's X position moves the spoon about **±22.5°** around the middle. Release returns it home (the middle). The exact pulse endpoints are calibrated on the mounted spoon.
 - **Rest position:** learned at power-up (stick still for 0.3 s) and re-learned after 3 s still outside cooking. Not assumed to be 512; the bench stick rests near X = 330.
-- **Stir time** = time the joystick is **moving** (as for activity, counted for 0.3 s after each detected move) while that ingredient is the newest in the pan.
-- **Stir points:** scored when the next ingredient is added or the game ends, up to **+10 per ingredient**.
-  - With ideal time T > 0: 10 × max(0, 1 − |t − T| / T). Exactly T gives 10; 0 s or 2T gives 0.
-  - **Oil** (T = 0): 10 × max(0, 1 − t / 3 s).
-  - A burnt ingredient still gets its stir score.
+- **One stir = one full circle** of the joystick: pushed out of its centre zone, the stick goes all the way around once, in either direction. Going back and forth does not count, and returning to the centre before the turn is complete cancels that partial circle.
+- **Stir points are live**, counted for the newest ingredient in the pan:
+  - **+1 per circle** up to that ingredient's ideal count, then **−1 for every circle beyond** it.
+  - **Vegetables** and **Oil** have an ideal of 0, so every circle costs −1.
+  - The count restarts when the next ingredient is added.
+  - A burnt ingredient still scores its circles.
+  - Circles with an empty pan score nothing.
+- Joystick moves still count as activity for the idle timer.
 - Outside cooking, the spoon stays still at home.
 
 ## Pan flip (limit switch, MCP GPA6)
 
 - **For each ingredient:** the first **2 flips earn +2 each**; every flip after that costs **−2**. The count resets when the next ingredient is added.
+- **Vegetables** (the wrong ingredient): flips score nothing.
 - **Empty pan:** flips score nothing, but still count as activity.
 
 ## Scoring summary
@@ -81,8 +85,8 @@ Start presses and early Finish presses are **not** activity.
 | Right / wrong ingredient | +10 / −10 |
 | Heat | up to +1/s on target (see Heat) |
 | Burn | −10 once per burnt ingredient |
-| Stir | up to +10 per ingredient |
-| Flip | +2 for each of the first 2 per ingredient, then −2 each |
+| Stir | +1 per full circle up to the ideal count, then −1 each |
+| Flip | +2 for each of the first 2 per ingredient, then −2 each (none for Vegetables) |
 
 - The score **never goes below 0** and is shown live on the dashboard.
 - **Treat** only if the final score is **≥ 50** and the game ended by Finish or 60 s.

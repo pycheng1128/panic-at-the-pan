@@ -46,6 +46,7 @@ const EInkAsyncPort *ButtonEInkPort_Init(uint32_t (*clock)(void)) {
 
 /* --- Actuator fakes (Treat.c / Stirrer.c / Servo50Hz.c are PIC32-only). --- */
 static bool treat_rotated, stir_off, stir_activity, stir_cooking;
+static uint8_t stir_circles;
 static unsigned treat_releases, treat_closes, treat_services, treat_start_closes;
 static char treat_key;
 void Servo50Hz_Init(void) {}
@@ -62,6 +63,7 @@ bool Treat_Key(char key,uint32_t now) { (void)now; treat_key=key; return key=='o
 void Stirrer_Init(uint32_t now) { (void)now; }
 void Stirrer_Service(uint32_t now,bool cooking) { (void)now; stir_cooking=cooking; }
 bool Stirrer_OffCentre(void) { return stir_off; }
+uint8_t Stirrer_TakeCircles(void) { uint8_t n=stir_circles; stir_circles=0; return n; }
 bool Stirrer_TakeActivity(void) { bool a=stir_activity; stir_activity=false; return a; }
 uint16_t Stirrer_RawX(void) { return 512; }
 uint16_t Stirrer_PulseUs(void) { return STIR_PULSE_CENTER_US; }
@@ -326,14 +328,18 @@ static void test_finish_flow(void) {
 
 static void test_timeout_treat(void) {
     begin();
-    /* Protein, Carb, Spice, Oil: 40; oil's zero stirring adds +10 at End -> 50. */
-    elapsed(5000); press(1u); press(2u); press(8u); press(16u);
-    assert(score==40);
+    /* Live circles: Protein 3 (+3), Carb 5 (+5), Spice 2 (+2) + four right
+     * ingredients (+40) = 50; Oil added last and never stirred. */
+    elapsed(5000);
+    press(1u); stir_circles=3; step(150); assert(score==13);
+    press(2u); stir_circles=5; step(150); assert(score==28);
+    press(8u); stir_circles=2; step(150); assert(score==40);
+    press(16u); assert(score==50);
     for(unsigned t=15000;t<=55000;t+=10000) { elapsed(t); key('a'); }
     elapsed(59999); assert(cooking());
     elapsed(60000); assert(QueryGameSM()==GAME_OVER && remaining==0);
     assert(!strcmp(top_text,END_TIMEUP_TEXT));
-    assert(!strcmp(bottom_text,"40") || !strcmp(bottom_text,"50"));
+    assert(!strcmp(bottom_text,"50"));
     assert(ButtonEInk_Status().desired==0x1bu);
     unsigned releases=treat_releases;
     while(dmode==D_END) step(1);
@@ -348,16 +354,17 @@ static void test_timeout_treat(void) {
 }
 
 static void test_late_points(void) {
-    /* Oil (ideal stir 0 s) earns its stir score at End, after the message starts. */
+    /* Oil's ideal is 0 circles: 2 circles cost -2, scored live (even if the last
+     * one lands as Finish ends the round). End screens show the final score. */
     begin(); elapsed(5000); press(16u); assert(score==10);
     for(unsigned t=15000;t<=25000;t+=10000) { elapsed(t); key('a'); }
-    elapsed(30200); release(0x20); press(0x20);
+    elapsed(30200); release(0x20); stir_circles=2; press(0x20);
     assert(QueryGameSM()==GAME_OVER && !strcmp(top_text,END_FINISH_TEXT));
-    assert(ScoreSM_Value()==20 && !strcmp(bottom_text,"20") && dmode==D_END);
+    assert(ScoreSM_Value()==8 && !strcmp(bottom_text,"8") && dmode==D_END);
     while(dmode==D_END) step(1);
-    assert(!strcmp(big_text,"20"));
+    assert(!strcmp(big_text,"8"));
     wait_welcome(END_SCORE_MS+5); step(4000); release(0x30);
-    puts("PASS: late End points update the bottom strip and never overwrite end screens");
+    puts("PASS: live circle points (oil -1 each) reach the end strip and big score");
 }
 
 static void test_idle(void) {

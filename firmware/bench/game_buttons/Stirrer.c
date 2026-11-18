@@ -8,7 +8,7 @@
 /* The joystick's resting position is LEARNED, not assumed to be 512: on the
  * bench this stick rests near X=330, which never armed the old fixed-centre
  * follower (spoon never moved) and counted as constant stirring.
- * "Moving" (stir time + idle activity) is a CHANGE of stick direction: the
+ * "Moving" (idle activity) is a CHANGE of stick direction: the
  * angle around the learned centre changes by >= 8 degrees, or the stick leaves
  * or returns to the centre zone (so side-to-side pushes through the centre
  * count too). Holding the stick still, centred or deflected, is not moving. */
@@ -20,7 +20,7 @@
 #define LEARN_TIMEOUT_MS 3000u  /* no stillness at boot: use the running average */
 #define CENTRE_RADIUS 60        /* counts; inside = centre zone */
 #define ANGLE_SIN2_X10000 194   /* sin^2(8 deg) = 0.0194 */
-#define MOVE_HOLD_MS 300u       /* stir time keeps counting this long after a move */
+#define MOVE_HOLD_MS 300u       /* "moving" holds this long after a move */
 #define CENTRE_MIN 200u         /* keeps Follower_Init's band checks valid */
 #define CENTRE_MAX 823u
 /* Each side's full-travel point is the farthest X actually reached, starting
@@ -28,6 +28,10 @@
  * reached full travel one way only: this stick's two sides span very
  * different counts (rest ~330), so a fixed 0/1023 end left one side short. */
 #define RANGE_START 120u
+/* A stir = one full joystick circle: the stick (outside the centre zone)
+ * passes through all 8 45-degree sectors in one direction. Back-and-forth
+ * cancels; returning to the centre discards a partial circle. */
+#define SECTORS 8
 
 typedef char stir_pulse_bounds_ok[(STIR_PULSE_MIN_US >= SPOON_SERVO_MIN_US &&
     STIR_PULSE_MIN_US < STIR_PULSE_CENTER_US && STIR_PULSE_CENTER_US < STIR_PULSE_MAX_US &&
@@ -41,6 +45,10 @@ static uint16_t pulse_us = STIR_PULSE_CENTER_US, still_x, still_y;
 static uint32_t still_sum_x, still_sum_y, still_n;
 static int32_t ref_dx, ref_dy;
 static bool fresh, learned, was_out, moved, activity, have_still;
+static int8_t prev_sector = -1;
+static int8_t sector_steps;             /* signed sector progress of this circle */
+static uint8_t circles_pending;
+static uint32_t circles_total;
 
 static void restart_adc(uint32_t now_ms)
 {
@@ -71,6 +79,7 @@ void Stirrer_Init(uint32_t now_ms)
     restart_adc(now_ms);
     raw_x = raw_y = centre_x = centre_y = 512u;
     fresh = learned = was_out = moved = activity = have_still = false;
+    prev_sector = -1; sector_steps = 0; circles_pending = 0; circles_total = 0;
     boot_ms = last_sample = last_service = now_ms;
     still_n = 0;
     pulse_us = STIR_PULSE_CENTER_US;
@@ -116,10 +125,43 @@ static void track_stillness(uint16_t x, uint16_t y, uint32_t now_ms, bool cookin
     }
 }
 
+static int8_t sector(int32_t dx, int32_t dy)
+{
+    /* 0..7 counter-clockwise, 45 degrees each, integer comparisons only. */
+    if (dy >= 0) {
+        if (dx > 0) return dy < dx ? 0 : 1;
+        return dy > -dx ? 2 : 3;
+    }
+    if (dx < 0) return -dy < -dx ? 4 : 5;
+    return -dy > dx ? 6 : 7;
+}
+
+static void count_circle(bool out, int32_t dx, int32_t dy)
+{
+    if (!out) {                         /* back to centre: partial circle discarded */
+        prev_sector = -1; sector_steps = 0;
+        return;
+    }
+    int8_t s = sector(dx, dy);
+    if (prev_sector >= 0 && s != prev_sector) {
+        int8_t step = (int8_t)((s - prev_sector + SECTORS) % SECTORS);
+        if (step == 1) ++sector_steps;                /* one sector CCW */
+        else if (step == SECTORS - 1) --sector_steps; /* one sector CW */
+        /* a 2+ sector jump (glitch) is ignored */
+        if (sector_steps >= SECTORS || sector_steps <= -SECTORS) {
+            sector_steps = 0;
+            if (circles_pending < UINT8_MAX) ++circles_pending;
+            ++circles_total;
+        }
+    }
+    prev_sector = s;
+}
+
 static void detect_motion(uint16_t x, uint16_t y, uint32_t now_ms)
 {
     int32_t dx = (int32_t)x - centre_x, dy = (int32_t)y - centre_y;
     bool out = dx * dx + dy * dy >= CENTRE_RADIUS * CENTRE_RADIUS;
+    count_circle(out, dx, dy);
     if (out) {
         if (!was_out || angle_changed(ref_dx, ref_dy, dx, dy)) {
             move(now_ms);
@@ -175,7 +217,7 @@ void Stirrer_Service(uint32_t now_ms, bool cooking)
 
 bool Stirrer_OffCentre(void)
 {
-    /* Name kept for the CookSM port: true while the stick is MOVING. */
+    /* True while the stick is MOVING (report only; scoring uses circles). */
     return fresh && learned && moved && (uint32_t)(last_service - last_move) < MOVE_HOLD_MS;
 }
 
@@ -186,6 +228,13 @@ bool Stirrer_TakeActivity(void)
     return taken;
 }
 
+uint8_t Stirrer_TakeCircles(void)
+{
+    uint8_t n = circles_pending;
+    circles_pending = 0;
+    return n;
+}
+
 uint16_t Stirrer_RawX(void) { return raw_x; }
 uint16_t Stirrer_PulseUs(void) { return pulse_us; }
 
@@ -193,10 +242,12 @@ void Stirrer_Report(void)
 {
     static const char *const names[] = {"WAIT_CENTRE", "ACTIVE", "FAULT"};
     int dx = (int)raw_x - (int)centre_x, dy = (int)raw_y - (int)centre_y;
-    printf("STIR x=%u y=%u centre=%u,%u range=%u..%u learned=%u dx=%d dy=%d zone=%s moving=%u follower=%s spoon=%uus\r\n",
+    printf("STIR x=%u y=%u centre=%u,%u range=%u..%u learned=%u dx=%d dy=%d zone=%s moving=%u "
+           "circles=%lu sector=%d steps=%d follower=%s spoon=%uus\r\n",
            (unsigned)raw_x, (unsigned)raw_y, (unsigned)centre_x, (unsigned)centre_y,
            (unsigned)config.adc_min, (unsigned)config.adc_max, (unsigned)learned,
            dx, dy, was_out ? "OUT" : "CENTRE", (unsigned)Stirrer_OffCentre(),
+           (unsigned long)circles_total, (int)prev_sector, (int)sector_steps,
            learned && follower.state <= FOLLOWER_FAULT ? names[follower.state] : "LEARNING",
            (unsigned)pulse_us);
 }

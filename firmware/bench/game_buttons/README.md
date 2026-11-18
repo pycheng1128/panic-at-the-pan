@@ -41,7 +41,8 @@ Everything builds, and the host tests pass. **The combined final images have not
    - On target the score climbs about 1 point per second.
    - Holding TOO MUCH for 3 s shows **BURNT**, plays the buzz and costs **−10** once.
 4. **Stirring.** The spoon follows the joystick left and right during cooking. Release returns it home.
-5. **Flip switch.** Per ingredient, flips score +2, +2, then −2 each.
+   Each full joystick circle scores live: +1 up to the ingredient's ideal count (Protein 3, Carb 5, Spice 6), −1 for each circle beyond it (Vegetables and Oil: every circle −1). Press `j` on the PIC1 terminal to see `circles=`.
+5. **Flip switch.** Per ingredient, flips score +2, +2, then −2 each. Vegetables flips score nothing.
 6. **Finish.** The Finish lamp lights at 30 s.
    - Press Finish: the top strip shows "GAME OVER" and the bottom strip shows the score.
    - At 60 s without Finish, it shows "TIME'S UP. GAME OVER".

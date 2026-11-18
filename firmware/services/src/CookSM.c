@@ -1,4 +1,4 @@
-/* CookSM: heat, burn, stir and flip scoring (final_game_spec.md).
+/* CookSM: heat, burn, stir-circle and flip scoring (final_game_spec.md).
  * Owned foreground messages (ticket in EventParam, payload in a slot) as in
  * IngredientSM/ScoreSM. Every tick measures real elapsed time from now_ms, so
  * late or early ES timeouts never distort points. Score changes go to ScoreSM
@@ -12,7 +12,6 @@
 
 enum { MESSAGE_SLOTS = 16, INGREDIENTS = 5 };
 #define DT_MAX_MS 500u           /* a stalled loop never awards more than this */
-#define STIR_MAX_MS 600000u      /* saturate long before any overflow */
 #define HEAT_DENOM (1000u * COOK_FALLOFF_MM) /* ms -> s and closeness fraction */
 
 typedef struct {
@@ -24,7 +23,8 @@ typedef struct {
 } Message;
 
 static const uint16_t target_mm[INGREDIENTS] = COOK_TARGET_MM;
-static const uint32_t ideal_ms[INGREDIENTS] = COOK_IDEAL_STIR_MS;
+static const uint8_t ideal_circles[INGREDIENTS] = COOK_IDEAL_CIRCLES;
+static const uint8_t flip_scored[INGREDIENTS] = COOK_FLIP_SCORED;
 
 static CookSMPort_t io;
 static Message messages[MESSAGE_SLOTS];
@@ -35,8 +35,8 @@ static bool seen_any;          /* a lifecycle generation has been accepted */
 static uint32_t seen_generation;
 
 static bool cooking, has_ingredient, burnt;
-static uint8_t ingredient, flips, burn_seq, zone_count, added_mask;
-static uint32_t round_generation, last_ms, stir_ms, high_ms;
+static uint8_t ingredient, flips, circles, burn_seq, zone_count, added_mask;
+static uint32_t round_generation, last_ms, high_ms;
 static uint32_t heat_rem;      /* sub-millipoint numerator, units of 1/HEAT_DENOM */
 static int32_t heat_pending;   /* earned heat millipoints not yet posted */
 static CookZone_t zone, zone_candidate;
@@ -49,7 +49,7 @@ static ES_Event_t fail(void)
 
 bool CookSM_BindPort(const CookSMPort_t *port)
 {
-    if (registered || !port || !port->now_ms || !port->distance_mm || !port->joystick_off_centre)
+    if (registered || !port || !port->now_ms || !port->distance_mm || !port->take_stir_circles)
         return false;
     io = *port;
     bound = true;
@@ -72,8 +72,8 @@ bool PostCookSM(ES_Event_t event)
 static void clear_round(void)
 {
     cooking = has_ingredient = burnt = false;
-    ingredient = flips = zone_count = added_mask = 0;
-    stir_ms = high_ms = heat_rem = 0;
+    ingredient = flips = circles = zone_count = added_mask = 0;
+    high_ms = heat_rem = 0;
     heat_pending = 0;
     zone = zone_candidate = COOK_ZONE_NONE;
 }
@@ -169,11 +169,25 @@ static CookZone_t raw_zone(uint32_t *error_mm)
     return COOK_ZONE_LOW;
 }
 
-/* Accrue heat, burn and stir over the real time since the last call. */
+/* Live circle scoring: +1 for each circle up to the ingredient's ideal count,
+ * -1 for every circle beyond it (oil and vegetables: ideal 0). Burnt
+ * ingredients still score circles. */
+static bool score_circles(uint8_t n)
+{
+    while (n--) {
+        if (circles < UINT8_MAX) ++circles;
+        if (!delta(circles <= ideal_circles[ingredient] ? COOK_CIRCLE_MILLI : -COOK_CIRCLE_MILLI))
+            return false;
+    }
+    return true;
+}
+
+/* Accrue heat, burn and circles over the real time since the last call. */
 static bool advance(CookZone_t *observed)
 {
     uint32_t now = io.now_ms();
     uint32_t dt = now - last_ms;
+    uint8_t new_circles = io.take_stir_circles(); /* always consume: no carry-over */
     last_ms = now;
     if (dt > DT_MAX_MS) dt = DT_MAX_MS;
     *observed = COOK_ZONE_NONE;
@@ -182,10 +196,7 @@ static bool advance(CookZone_t *observed)
     uint32_t error_mm;
     CookZone_t z = raw_zone(&error_mm);
     *observed = z;
-    if (io.joystick_off_centre()) {
-        stir_ms += dt;
-        if (stir_ms > STIR_MAX_MS) stir_ms = STIR_MAX_MS;
-    }
+    if (!score_circles(new_circles)) return false;
     if (burnt) return true;
     if (error_mm < COOK_FALLOFF_MM) {
         /* MAX * dt/1000 * (FALLOFF-err)/FALLOFF, exact via remainder.
@@ -204,24 +215,11 @@ static bool advance(CookZone_t *observed)
     return true;
 }
 
-static int32_t stir_points(void)
-{
-    uint32_t ideal = ideal_ms[ingredient], t = stir_ms;
-    if (ideal == 0) {
-        if (t >= COOK_OIL_STIR_ZERO_MS) return 0;
-        return (int32_t)((uint32_t)COOK_STIR_MAX_MILLI * (COOK_OIL_STIR_ZERO_MS - t) /
-                         COOK_OIL_STIR_ZERO_MS);
-    }
-    uint32_t error = t > ideal ? t - ideal : ideal - t;
-    if (error >= ideal) return 0;
-    return (int32_t)((uint32_t)COOK_STIR_MAX_MILLI * (ideal - error) / ideal);
-}
-
-/* Close out the newest ingredient: its pending heat, then its stir score. */
+/* Close out the newest ingredient: post its pending heat (circles were live). */
 static bool finish_ingredient(void)
 {
     if (!has_ingredient) return true;
-    return flush_heat() && delta(stir_points());
+    return flush_heat();
 }
 
 static bool arm_tick(void)
@@ -296,7 +294,7 @@ ES_Event_t RunCookSM(ES_Event_t event)
     case GAME_RESET:
         if (!fresh(message.generation)) return done;
         see(message.generation);
-        clear_round(); /* abandoned round: pending heat/stir is discarded */
+        clear_round(); /* abandoned round: pending heat is discarded */
         return ES_Timer_StopTimer(COOK_TICK_TIMER) == ES_Timer_OK ? done : fail();
     case INGREDIENT_ADDED: {
         uint8_t bit = (uint8_t)(1u << message.ingredient);
@@ -309,15 +307,16 @@ ES_Event_t RunCookSM(ES_Event_t event)
         has_ingredient = true;
         ingredient = message.ingredient;
         burnt = false;
-        flips = 0;
-        stir_ms = high_ms = 0;
+        flips = circles = 0;
+        high_ms = 0;
         /* New target: publish its zone at once rather than a stale one. */
         zone = zone_candidate = raw_zone(&error_mm);
         zone_count = 1;
         return done;
     }
     default: /* FLIP_PRESSED */
-        if (!cooking || message.generation != round_generation || !has_ingredient) return done;
+        if (!cooking || message.generation != round_generation || !has_ingredient ||
+            !flip_scored[ingredient]) return done; /* empty pan / vegetables: 0 */
         if (flips < UINT8_MAX) ++flips;
         return delta(flips <= COOK_FLIP_FREE ? COOK_FLIP_MILLI : -COOK_FLIP_MILLI) ? done : fail();
     }

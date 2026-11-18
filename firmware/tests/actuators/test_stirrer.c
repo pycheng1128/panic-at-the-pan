@@ -85,7 +85,7 @@ static void test_motion_by_angle(void)
     run(1000, false);
     (void)Stirrer_TakeActivity();
     CHECK(!Stirrer_OffCentre() && !Stirrer_TakeActivity());
-    /* Circling: every 10 deg step is a move; stir time keeps counting. */
+    /* Circling: every 10 deg step is a move; "moving" stays true. */
     for (int deg = 0; deg <= 360; deg += 10) {
         at(330, 500, deg, 200);
         run(30, true);
@@ -115,7 +115,7 @@ static void test_motion_by_angle(void)
     fake_x = 330; run(400, true); (void)Stirrer_TakeActivity();
     for (int i = 0; i < 20; ++i) { fake_x = (uint16_t)(330 + (i & 1 ? 30 : -30)); run(20, true); }
     CHECK(!Stirrer_TakeActivity());
-    /* Stale samples stop stir time. */
+    /* Stale samples stop "moving". */
     fake_x = 600; run(30, true);
     fake_adc_stall = true;
     run(150, true);
@@ -190,6 +190,70 @@ static void test_fault_recovery(void)
     CHECK(S.pulse_us == STIR_PULSE_MAX_US);
 }
 
+/* Walk the stick around centre 330,500 in 'step'-degree moves, 'ms' per move. */
+static void sweep(int from, int to, int step, int r, uint32_t ms)
+{
+    for (int deg = from; step > 0 ? deg <= to : deg >= to; deg += step) {
+        at(330, 500, deg, r);
+        run(ms, true);
+    }
+}
+
+static void centre(void) { fake_x = 330; fake_y = 500; run(100, true); }
+
+static void test_circles(void)
+{
+    now = 120000;
+    fake_x = 330; fake_y = 500;
+    Stirrer_Init(now);
+    run(1000, false);
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* One counter-clockwise turn = 1 circle, taken once. */
+    sweep(0, 360, 10, 200, 30);
+    CHECK(Stirrer_TakeCircles() == 1 && Stirrer_TakeCircles() == 0);
+    /* Clockwise counts too. */
+    centre(); sweep(0, -360, -10, 200, 30);
+    CHECK(Stirrer_TakeCircles() == 1);
+    /* 2.5 turns = 2; a fast stir (240 ms per turn) still counts every turn. */
+    centre(); sweep(0, 900, 10, 200, 30);
+    CHECK(Stirrer_TakeCircles() == 2);
+    centre(); sweep(0, 1080, 30, 200, 20);
+    CHECK(Stirrer_TakeCircles() == 3);
+    /* Circles accumulate until taken. */
+    centre(); sweep(0, 720, 15, 200, 30);
+    sweep(720, 1080, 15, 200, 30);
+    CHECK(Stirrer_TakeCircles() == 3);
+    /* A partial turn is discarded when the stick returns to centre. */
+    centre(); sweep(0, 300, 10, 200, 30);
+    centre(); sweep(0, 300, 10, 200, 30);
+    centre();
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Wiping back and forth over a 135 deg arc never makes a circle. */
+    for (int i = 0; i < 5; ++i) { sweep(0, 135, 15, 200, 30); sweep(135, 0, -15, 200, 30); }
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Reversing half-way: +180 then -360 then +180 nets zero. */
+    centre(); sweep(0, 180, 10, 200, 30); sweep(180, -180, -10, 200, 30);
+    sweep(-180, 0, 10, 200, 30);
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Jitter across a sector boundary is not progress. */
+    centre();
+    for (int i = 0; i < 40; ++i) { at(330, 500, i & 1 ? 50 : 40, 200); run(30, true); }
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Side to side through the centre (the old X-only stir) is not a circle. */
+    for (int i = 0; i < 10; ++i) {
+        fake_x = 600; fake_y = 500; run(100, true);
+        fake_x = 60; run(100, true);
+    }
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Tiny circles inside the centre zone (r 40 < 60) never count. */
+    centre(); sweep(0, 1080, 10, 40, 30);
+    CHECK(Stirrer_TakeCircles() == 0);
+    /* Re-init clears anything pending. */
+    sweep(0, 360, 10, 200, 30);
+    Stirrer_Init(now);
+    CHECK(Stirrer_TakeCircles() == 0);
+}
+
 int main(void)
 {
     fake_servo_reset();
@@ -198,6 +262,7 @@ int main(void)
     test_motion_by_angle();
     test_relearn();
     test_fault_recovery();
+    test_circles();
     Stirrer_Report();
     printf("test_stirrer: PASS\n");
     return 0;
