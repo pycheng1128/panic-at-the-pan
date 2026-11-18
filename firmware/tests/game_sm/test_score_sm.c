@@ -14,7 +14,7 @@ static bool display(int32_t value)
 {
     assert(allow_round); /* Any render over a Welcome/Dish banner fails the test. */
     if (reject_display) return false;
-    assert(value >= 0 && value <= 50); ++renders; displayed = value; return true;
+    assert(value >= -999 && value <= 9999); ++renders; displayed = value; return true;
 }
 bool ES_PostToService(uint8_t priority, ES_Event_t event)
 {
@@ -55,7 +55,7 @@ static void expect_fault(void)
 int main(void)
 {
     assert(!InitScoreSM(0));
-    ScoreSMPort_t port = {current_generation, accepts_round, display, -1};
+    ScoreSMPort_t port = {current_generation, accepts_round, display, -1, 0, false};
     assert(!ScoreSM_BindPort(&port)); port.ingredient_points = 2000;
     assert(!ScoreSM_BindPort(&port)); port.ingredient_points = 10;
     assert(ScoreSM_BindPort(&port));
@@ -116,6 +116,47 @@ int main(void)
     reset();
     for (unsigned i = 0; i < 16; ++i) assert(ScoreSM_PostIngredient(0, playing_round));
     assert(!ScoreSM_PostIngredient(0, playing_round)); expect_fault();
-    puts("ScoreSM passed: tuning, points, duplicate protection, earned-at-End ordering, banners, reset and faults.");
+
+    /* PostDelta: millipoint accumulation, whole-point display toward zero,
+     * repaint only on whole-point change (bench port: no floor). */
+    reset(); begin(); previous_renders = renders;
+    assert(ScoreSM_PostDelta(playing_round, 999)); drain();
+    assert(ScoreSM_Value() == 0 && renders == previous_renders);
+    assert(ScoreSM_PostDelta(playing_round, 1)); drain();
+    assert(ScoreSM_Value() == 1 && displayed == 1 && renders == previous_renders + 1);
+    for (int i = 0; i < 9; ++i) assert(ScoreSM_PostDelta(playing_round, 100));
+    drain(); assert(ScoreSM_Value() == 1 && renders == previous_renders + 1);
+    assert(ScoreSM_PostDelta(playing_round, 100)); drain(); /* 2.000 */
+    assert(ScoreSM_Value() == 2 && renders == previous_renders + 2);
+    assert(ScoreSM_PostDelta(playing_round, -2500)); drain(); /* -0.5 -> 0 */
+    assert(ScoreSM_Value() == 0 && displayed == 0);
+    assert(ScoreSM_PostDelta(playing_round, -600)); drain(); /* -1.1 -> -1 */
+    assert(ScoreSM_Value() == -1 && displayed == -1);
+    ingredient(0); assert(ScoreSM_Value() == 8); /* -1.1 + 10 */
+    assert(!ScoreSM_PostDelta(playing_round, 1000001));
+    assert(!ScoreSM_PostDelta(playing_round, -1000001));
+    assert(ScoreSM_PostDelta(playing_round, 1000000)); drain();
+    assert(ScoreSM_PostDelta(playing_round, -1000000)); drain();
+    assert(ScoreSM_Value() == 8 && !ScoreSM_HasFault());
+    previous_renders = renders;
+    assert(ScoreSM_PostDelta(playing_round + 1, 5000)); drain(); /* other round */
+    assert(ScoreSM_PostDelta(playing_round - 1, 5000)); drain();
+    assert(ScoreSM_Value() == 8 && renders == previous_renders);
+    ++generation; /* results: still the earned round */
+    assert(ScoreSM_PostDelta(playing_round, 2000)); drain();
+    assert(ScoreSM_Value() == 10);
+    allow_round = false; /* back at Welcome: no repaint over the banner */
+    assert(ScoreSM_PostDelta(playing_round, 2000)); drain();
+    assert(ScoreSM_Value() == 10 && renders == previous_renders + 1);
+    /* A repeated owned ticket is applied once. */
+    allow_round = true;
+    assert(ScoreSM_PostDelta(playing_round, 3000)); duplicate = queue[head]; drain();
+    assert(PostScoreSM(duplicate)); drain(); assert(ScoreSM_Value() == 13);
+    reset(); begin(); reject_post = true;
+    assert(!ScoreSM_PostDelta(playing_round, 1000) && ScoreSM_HasFault());
+    reset(); begin(); reject_display = true;
+    assert(ScoreSM_PostDelta(playing_round, 1000)); expect_fault();
+
+    puts("ScoreSM passed: tuning, points, duplicate protection, earned-at-End ordering, banners, reset, faults and millipoint deltas.");
     return 0;
 }

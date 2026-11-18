@@ -55,7 +55,13 @@ static uint32_t mapped(PeerLink *p,uint32_t local) {
     return p->map_remote+(local-p->map_local)-20u;
 }
 void PeerLink_SendControl(PeerLink *p,const PeerControl *control) {
-    if(p->role==PEER_CONTROLLER) { p->control=*control; if(p->control.audio_zone>3) p->control.audio_zone=0; p->last_tx=now(p)-100; }
+    if(p->role!=PEER_CONTROLLER) return;
+    p->control=*control;
+    /* Out-of-range values fall back to the safe default, never alias. */
+    if(p->control.audio_zone>3) p->control.audio_zone=0;
+    if(p->control.lcd_mode>2) p->control.lcd_mode=0;
+    p->control.burn_seq&=3u;
+    p->last_tx=now(p)-100;
 }
 bool PeerLink_SendSensor(PeerLink *p,uint16_t mm,bool valid,uint32_t detection) {
     if(p->role!=PEER_SENSOR||!p->synchronized) return false;
@@ -63,7 +69,7 @@ bool PeerLink_SendSensor(PeerLink *p,uint16_t mm,bool valid,uint32_t detection) 
 }
 bool PeerLink_SendInput(PeerLink *p,uint8_t id,uint32_t detection) {
     PeerPending *q;
-    if(p->role!=PEER_SENSOR||!p->synchronized||id>7||id==6) return false;
+    if(p->role!=PEER_SENSOR||!p->synchronized||id>12) return false;
     if((int32_t)(detection-p->input_after)<0) return false;
     if(p->count==PEER_EVENT_CAPACITY) { PeerLink_Fault(p); return false; }
     q=&p->pending[(p->head+p->count)%PEER_EVENT_CAPACITY];
@@ -93,6 +99,12 @@ static void receive(PeerLink *p) {
         status(p,(r[20]&1)!=0,false);
         e.kind=PEER_CONTROL; e.epoch=epoch; e.control.lamp=p->synchronized&&(a&1);
         e.control.audio_zone=(uint8_t)((a>>8)&3); e.control.audio_enabled=p->synchronized&&(a&2);
+        e.control.start_lamp=p->synchronized&&(a&4);
+        if(p->synchronized) { /* Unsynchronized = all-zero = attract screen. */
+            e.control.burnt=(a&8)!=0; e.control.lcd_mode=(uint8_t)((a>>4)&3);
+            if(e.control.lcd_mode>2) e.control.lcd_mode=0;
+            e.control.burn_seq=(uint8_t)((a>>6)&3); e.control.target_cm=(uint8_t)(a>>16);
+        }
         p->event(&e,p->user);
         emit(p,READY,0,t,p->challenge,0,0); return;
     }
@@ -105,7 +117,7 @@ static void receive(PeerLink *p) {
     }
     if(!p->synchronized) return;
     e.epoch=epoch; e.time_ms=t;
-    if(type==INPUT&&p->role==PEER_CONTROLLER&&a<=7&&a!=6) {
+    if(type==INPUT&&p->role==PEER_CONTROLLER&&a<=12) {
         if(seq==(uint16_t)(p->received_seq+1)) {
             p->received_seq=seq; e.kind=PEER_INPUT; e.input_id=(uint8_t)a; p->event(&e,p->user);
             /* Callback may reset the epoch; do not ACK into the new session. */
@@ -135,7 +147,12 @@ void PeerLink_Service(PeerLink *p) {
     if((uint32_t)(t-p->last_tx)>=100) {
         p->last_tx=t;
         if(p->role==PEER_CONTROLLER) {
-            uint32_t a=(p->control.lamp?1u:0u)|(p->control.audio_enabled?2u:0u)|((uint32_t)p->control.audio_zone<<8);
+            /* a: 0 lamp, 1 audio, 2 start lamp, 3 burnt, 4-5 lcd_mode,
+               6-7 burn_seq, 8-9 audio_zone, 16-23 target_cm. */
+            uint32_t a=(p->control.lamp?1u:0u)|(p->control.audio_enabled?2u:0u)|
+                (p->control.start_lamp?4u:0u)|(p->control.burnt?8u:0u)|
+                ((uint32_t)p->control.lcd_mode<<4)|((uint32_t)p->control.burn_seq<<6)|
+                ((uint32_t)p->control.audio_zone<<8)|((uint32_t)p->control.target_cm<<16);
             /* Stable challenge through an epoch; incremented epoch rejects old READY. */
             p->challenge=p->epoch^0xa97e314du;
             emit(p,HEARTBEAT,0,t,a,p->challenge,p->synchronized?1:0);

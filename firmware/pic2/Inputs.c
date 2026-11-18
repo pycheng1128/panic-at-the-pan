@@ -17,5 +17,5 @@ uint8_t Pic2Inputs_Update(Pic2Inputs *p,uint8_t gpio,uint32_t now,bool synced) {
             p->armed&=(uint8_t)~bit;
         }
     }
-    return edges&0xbfu; /* GPA6 reserved, disabled. */
+    return edges; /* GPA6 = pan-flip limit switch, same rules as buttons. */
 }

@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include "ES_Events.h"
 #include "GameConfig.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
+
 typedef enum { STIR_IDLE, STIR_NOT_STIRRING, STIR_STIRRING, STIR_FAULT } StirSMState_t;
 typedef struct {
     uint32_t (*now_ms)(void);

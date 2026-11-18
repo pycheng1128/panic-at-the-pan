@@ -1,6 +1,10 @@
 #include "BenchIO.h"
 #ifdef GAME_BUTTONS_BENCH
 #include "GameButtons.h"
+#include "CookSM.h"
+#include "Servo50Hz.h"
+#include "Treat.h"
+#include "Stirrer.h"
 #endif
 #include "GameSM.h"
 #include "IngredientSM.h"
@@ -18,7 +22,23 @@
 static uint16_t previous_tick;
 static uint32_t milliseconds;
 static bool error_posted, supply_settled;
+#ifdef GAME_BUTTONS_BENCH
+static bool debug_uart_warned;
+/* Which screen owns the LED strips, so late score updates (e.g. CookSM's
+ * stir score at End) repaint the right view and never overwrite banners. */
+static enum { SCREEN_BANNER, SCREEN_DASHBOARD, SCREEN_END_MESSAGE, SCREEN_BIG_SCORE } screen;
+#define RECIPE_MASK 0x1Bu /* Protein, Carb, Spice, Oil right; Vegetables wrong. */
+#endif
 volatile GameSMState_t GameBenchState;
+
+static void record_fault(const char *reason)
+{
+#ifdef GAME_BUTTONS_BENCH
+    GameButtons_Fault(reason);
+#else
+    (void)reason;
+#endif
+}
 
 static uint32_t now_ms(void)
 {
@@ -35,8 +55,42 @@ static bool service_display(void)
         if (now_ms() < 100u) return true;
         supply_settled = true;
     }
-    return ScoreTimerDisplay_Service() != SCORE_TIMER_FAULT;
+    if (ScoreTimerDisplay_Service() == SCORE_TIMER_FAULT) {
+        record_fault("STATUS_DISPLAY_SPI");
+        return false;
+    }
+    return true;
 }
+
+#ifdef GAME_BUTTONS_BENCH
+static int16_t score_text(char text[6], int32_t score)
+{
+    if (score < -999) score = -999;
+    if (score > 9999) score = 9999;
+    int n = snprintf(text, 6, "%ld", (long)score);
+    return (int16_t)((32 - n * DISPLAY_BANNER_CHAR_WIDTH) / 2); /* Centred left pixel. */
+}
+
+static bool show_score(int32_t score)
+{
+    char text[6];
+    int16_t x = score_text(text, score);
+    switch (screen) {
+    case SCREEN_DASHBOARD: return ScoreTimerDisplay_SetScore(score);
+    case SCREEN_END_MESSAGE: return ScoreTimerDisplay_SetStripBanner(DISPLAY_BOTTOM, text, x);
+    case SCREEN_BIG_SCORE: return ScoreTimerDisplay_SetBanner(text, x);
+    default: return true; /* Welcome / dish banners own the strips. */
+    }
+}
+
+static bool cook_lifecycle(ES_EventType_t type)
+{
+    /* A rejected CookSM post never stops the game; overflow latches
+     * CookSM_HasFault(), which CheckGameBenchIO reports. */
+    if (!CookSM_PostLifecycle(type, GameSM_InputGeneration())) printf("CookSM lifecycle rejected\r\n");
+    return true;
+}
+#endif
 
 static bool output(GameSMAction_t action, int32_t value)
 {
@@ -50,17 +104,30 @@ static bool output(GameSMAction_t action, int32_t value)
         if (value < GAME_WELCOME || value > GAME_FAULT) return false;
         GameBenchState = (GameSMState_t)value;
 #ifdef GAME_BUTTONS_BENCH
-        if (value == GAME_FAULT) GameButtons_Stop();
+        GameButtons_State();
+        /* Close the dispenser only if this game's big score opened it. */
+        if (value == GAME_WELCOME) Treat_CloseIfRotated(now_ms());
+        /* Every game starts with the gate closed, whatever its state. */
+        if (value == GAME_DISH_INTRO) Treat_Close(now_ms());
 #endif
         printf("\r\nState: %s\r\n", names[value]);
         break;
     case GAME_ACTION_WELCOME:
+#ifdef GAME_BUTTONS_BENCH
+        screen = SCREEN_BANNER;
+#endif
         ok = ScoreTimerDisplay_SetBanner(WELCOME_TEXT, (int16_t)value);
         break;
     case GAME_ACTION_DISH:
+#ifdef GAME_BUTTONS_BENCH
+        screen = SCREEN_BANNER;
+#endif
         ok = ScoreTimerDisplay_SetBanner(DISH_TEXT, (int16_t)value);
         break;
     case GAME_ACTION_DASHBOARD:
+#ifdef GAME_BUTTONS_BENCH
+        screen = SCREEN_DASHBOARD;
+#endif
         /* Set all fields before Service can snapshot a new display frame. */
         ok = ScoreTimerDisplay_ShowLabels() && ScoreTimerDisplay_SetScore(0) &&
              ScoreTimerDisplay_SetTimerSeconds((uint32_t)value);
@@ -82,31 +149,74 @@ static bool output(GameSMAction_t action, int32_t value)
 #endif
         ok = IngredientSM_PostLifecycle(GAME_START, GameSM_InputGeneration()) &&
              ScoreSM_PostLifecycle(GAME_START, GameSM_InputGeneration());
+#ifdef GAME_BUTTONS_BENCH
+        ok = ok && cook_lifecycle(GAME_START);
+        printf("GAME_START -> IngredientSM / ScoreSM / CookSM\r\n");
+#else
         printf("GAME_START -> IngredientSM / ScoreSM\r\n");
+#endif
         break;
     case GAME_ACTION_END:
 #ifdef GAME_BUTTONS_BENCH
+        /* Icons stay up during the end message; the big score clears them. */
         GameButtons_Boundary();
 #endif
         ok = IngredientSM_PostLifecycle(GAME_END, GameSM_InputGeneration());
+#ifdef GAME_BUTTONS_BENCH
+        ok = ok && cook_lifecycle(GAME_END);
+        printf("GAME_END (%s) -> IngredientSM / CookSM\r\n",
+               value == GAME_COMPLETED ? "completed" : "idle");
+#else
         printf("GAME_END -> IngredientSM; [STUB] pan: %s\r\n",
                value == GAME_COMPLETED ? "GAME OVER" : "TIMEOUT");
+#endif
         break;
     case GAME_ACTION_RESET:
 #ifdef GAME_BUTTONS_BENCH
+        GameButtons_ClearPan();
         GameButtons_Boundary();
 #endif
         ok = IngredientSM_PostLifecycle(GAME_RESET, GameSM_InputGeneration()) &&
              ScoreSM_PostLifecycle(GAME_RESET, GameSM_InputGeneration());
+#ifdef GAME_BUTTONS_BENCH
+        ok = ok && cook_lifecycle(GAME_RESET);
+#endif
         printf("GAME_RESET -> IngredientSM / ScoreSM\r\n");
         break;
+#ifdef GAME_BUTTONS_BENCH
+    case GAME_ACTION_END_MESSAGE:
+        if (!GameSM_EndText()) return false;
+        if (screen != SCREEN_END_MESSAGE) {
+            /* First frame: the bottom strip holds the final score as text. */
+            screen = SCREEN_END_MESSAGE;
+            ok = show_score(ScoreSM_Value());
+        }
+        ok = ok && ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, GameSM_EndText(), (int16_t)value);
+        break;
+    case GAME_ACTION_BIG_SCORE:
+        screen = SCREEN_BIG_SCORE;
+        ok = show_score(ScoreSM_Value());
+        GameButtons_ClearPan();
+        printf("Final score %ld; E-ink clearing\r\n", (long)ScoreSM_Value());
+        break;
+    case GAME_ACTION_TREAT:
+        if (ScoreSM_Value() >= TREAT_MIN_SCORE) {
+            Treat_Release(now_ms());
+            printf("Treat released (score >= %d)\r\n", TREAT_MIN_SCORE);
+        } else {
+            printf("No treat (score < %d)\r\n", TREAT_MIN_SCORE);
+        }
+        break;
+#else
     case GAME_ACTION_TREAT:
         printf("[STUB] Treat request x1 (no servo output)\r\n");
         break;
+#endif
     default:
         return false;
     }
     Terminal_MoveBuffer2UART();
+    if (!ok) record_fault("GAME_OUTPUT");
     return ok && service_display();
 }
 
@@ -121,8 +231,17 @@ static bool ingredient_output(IngredientSMAction_t action, uint8_t value)
         switch (action) {
         case INGREDIENT_ACTION_ADDED:
             if (!ScoreSM_PostIngredient(value, GameSM_InputGeneration())) return false;
+#ifdef GAME_BUTTONS_BENCH
+            if (!CookSM_PostIngredient(value, GameSM_InputGeneration()))
+                printf("CookSM ingredient rejected\r\n");
+            GameButtons_AddIngredient(value);
+#endif
             printf("[Ingredient %u] ADDED\r\n", (unsigned)value + 1u);
+#ifdef GAME_BUTTONS_BENCH
+            printf("INGREDIENT_ADDED -> ScoreSM / CookSM / E-ink\r\n");
+#else
             printf("INGREDIENT_ADDED -> ScoreSM; [STUB] Heat / Stir / Pan\r\n");
+#endif
             break;
         case INGREDIENT_ACTION_DUPLICATE:
             printf("[Ingredient %u] DUPLICATE - ignored\r\n", (unsigned)value + 1u);
@@ -143,7 +262,11 @@ static bool ingredient_output(IngredientSMAction_t action, uint8_t value)
 
 static bool score_display(int32_t value)
 {
+#ifdef GAME_BUTTONS_BENCH
+    if (!show_score(value)) return false;
+#else
     if (!ScoreTimerDisplay_SetScore(value)) return false;
+#endif
     printf("Score: %ld\r\n", (long)value);
     Terminal_MoveBuffer2UART();
     return service_display();
@@ -155,26 +278,39 @@ bool GameBenchIO_Init(void)
     const IngredientSMPort_t ingredient_port = {
         GameSM_InputGeneration, GameSM_AcceptsGameplayInput, ingredient_output
     };
+#ifdef GAME_BUTTONS_BENCH
     const ScoreSMPort_t score_port = {
         GameSM_InputGeneration, GameSM_AcceptsScoreRound, score_display,
-        BENCH_INGREDIENT_POINTS
+        10, RECIPE_MASK, true
     };
+    const CookSMPort_t cook_port = { now_ms, GameButtons_DistanceMm, Stirrer_OffCentre };
+#else
+    const ScoreSMPort_t score_port = {
+        GameSM_InputGeneration, GameSM_AcceptsScoreRound, score_display,
+        BENCH_INGREDIENT_POINTS, 0, false
+    };
+#endif
     previous_tick = 0;
     milliseconds = 0;
     error_posted = false;
     supply_settled = false;
 #ifdef GAME_BUTTONS_BENCH
-    GameButtons_Init(now_ms);
+    debug_uart_warned = false;
+    screen = SCREEN_BANNER;
+    if (!GameButtons_Init(now_ms)) return false;
+    /* After ButtonEInkPort_Init parked RA4/RB5: Timer2 servos, treat closed. */
+    Servo50Hz_Init();
+    Treat_Init(now_ms());
+    Stirrer_Init(now_ms());
+    if (!CookSM_BindPort(&cook_port)) return false;
 #endif
     return ScoreTimerDisplay_Init(&BenchDisplayConfig) && GameSM_BindPort(&port) &&
            IngredientSM_BindPort(&ingredient_port) && ScoreSM_BindPort(&score_port);
 }
 
-static bool post_fault(void)
+static bool post_fault(const char *reason)
 {
-#ifdef GAME_BUTTONS_BENCH
-    GameButtons_Stop();
-#endif
+    record_fault(reason);
     if (error_posted) return false;
     error_posted = PostGameSM((ES_Event_t){ES_ERROR, 0});
     return error_posted;
@@ -184,24 +320,56 @@ bool CheckGameBenchIO(void)
 {
     (void)now_ms();
 #ifdef GAME_BUTTONS_BENCH
-    if (!GameButtons_Service()) return post_fault();
+    if (!GameButtons_Service()) return post_fault("BUTTONS_ADAPTER");
+    {
+        uint32_t now = now_ms();
+        GameSMState_t s = QueryGameSM();
+        bool cooking = s == GAME_COOKING_EARLY || s == GAME_COOKING_FINISHABLE;
+        Treat_Service(now);
+        Stirrer_Service(now, cooking);
+        /* A real joystick move is activity; resting/drift never reaches the threshold. */
+        if (Stirrer_TakeActivity() && cooking &&
+            !GameSM_PostInput(USER_ACTIVITY, now, GameSM_InputGeneration()))
+            return post_fault("GAME_INPUT_QUEUE");
+    }
 #endif
     Terminal_MoveBuffer2UART();
-    if (!service_display() || GameSM_HasFault() || IngredientSM_HasFault() || ScoreSM_HasFault())
-        return post_fault();
+    if (!service_display()) return post_fault("STATUS_DISPLAY_SPI");
+    if (GameSM_HasFault()) return post_fault("GAME_STATE_MACHINE");
+    if (IngredientSM_HasFault()) return post_fault("INGREDIENT_STATE_MACHINE");
+    if (ScoreSM_HasFault()) return post_fault("SCORE_STATE_MACHINE");
+#ifdef GAME_BUTTONS_BENCH
+    if (CookSM_HasFault()) return post_fault("COOK_STATE_MACHINE");
+#endif
 
-    /* An overrun means a press might have been lost: fail visibly. Never use
-     * the course blocking read unless URXDA says a byte is available.
-     */
+#ifdef GAME_BUTTONS_BENCH
+    /* UART1 is an optional console; physical controls arrive on UART2.
+     * Discard a damaged console burst without ending the physical game.
+     * Bound the drain even if an unplugged/noisy adapter keeps sending. */
+    if (U1STAbits.OERR || (U1STAbits.URXDA && (U1STAbits.FERR || U1STAbits.PERR))) {
+        if (U1STAbits.OERR) U1STACLR = _U1STA_OERR_MASK;
+        unsigned budget = 8;
+        while (budget-- && U1STAbits.URXDA) (void)Terminal_ReadByte();
+        if (!debug_uart_warned) {
+            printf("Debug UART1 RX error discarded; physical game continues.\r\n");
+            debug_uart_warned = true;
+        }
+        return false;
+    }
+#else
+    /* Keyboard-only GameSMBench relies on UART1 for its game controls. */
     if (U1STAbits.OERR) {
         U1STACLR = _U1STA_OERR_MASK;
-        return post_fault();
+        return post_fault("DEBUG_UART_OVERRUN");
     }
     if (!U1STAbits.URXDA) return false;
     if (U1STAbits.FERR || U1STAbits.PERR) {
         (void)U1RXREG;
-        return post_fault();
+        return post_fault("DEBUG_UART_FRAME");
     }
+#endif
+    /* Never call the course blocking read without a buffered byte. */
+    if (!U1STAbits.URXDA) return false;
     uint8_t key = Terminal_ReadByte();
     uint32_t detected = now_ms();
     uint32_t generation = GameSM_InputGeneration();
@@ -212,16 +380,21 @@ bool CheckGameBenchIO(void)
     case 'f': case 'F': type = FINISH_PRESSED; break;
 #else
     case 's': case '?': GameButtons_Status(); return false;
+    case 'j': case 'J': Stirrer_Report(); return false; /* joystick/spoon diagnostics */
 #endif
     case 'a': case 'A': type = USER_ACTIVITY; break;
     case '1': case '2': case '3': case '4': case '5':
         type = USER_ACTIVITY;
         break;
+#ifdef GAME_BUTTONS_BENCH
+    default: (void)Treat_Key((char)key, detected); return false; /* Treat calibration. */
+#else
     default: return false; /* Newlines and unrelated keys have no game effect. */
+#endif
     }
-    if (!GameSM_PostInput(type, detected, generation)) return post_fault();
+    if (!GameSM_PostInput(type, detected, generation)) return post_fault("GAME_INPUT_QUEUE");
     if (key >= '1' && key <= '5' &&
-        !IngredientSM_PostSwitch((uint8_t)(key - '1'), detected, generation)) return post_fault();
+        !IngredientSM_PostSwitch((uint8_t)(key - '1'), detected, generation)) return post_fault("INGREDIENT_INPUT_QUEUE");
     printf("[RX] %c\r\n", key); /* Receipt only; GameSM still applies state/time gates. */
     Terminal_MoveBuffer2UART();
     return true;

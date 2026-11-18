@@ -130,7 +130,7 @@ static void bind(GameTuning_t *t)
     HeatSMPort_t h={clock_now,current_generation,accepts_input,accepts_round,read_distance,heat_output,heat_score,burn_score};
     StirSMPort_t s={clock_now,current_generation,accepts_input,accepts_round,motor,motion,stir_score};
     PanDisplaySMPort_t p={clock_now,current_generation,accepts_input,frame};
-    ScoreSMPort_t c={current_generation,accepts_round,display,10};
+    ScoreSMPort_t c={current_generation,accepts_round,display,10,0,false};
     assert(HeatSM_BindPort(&h,t)); assert(StirSM_BindPort(&s,t)); assert(PanDisplaySM_BindPort(&p,t));
     assert(ScoreSM_BindPort(&c)); assert(ScoreSM_BindTuning(t));
 }

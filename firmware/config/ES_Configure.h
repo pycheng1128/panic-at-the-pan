@@ -6,7 +6,27 @@
  * engineering allocations, not validated worst-case capacities.
  */
 #define MAX_NUM_SERVICES 8
-#ifdef GAME_SM_BENCH
+#if defined(GAME_SM_BENCH) && defined(GAME_BUTTONS_BENCH)
+/* Final game (GameButtonsPIC1): proven 3-service bench + CookSM. */
+#define NUM_SERVICES 4
+#define SERV_0_HEADER "ScoreSM.h"
+#define SERV_0_INIT InitScoreSM
+#define SERV_0_RUN RunScoreSM
+#define SERV_0_QUEUE_SIZE 32
+#define SERV_1_HEADER "CookSM.h"
+#define SERV_1_INIT InitCookSM
+#define SERV_1_RUN RunCookSM
+#define SERV_1_QUEUE_SIZE 32
+#define SERV_2_HEADER "IngredientSM.h"
+#define SERV_2_INIT InitIngredientSM
+#define SERV_2_RUN RunIngredientSM
+#define SERV_2_QUEUE_SIZE 32
+#define SERV_3_HEADER "GameSM.h"
+#define SERV_3_INIT InitGameSM
+#define SERV_3_RUN RunGameSM
+#define SERV_3_QUEUE_SIZE 32
+#define EVENT_CHECK_LIST CheckGameBenchIO
+#elif defined(GAME_SM_BENCH)
 #define NUM_SERVICES 3
 #define SERV_0_HEADER "ScoreSM.h"
 #define SERV_0_INIT InitScoreSM
@@ -69,7 +89,10 @@ typedef enum {
     GAME_END,
     GAME_RESET,
     START_PRESSED,
-    GAME_START
+    GAME_START,
+    GAME_ABORT,    /* fault recovery: GameSM returns to Welcome */
+    SCORE_DELTA,   /* ScoreSM_PostDelta ticket */
+    FLIP_PRESSED   /* CookSM_PostFlip ticket */
 } ES_EventType_t;
 
 #define NUM_DIST_LISTS 0
@@ -85,13 +108,20 @@ typedef enum {
 #define ICON_TIMER 7
 #define ANIM_TIMER 8
 #define WELCOME_SCROLL_TIMER 9 /* Shared by Welcome and the one-pass Dish intro. */
+#define COOK_TICK_TIMER 4      /* Final game only (slot unused by the plain bench). */
 
 #define TIMER_UNUSED ((pPostFunc)0)
 #define TIMER0_RESP_FUNC PostGameSM
 #define TIMER1_RESP_FUNC PostGameSM
 #define TIMER2_RESP_FUNC PostGameSM
 #define TIMER3_RESP_FUNC PostGameSM
-#ifdef GAME_SM_BENCH
+#if defined(GAME_SM_BENCH) && defined(GAME_BUTTONS_BENCH)
+#define TIMER4_RESP_FUNC PostCookSM
+#define TIMER5_RESP_FUNC TIMER_UNUSED
+#define TIMER6_RESP_FUNC TIMER_UNUSED
+#define TIMER7_RESP_FUNC TIMER_UNUSED
+#define TIMER8_RESP_FUNC TIMER_UNUSED
+#elif defined(GAME_SM_BENCH)
 #define TIMER4_RESP_FUNC TIMER_UNUSED
 #define TIMER5_RESP_FUNC TIMER_UNUSED
 #define TIMER6_RESP_FUNC TIMER_UNUSED

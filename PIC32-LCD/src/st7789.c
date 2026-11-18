@@ -1,10 +1,13 @@
 #include "st7789.h"
+#ifdef PIC2_LCD_SOFTSPI
+#include "LcdSoftSPI.h"
+#else
 #include "display_spi.h"
-#include <stddef.h>
-
 #define LCD_CS  (1u << 10) /* RB10, DIP 21 */
 #define LCD_DC  (1u << 11) /* RB11, DIP 22 */
 #define LCD_RST (1u << 13) /* RB13, DIP 24 */
+#endif
+#include <stddef.h>
 
 enum {
     SWRESET = 0x01, SLPOUT = 0x11, NORON = 0x13, INVON = 0x21,
@@ -26,7 +29,7 @@ static bool command(uint8_t opcode, const uint8_t *data, size_t count)
 
 void st7789_prepare_pins(void)
 {
-    ANSELBCLR = LCD_RST;
+    ANSELBCLR = LCD_RST | LCD_DC;
     LATBSET = LCD_CS | LCD_RST;
     LATBCLR = LCD_DC;
     TRISBCLR = LCD_CS | LCD_DC | LCD_RST;

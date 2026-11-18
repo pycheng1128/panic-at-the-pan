@@ -9,6 +9,12 @@
  */
 enum { INPUT_SLOTS = 16, BANNER_WIDTH = (sizeof WELCOME_TEXT - 1u) * 8u,
        DISH_WIDTH = (sizeof DISH_TEXT - 1u) * 8u };
+#ifdef GAME_BUTTONS_BENCH
+/* Longest end sequence (TIME'S UP pass + big score) stays under the 30 s limit. */
+typedef char end_sequence_within_limit[
+    (32u + (sizeof END_TIMEUP_TEXT - 1u) * 8u) * WELCOME_SCROLL_MS + END_SCORE_MS <= 30000u ? 1 : -1];
+enum { END_NONE, END_MESSAGE, END_BIG_SCORE };
+#endif
 typedef struct {
     bool used;
     uint16_t ticket;
@@ -23,6 +29,12 @@ static uint16_t next_ticket;
 static uint32_t generation, entered, started, last_activity, tick_due, scroll_due;
 static uint32_t round_generation;
 static uint32_t lifecycle_time;
+static const char *end_text;
+#ifdef GAME_BUTTONS_BENCH
+static uint32_t big_started;
+static uint16_t end_width;
+static uint8_t end_phase;
+#endif
 static uint16_t shown_seconds;
 static int16_t banner_x;
 static bool initialized, posting_failed;
@@ -93,6 +105,10 @@ static bool welcome(uint32_t now)
     entered = now;
     lifecycle_time = now;
     state = GAME_WELCOME;
+    end_text = 0;
+#ifdef GAME_BUTTONS_BENCH
+    end_phase = END_NONE;
+#endif
     banner_x = 32;
     scroll_due = now + WELCOME_SCROLL_MS;
     return emit(GAME_ACTION_RESET, 0) && emit(GAME_ACTION_FINISH_LED, 0) &&
@@ -149,12 +165,31 @@ static bool end(GameSMEndReason_t reason, uint32_t at, uint32_t now)
     entered = now;
     lifecycle_time = at;
     state = reason == GAME_COMPLETED ? GAME_OVER : GAME_TIMED_OUT;
+    end_text = reason != GAME_COMPLETED ? 0 :
+               (uint32_t)(at - started) >= GAME_LENGTH_S * 1000u ? END_TIMEUP_TEXT : END_FINISH_TEXT;
     if (!show_remaining(at) || !emit(GAME_ACTION_FINISH_LED, 0) ||
         !emit(GAME_ACTION_END, reason) || !emit(GAME_ACTION_STATE, state)) return false;
+#ifdef GAME_BUTTONS_BENCH
+    if (reason == GAME_COMPLETED) {
+        /* One pass of the end message on the top strip; then big score. */
+        end_phase = END_MESSAGE;
+        end_width = (uint16_t)(strlen(end_text) * 8u);
+        banner_x = 32;
+        scroll_due = now + WELCOME_SCROLL_MS;
+        return emit(GAME_ACTION_END_MESSAGE, banner_x) && arm(WELCOME_SCROLL_TIMER, WELCOME_SCROLL_MS);
+    }
+#else
     if (reason == GAME_COMPLETED) {
         return arm(RESULT_TIMER, RESULT_DISPLAY_MS) && emit(GAME_ACTION_TREAT, 1);
     }
+#endif
+#ifdef GAME_BUTTONS_BENCH
+    /* Physical game rehearsal: queue white, then return directly to Welcome.
+     * The asynchronous pan scheduler completes the clear in the background. */
+    return welcome(now);
+#else
     return arm(TIMEOUT_DISPLAY_TIMER, TIMEOUT_DISPLAY_MS);
+#endif
 }
 
 static bool refresh(uint32_t now)
@@ -183,6 +218,8 @@ bool GameSM_BindPort(const GameSMPort_t *port)
 }
 
 uint32_t GameSM_InputGeneration(void) { return generation; }
+const char *GameSM_EndText(void) { return end_text; }
+bool GameSM_PostAbort(void) { return PostGameSM((ES_Event_t){GAME_ABORT, (uint16_t)generation}); }
 uint32_t GameSM_LifecycleTime(void) { return lifecycle_time; }
 bool GameSM_HasFault(void) { return posting_failed || state == GAME_FAULT; }
 
@@ -249,7 +286,8 @@ bool GameSM_PostInput(ES_EventType_t type, uint32_t detected, uint32_t epoch)
      * Activity at/after the idle deadline cannot resurrect an expired game.
      */
     uint32_t now = io.now_ms();
-    if (cooking() && epoch == generation && type != START_PRESSED &&
+    /* Only real activity renews idle; Start and (early) Finish never do. */
+    if (cooking() && epoch == generation && type == USER_ACTIVITY &&
         (uint32_t)(now - detected) <= GAME_INPUT_MAX_AGE_MS &&
         reached(detected, last_activity) &&
         (uint32_t)(detected - last_activity) < IDLE_TIMEOUT_MS &&
@@ -283,6 +321,11 @@ ES_Event_t RunGameSM(ES_Event_t event)
         return welcome(now) ? done : fail();
     }
     if (!initialized) return fail();
+    if (event.EventType == GAME_ABORT) {
+        /* Recoverable fault (link lost): no treat; Reset clears pan and score. */
+        if (event.EventParam != (uint16_t)generation || state == GAME_WELCOME) return done;
+        return welcome(now) ? done : fail();
+    }
     if (event.EventType == START_PRESSED || event.EventType == FINISH_PRESSED ||
         event.EventType == USER_ACTIVITY) valid_input = take_input(event, now, &input);
     if (!refresh(now)) return fail();
@@ -293,7 +336,7 @@ ES_Event_t RunGameSM(ES_Event_t event)
         if (cooking() && event.EventType == FINISH_PRESSED &&
             (uint32_t)(input.detected - started) >= FINISH_ENABLE_S * 1000u)
             return end(GAME_COMPLETED, input.detected, now) ? done : fail();
-        if (cooking() && event.EventType != START_PRESSED && !arm_idle(now)) return fail();
+        if (cooking() && event.EventType == USER_ACTIVITY && !arm_idle(now)) return fail();
     }
     if (event.EventType != ES_TIMEOUT) return done;
     if (state == GAME_DISH_INTRO && event.EventParam == WELCOME_SCROLL_TIMER && reached(now, scroll_due)) {
@@ -314,8 +357,27 @@ ES_Event_t RunGameSM(ES_Event_t event)
         if (!arm_tick(now)) return fail();
     } else if (cooking() && event.EventParam == IDLE_TIMER) {
         if (!arm_idle(now)) return fail();
+#ifdef GAME_BUTTONS_BENCH
+    } else if (state == GAME_OVER && end_phase == END_MESSAGE &&
+               event.EventParam == WELCOME_SCROLL_TIMER && reached(now, scroll_due)) {
+        uint32_t steps = (uint32_t)(now - scroll_due) / WELCOME_SCROLL_MS + 1u;
+        if (steps >= (uint32_t)(banner_x + end_width)) {
+            /* Message fully gone: big score, E-ink clear and treat decision. */
+            end_phase = END_BIG_SCORE;
+            big_started = now;
+            if (!emit(GAME_ACTION_BIG_SCORE, 0) || !emit(GAME_ACTION_TREAT, 1) ||
+                !arm(RESULT_TIMER, END_SCORE_MS)) return fail();
+            return done;
+        }
+        banner_x -= (int16_t)steps;
+        scroll_due += steps * WELCOME_SCROLL_MS;
+        if (!emit(GAME_ACTION_END_MESSAGE, banner_x) || !arm(WELCOME_SCROLL_TIMER, scroll_due - now)) return fail();
+    } else if ((state == GAME_OVER && end_phase == END_BIG_SCORE && event.EventParam == RESULT_TIMER &&
+                (uint32_t)(now - big_started) >= END_SCORE_MS) ||
+#else
     } else if ((state == GAME_OVER && event.EventParam == RESULT_TIMER &&
                 (uint32_t)(now - entered) >= RESULT_DISPLAY_MS) ||
+#endif
                (state == GAME_TIMED_OUT && event.EventParam == TIMEOUT_DISPLAY_TIMER &&
                 (uint32_t)(now - entered) >= TIMEOUT_DISPLAY_MS)) {
         if (!welcome(now)) return fail();

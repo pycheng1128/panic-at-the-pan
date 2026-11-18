@@ -34,7 +34,9 @@
                     "${workspaceFolder}/firmware/app/include",
                     "${workspaceFolder}/firmware/vendor/es_framework/FrameworkHeaders",
                     "${workspaceFolder}/firmware/link",
-                    "${workspaceFolder}/firmware/pic2"
+                    "${workspaceFolder}/firmware/pic2",
+                    "${workspaceFolder}/firmware/bench/lcd_pic2",
+                    "${workspaceFolder}/PIC32-LCD/src"
                 ],
                 "compiler.optimization-level": "-O1",
                 "compiler.additional-options": [
@@ -45,7 +47,10 @@
                     "-fdata-sections",
                     "-Werror",
                     "-DGAME_SM_BENCH",
-                    "-DGAME_BUTTONS_BENCH"
+                    "-DGAME_BUTTONS_BENCH",
+                    "-DPIC2_LCD_SOFTSPI",
+                    "-DPEER_UART_ISR",
+                    "-DLCD_HALF_BIT_TICKS=8"
                 ],
                 "linker.heap-size": "0",
                 "linker.additional-options": [
@@ -75,7 +80,20 @@
                 "firmware/link/PeerLink.c",
                 "firmware/link/PeerLink.h",
                 "firmware/link/PeerUart.c",
-                "firmware/link/PeerUart.h"
+                "firmware/link/PeerUart.h",
+                "firmware/pic2/Range.c",
+                "firmware/pic2/Range.h",
+                "firmware/pic2/HeatAudio.c",
+                "firmware/pic2/HeatAudio.h",
+                "firmware/pic2/HeatView.c",
+                "firmware/pic2/HeatView.h",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.c",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.h",
+                "PIC32-LCD/src/st7789.c",
+                "PIC32-LCD/src/st7789.h",
+                "PIC32-LCD/src/board.h",
+                "PIC32-LCD/src/sizzle.h",
+                "PIC32-LCD/src/heat_audio.h"
             ]
         }
     ]

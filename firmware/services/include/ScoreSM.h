@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include "ES_Events.h"
 #include "GameConfig.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
 
 typedef enum {
     SCORE_IDLE,
@@ -18,6 +20,12 @@ typedef struct {
     bool (*accepts_round)(uint32_t round_generation); /* Playing or results. */
     bool (*display)(int32_t score); /* Foreground, bounded, preserves timer. */
     int32_t ingredient_points; /* Explicit bench tuning; not a recipe rule. */
+    /* Optional final-game extensions; zero keeps the old bench behaviour.
+     * recipe_mask bit i set: ingredient i is right (+ingredient_points);
+     * clear: wrong (-ingredient_points). 0 = every ingredient is +points.
+     * floor_zero: the score never goes below 0. */
+    uint8_t recipe_mask;
+    bool floor_zero;
 } ScoreSMPort_t;
 
 bool ScoreSM_BindPort(const ScoreSMPort_t *port);
@@ -35,6 +43,11 @@ int32_t ScoreSM_Value(void);
  */
 bool ScoreSM_PostLifecycle(ES_EventType_t type, uint32_t generation); /* Start/Reset */
 bool ScoreSM_PostIngredient(uint8_t ingredient, uint32_t round_generation);
+
+/* Final game: signed change in thousandths of a point (heat, burn, stir, flip)
+ * for an earned round. The displayed/returned score is whole points
+ * (total millipoints / 1000, rounded toward zero), floored per floor_zero. */
+bool ScoreSM_PostDelta(uint32_t round_generation, int32_t millipoints);
 
 bool ScoreSM_PostHeat(uint8_t ingredient, uint32_t round, uint16_t closeness, uint32_t elapsed_ms);
 bool ScoreSM_PostBurn(uint8_t ingredient, uint32_t round);

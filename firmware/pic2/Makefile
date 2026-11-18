@@ -26,7 +26,7 @@ test:
 	@mkdir -p "$(BUILD_DIR)"
 	$(CC_HOST) $(HOST_CFLAGS) -I../link ../link/PeerLink.c ../tests/link/test_link.c -o $(BUILD_DIR)/test_link
 	$(BUILD_DIR)/test_link
-	$(CC_HOST) $(HOST_CFLAGS) -I. Inputs.c Range.c ../tests/pic2/test_pic2.c -o $(BUILD_DIR)/test_pic2
+	$(CC_HOST) $(HOST_CFLAGS) -I. -I../link -I../bench/game_buttons Inputs.c Range.c ../link/PeerLink.c ../bench/game_buttons/ButtonSensor.c ../tests/pic2/test_pic2.c -o $(BUILD_DIR)/test_pic2
 	$(BUILD_DIR)/test_pic2
 clean:
 	rm -rf "$(BUILD_DIR)"

@@ -6,7 +6,7 @@
 static ScoreTimerDisplay_Config layout;
 static uint32_t pending[2][8];
 static uint8_t snapshot[8][8]; /* Physical device, digit register minus one. */
-static uint8_t init_step, next_row;
+static uint8_t init_step, next_row, refresh_step;
 static bool configured, dirty, sending;
 static ScoreTimerDisplay_State state = SCORE_TIMER_FAULT;
 
@@ -28,7 +28,7 @@ bool ScoreTimerDisplay_Init(const ScoreTimerDisplay_Config *config)
     }
     layout = *config;
     memset(pending, 0, sizeof pending);
-    init_step = next_row = 0;
+    init_step = next_row = refresh_step = 0;
     dirty = true;
     sending = false;
     configured = true;
@@ -148,6 +148,47 @@ bool ScoreTimerDisplay_SetBanner(const char *text, int16_t left_x)
     return ScoreTimerDisplay_SetFrame(DISPLAY_BOTTOM, rows + 8);
 }
 
+bool ScoreTimerDisplay_SetStripBanner(ScoreTimerDisplay_Panel panel,
+                                      const char *text, int16_t left_x)
+{
+    uint32_t rows[8] = {0};
+    unsigned int length = 0, i, x, y, dx;
+    if (!configured || !panel_valid(panel) || !text) {
+        return false;
+    }
+    while (length < DISPLAY_BANNER_MAX_CHARS && text[length]) {
+        ++length;
+    }
+    if (text[length] != '\0') {
+        return false;
+    }
+    for (i = 0; i < length; ++i) {
+        unsigned char c = (unsigned char)text[i];
+        int32_t origin = (int32_t)left_x + (int32_t)i * DISPLAY_BANNER_CHAR_WIDTH;
+        if (origin >= 32 || origin + DISPLAY_BANNER_CHAR_WIDTH <= 0) {
+            continue;
+        }
+        if (c < 32 || c > 126) {
+            c = '?';
+        }
+        for (y = 0; y < 6; ++y) {
+            uint8_t bits = getFontLine(c, (int)y);
+            for (x = 0; x < 4; ++x) {
+                if (!(bits & (1u << (3 - x)))) {
+                    continue;
+                }
+                for (dx = 0; dx < 2; ++dx) {
+                    int32_t screen_x = origin + (int32_t)(x * 2 + dx);
+                    if (screen_x >= 0 && screen_x < 32) {
+                        rows[y + 1] |= UINT32_C(1) << (31 - screen_x);
+                    }
+                }
+            }
+        }
+    }
+    return ScoreTimerDisplay_SetFrame(panel, rows);
+}
+
 static bool set_value(const char *text, unsigned int start, unsigned int width)
 {
     unsigned int y, length = (unsigned int)strlen(text);
@@ -263,6 +304,23 @@ ScoreTimerDisplay_State ScoreTimerDisplay_Service(void)
             words[i] = command;
         }
         ++init_step;
+    } else if (refresh_step) {
+        /* Re-assert configuration after every frame. A 5 V dip resets a MAX7219
+         * into shutdown (dark), and a glitch on the shared buffer can corrupt a
+         * control register; the one-time boot sequence would never repair either.
+         * No shutdown/clear here, so this never flickers. */
+        switch (refresh_step) {
+        case 1: command = 0x0F00; break;
+        case 2: command = 0x0900; break;
+        case 3: command = 0x0B07; break;
+        case 4: command = (uint16_t)(0x0A00 | layout.intensity); break;
+        default: command = 0x0C01; break;
+        }
+        for (i = 0; i < 8; ++i) {
+            words[i] = command;
+        }
+        refresh_step = refresh_step == 5u ? 0u : (uint8_t)(refresh_step + 1u);
+        state = SCORE_TIMER_BUSY;
     } else {
         if (!sending) {
             if (!dirty) {
@@ -279,6 +337,7 @@ ScoreTimerDisplay_State ScoreTimerDisplay_Service(void)
         }
         if (++next_row == 8) {
             sending = false;
+            refresh_step = 1;
         }
     }
     if (!StatusDisplaySPI_Start(words, 8)) {

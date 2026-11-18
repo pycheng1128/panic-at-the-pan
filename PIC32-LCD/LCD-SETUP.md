@@ -1,5 +1,9 @@
 # PIC32 heat display setup
 
+**For the assembled two-PIC project, use [LCDPIC2Bench](../firmware/bench/lcd_pic2/README.md).**
+It uses PIC2 MOSI14/SCK16/CS18/DC23/RST24. The original standalone targets below
+retain their original pins; CS21 and DC22 conflict with the assembled UART/MCP wiring.
+
 With power off, place the PIC32MX170F256B across the breadboard gap. The numbers below are physical pins on the 28-pin DIP, counted counterclockwise from pin 1 next to the notch.
 
 | PIC32 pin or signal | Connection |

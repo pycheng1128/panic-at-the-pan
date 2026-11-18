@@ -41,6 +41,12 @@ enum { DISPLAY_BANNER_CHAR_WIDTH = 8, DISPLAY_BANNER_MAX_CHARS = 64 };
  * Maximum 64 characters. Clipping handles either edge without wrapping.
  */
 bool ScoreTimerDisplay_SetBanner(const char *text, int16_t left_x);
+/* Replace ONE strip with the 4x6 font doubled horizontally (8 px per char,
+ * rows 1..6), leaving the other strip unchanged. Same left_x convention and
+ * 64-character limit as SetBanner; centre short text with (32 - n*8) / 2.
+ */
+bool ScoreTimerDisplay_SetStripBanner(ScoreTimerDisplay_Panel panel,
+                                      const char *text, int16_t left_x);
 /* Diagnostics can replace a whole strip; at most eight 4x6 characters. */
 bool ScoreTimerDisplay_SetText(ScoreTimerDisplay_Panel panel, const char *text);
 /* Eight logical rows, bit31 = leftmost pixel; useful for wiring diagnostics. */

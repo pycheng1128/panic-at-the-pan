@@ -1,0 +1,80 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/HeatPIC2Bench/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "heat-pic2-bench",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/heat_pic2",
+                    "${workspaceFolder}/firmware/bench/lcd_pic2",
+                    "${workspaceFolder}/PIC32-LCD/src",
+                    "${workspaceFolder}/firmware/pic2"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections",
+                    "-Werror",
+                    "-DPIC2_LCD_SOFTSPI",
+                    "-DLCD_HEAT_ONLY"
+                ],
+                "linker.heap-size": "0",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "heat-pic2-bench",
+            "files": [
+                "firmware/bench/heat_pic2/main.c",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.c",
+                "PIC32-LCD/src/st7789.c",
+                "PIC32-LCD/src/heat_lcd.c",
+                "PIC32-LCD/src/heat_audio.c",
+                "firmware/pic2/Range.c",
+                "firmware/pic2/McpInputs.c",
+                "firmware/bench/score_timer/ClockConfig.c",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.h",
+                "PIC32-LCD/src/st7789.h",
+                "PIC32-LCD/src/heat_lcd.h",
+                "PIC32-LCD/src/heat_audio.h",
+                "PIC32-LCD/src/sizzle.h",
+                "PIC32-LCD/src/board.h",
+                "firmware/pic2/Range.h",
+                "firmware/pic2/McpInputs.h"
+            ]
+        }
+    ]
+}

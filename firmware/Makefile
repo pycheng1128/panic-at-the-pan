@@ -24,6 +24,14 @@ game-buttons:
 	$(MAKE) -C bench/game_buttons all
 game-buttons-test:
 	$(MAKE) -C bench/game_buttons test
+.PHONY: lcd-pic2 lcd-pic2-test
+lcd-pic2:
+	$(MAKE) -C bench/lcd_pic2 all
+lcd-pic2-test:
+	$(MAKE) -C bench/lcd_pic2 test
+.PHONY: heat-pic2
+heat-pic2:
+	$(MAKE) -C bench/heat_pic2 all
 score-timer:
 	$(MAKE) -C bench/score_timer all
 score-timer-test:

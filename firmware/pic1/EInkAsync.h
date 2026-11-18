@@ -18,6 +18,9 @@ typedef struct {
  */
 bool EInkAsync_Init(const EInkAsyncPort *port);
 bool EInkAsync_InitWithCooldown(const EInkAsyncPort *port, uint32_t cooldown_ms);
+/* Opt-in fast black/white full refresh (custom register waveform, ~2 s).
+ * Black and white only; red pixels are drawn black. */
+bool EInkAsync_InitFastMono(const EInkAsyncPort *port, uint32_t cooldown_ms);
 bool EInkAsync_CanStart(void);
 bool EInkAsync_Start(const EInkFrame *frame);
 bool EInkAsync_Service(void); /* false = latched I/O/BUSY fault */

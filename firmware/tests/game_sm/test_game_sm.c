@@ -137,7 +137,7 @@ static void test_welcome_and_start(void)
     assert(PostGameSM((ES_Event_t){INGREDIENT_ADDED, 1})); drain();
     step(70000); /* More than one underlying uint16 tick wrap. */
     assert(QueryGameSM() == GAME_WELCOME && starts == 0);
-    assert(banners == 1401 && min_x == -216 && max_x == 32);
+    assert(banners == 70000 / WELCOME_SCROLL_MS + 1 && min_x == -216 && max_x == 32);
     assert(!timers[GAME_TICK_TIMER].active && !timers[IDLE_TIMER].active);
     begin();
     step(999); assert(seconds == 60);
@@ -321,6 +321,34 @@ static void test_dish_intro(void)
     assert(PostGameSM((ES_Event_t){ES_TIMEOUT, WELCOME_SCROLL_TIMER})); expect_fault();
 }
 
+static void test_abort_and_activity(void)
+{
+    /* Early Finish is neither an end nor activity: idle still expires at 20 s. */
+    reset_at(0); begin(); step(10000); key(FINISH_PRESSED);
+    step(9999); assert(QueryGameSM() == GAME_COOKING_EARLY);
+    step(1); assert(QueryGameSM() == GAME_TIMED_OUT && treats == 0);
+    assert(GameSM_EndText() == 0);
+
+    reset_at(0); begin(); active_10s(); active_10s(); step(15000); key(FINISH_PRESSED);
+    assert(QueryGameSM() == GAME_OVER && !strcmp(GameSM_EndText(), END_FINISH_TEXT));
+    reset_at(0); begin();
+    for (unsigned i = 0; i < 5; ++i) active_10s();
+    step(10000); assert(QueryGameSM() == GAME_OVER && !strcmp(GameSM_EndText(), END_TIMEUP_TEXT));
+
+    /* Abort returns to Welcome from cooking, without a treat. */
+    reset_at(0); begin(); step(5000);
+    uint32_t old = GameSM_InputGeneration();
+    assert(GameSM_PostAbort()); drain();
+    assert(QueryGameSM() == GAME_WELCOME && resets == 3 && treats == 0 && !lamp);
+    assert(!timers[GAME_TICK_TIMER].active && !timers[IDLE_TIMER].active);
+    /* A late abort from an older round never cancels the next one. */
+    key(START_PRESSED); assert(QueryGameSM() == GAME_DISH_INTRO);
+    assert(PostGameSM((ES_Event_t){GAME_ABORT, (uint16_t)old})); drain();
+    assert(QueryGameSM() == GAME_DISH_INTRO);
+    assert(GameSM_PostAbort()); drain(); assert(QueryGameSM() == GAME_WELCOME && resets == 5);
+    assert(GameSM_PostAbort()); drain(); assert(QueryGameSM() == GAME_WELCOME && resets == 5);
+}
+
 int main(void)
 {
     assert(!InitGameSM(0)); /* Never silently bind unfinished hardware. */
@@ -333,6 +361,7 @@ int main(void)
     test_clock_and_age();
     test_gameplay_gate();
     test_dish_intro();
+    test_abort_and_activity();
     test_failures();
     puts("GameSM scenarios passed (lifecycle, timing, queue races, faults).");
     return 0;

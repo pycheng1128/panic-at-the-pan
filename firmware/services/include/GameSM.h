@@ -7,6 +7,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "ES_Events.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
 
 typedef enum {
     GAME_WELCOME,
@@ -28,7 +30,10 @@ typedef enum {
     GAME_ACTION_START,         /* lifecycle notifications to other services */
     GAME_ACTION_END,           /* value: GameSMEndReason_t */
     GAME_ACTION_RESET,
-    GAME_ACTION_TREAT
+    GAME_ACTION_TREAT,
+    /* GAME_BUTTONS_BENCH end sequence for completed games only. */
+    GAME_ACTION_END_MESSAGE,   /* value: top-strip left pixel; text GameSM_EndText() */
+    GAME_ACTION_BIG_SCORE      /* message gone: big final score for END_SCORE_MS */
 } GameSMAction_t;
 
 typedef enum { GAME_COMPLETED = 0, GAME_IDLE_TIMEOUT = 1 } GameSMEndReason_t;
@@ -43,6 +48,12 @@ uint32_t GameSM_InputGeneration(void);
 /* Effective capture/deadline time of the latest lifecycle transition. */
 uint32_t GameSM_LifecycleTime(void);
 bool GameSM_HasFault(void);
+/* End message of the current completed game (TIME'S UP / GAME OVER), else 0. */
+const char *GameSM_EndText(void);
+/* Fault recovery: return to Welcome from any non-Welcome state. Carries the
+ * current generation, so a late abort can never cancel a later round.
+ */
+bool GameSM_PostAbort(void);
 /* Read-only gate for other gameplay services. Rechecks phase, generation,
  * detection time and live deadlines even when an end event is still queued.
  */

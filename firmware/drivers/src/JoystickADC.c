@@ -63,13 +63,19 @@ JoystickADC_State JoystickADC_Poll(uint16_t *x, uint16_t *y)
     if (state != JOYSTICK_ADC_BUSY) {
         return state;
     }
-    if (x == 0 || y == 0 ||
-        (uint32_t)(_CP0_GET_COUNT() - conversion_started) >= CONVERSION_TIMEOUT_TICKS) {
+    if (x == 0 || y == 0) {
         AD1CON1CLR = _AD1CON1_ON_MASK;
         state = JOYSTICK_ADC_FAULT;
         return state;
     }
+    /* Check DONE before the timeout: a foreground stall between start and poll
+     * must not discard a conversion that already completed. */
     if (!AD1CON1bits.DONE) {
+        if ((uint32_t)(_CP0_GET_COUNT() - conversion_started) >= CONVERSION_TIMEOUT_TICKS) {
+            AD1CON1CLR = _AD1CON1_ON_MASK;
+            state = JOYSTICK_ADC_FAULT;
+            return state;
+        }
         return JOYSTICK_ADC_BUSY;
     }
     if (!reading_y) {

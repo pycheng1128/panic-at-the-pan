@@ -1,120 +1,108 @@
-# Physical Start / Finish GameSM bench
+# Final game: GameButtonsPIC1 + GameButtonsPIC2
 
-This is a matched pair: **GameButtonsPIC1** and **GameButtonsPIC2** in MPLAB.
-Program both images for this test. They replace the running GameSMBench image
-on PIC1 and IngredientEInkPIC2 (or another test image) on PIC2. The original
-projects and source checkpoints remain available. IngredientEInk uses a
-different UART protocol and cannot be mixed with this pair.
+This folder holds the final game firmware for both PICs. Behaviour follows
+[final_game_spec.md](../../../final_game_spec.md).
 
-PIC1 reuses GameSMBench's `BenchIO.c`, GameSM, IngredientSM, ScoreSM and the
-tested eight-MAX7219 score/timer display configuration. Physical mode is
-selected by `GAME_BUTTONS_BENCH`; the original keyboard project keeps its
-behavior. GameSM remains the only owner of the 30-second Finish threshold,
-60-second game duration, 20-second idle timeout and result/reset rules.
+**PIC1** runs:
+- the game flow, through the ES services GameSM, IngredientSM, ScoreSM and CookSM;
+- the LED score/timer strips and the E-ink pan;
+- the joystick and spoon servo, and the treat servo.
 
-PIC2 reuses `Inputs.c`, `McpInputs.c` and the integrated CRC-framed `PeerLink`
-transport. Start is GPA7; Finish is GPA5; ingredient switches remain GPA0–4.
-GPA6 stays reserved. GPB0 follows PIC1's Finish-lamp command. Start's indicator
-has no software control and may use a separately validated constant supply.
-The bench does not run e-ink, servo, ultrasonic, audio, or heat-display logic.
-PIC2 holds its existing audio and ultrasonic trigger outputs LOW.
+**PIC2** runs:
+- the MCP buttons, switches and lamps;
+- the ultrasonic sensor;
+- the LCD heat screen and the speaker.
 
-## Connections used
+The two PICs talk over UART2.
 
-All numbers below are physical DIP pins, not port-bit numbers. No existing
-pin assignments change.
+Everything builds, and the host tests pass. **The combined final images have not yet run on hardware.**
+
+## Program
+
+1. With load power off, connect SNAP to **PIC2**. In MPLAB, select **GameButtonsPIC2**, then Clean and Build, then **Program Device**.
+2. Move SNAP to **PIC1**, select **GameButtonsPIC1**, then Clean and Build, then **Program Device**.
+3. Restore power with all ingredient switches **OFF** and the joystick centred.
+
+## Boot checklist (debug UARTs at 115200 8N1; PIC1 TX16, PIC2 TX11)
+
+| Board | Expect |
+|---|---|
+| PIC2 | `PIC2 PPS boot ... -> OK`, then the LCD draws PAN HEAT in about 2.5 s, then `PIC2 PPS init ... -> OK` |
+| PIC2 | Status lines include `audio=OK`; background music plays |
+| PIC1 | `[BOOT]` lines with servo routing `OK`; the treat moves to **closed** |
+| Both | `Link: READY`; the **Start lamp** lights; the LCD sweeps with "WAITING FOR HEAT INPUTS" |
+
+## Game checklist
+
+1. **Start.** Press Start. The dish intro scrolls at 2× speed (about 7.8 s), then the dashboard shows 0 / 60.
+2. **Ingredients.** Each icon appears on the E-ink. Switches flipped together share one refresh.
+   - Protein, Carb, Spice and Oil add **+10**. Vegetables subtracts 10 (the score never drops below 0).
+3. **Heat.** After an ingredient, the LCD shows two band marks at that ingredient's target, and the label follows your hand: NOT ENOUGH, JUST RIGHT or TOO MUCH.
+   - On target the score climbs about 1 point per second.
+   - Holding TOO MUCH for 3 s shows **BURNT**, plays the buzz and costs **−10** once.
+4. **Stirring.** The spoon follows the joystick left and right during cooking. Release returns it home.
+5. **Flip switch.** Per ingredient, flips score +2, +2, then −2 each.
+6. **Finish.** The Finish lamp lights at 30 s.
+   - Press Finish: the top strip shows "GAME OVER" and the bottom strip shows the score.
+   - At 60 s without Finish, it shows "TIME'S UP. GAME OVER".
+7. **End.** Then the big score shows for 3 s.
+   - The E-ink clears.
+   - The treat releases if the score is ≥ 50.
+   - Welcome returns and the treat closes.
+8. **Idle timeout.** With no activity for 20 s, the game goes straight to Welcome with no treat.
+   - Activity is ingredient switch ON/OFF, joystick movement, the flip switch, or a hand within 40 cm.
+
+## Calibrate the treat and spoon
+
+- **Treat** (PIC1 debug keyboard):
+  - `o` moves to release, `c` moves to closed.
+  - `+` / `-` nudge the last commanded position by 25 µs. Each key prints `TREAT closed=… release=… now=…`.
+  - Write the final values into `TREAT_CLOSED_US` / `TREAT_RELEASE_US` in [Treat.h](Treat.h), then rebuild PIC1.
+  - The treat servo holds its pulses while open; after closing, pulses stop 2.5 s later (`TREAT_DRIVE_MS`), so the MG995 cannot hunt at "closed" and flicker the displays. The `d` key prints the servo registers. With `o` they should read `OC2CON=8006 OC2R=5000 RPB5R=5`; if they do and the gate still doesn't move, check the hardware from pin 14 to the servo.
+- **Spoon:** set `STIR_PULSE_MIN_US` / `STIR_PULSE_MAX_US` in [Stirrer.h](Stirrer.h). The target is about ±22.5°; home is `STIR_PULSE_CENTER_US`.
+
+## Wiring added for the final game (physical DIP pins)
 
 | Connection | Pins |
-| --- | --- |
-| UART2 between PICs | PIC1 TX21 → PIC2 RX17; PIC2 TX21 → PIC1 RX17; common GND |
-| PIC1 debug UART1 | TX16, RX15; 115200 baud, 8N1 |
-| PIC2 debug UART1 | TX11, optional RX15; 115200 baud, 8N1 |
-| MCP Start | GPA7 / MCP pin 28; external 10 kΩ to 3.3 V, NO switch to GND |
-| MCP Finish | GPA5 / MCP pin 26; external 10 kΩ to 3.3 V, NO switch to GND |
-| Finish output | GPB0 / MCP pin 1, active HIGH logic command |
-| MCP SPI from PIC2 | SS2 → MCP11; MOSI3 → MCP13; MISO22 ← MCP14; SCK25 → MCP12 |
+|---|---|
+| Treat servo (MG995) | PIC1 pin14 / RB5 / OC2 → U2 input2 (remove its GND jumper, add a 10 kΩ pulldown) → U2 output18 → servo signal; servo power from the 5 V load rail |
+| Spoon servo (S51) | PIC1 pin12 / RA4 / OC4 → U2 input17 → output3 → servo signal; **servo power from its own separate 5 V supply**, GND shared with the PICs |
+| Joystick | VRx → PIC1 pin6, VRy → pin7, VCC 3.3 V, GND |
+| Pan-flip limit switch | NO → MCP pin27 (GPA6) with 10 kΩ pull-up to 3.3 V; COM → GND; NC open |
+| Ultrasonic | PIC2 TRIG6 (via U10 buffer), ECHO7 (via divider) |
+| LCD | PIC2 MOSI14, SCK16, CS18 (10 kΩ pull-up), DC23, RST24 |
+| Speaker | PIC2 pin26 → existing RC filter → PAM8302 A+ (A− to GND) |
+| Reset (optional) | MCLR → 470 Ω → pushbutton → GND; for one button on both PICs, use a Schottky diode from each MCLR |
 
-The lamp's electrical chain is reviewed separately: GPB0 → U2 input8/output12
-→ R27 1 kΩ → 2N7000 gate, with input/gate pulldowns. This software does not
-establish the button LED's voltage/current, choose R29, or verify the actual
-MOSFET manufacturer's pin order. Confirm those before powering that load.
-You can test GPB0 as a logic signal before attaching the indicator.
+The earlier GameButtons wiring is unchanged:
+- UART2 crossed between the PICs, with common GND;
+- the score strips;
+- the E-ink;
+- MCP SPI, the ingredients, Start/Finish contacts and both lamp MOSFET circuits.
 
-## Run
+## Fault behaviour and diagnostics
 
-PIC1 prints immediate `[BOOT]` markers for UART, game IO, and framework startup.
-If startup stops, retain the last marker or `[EXCEPTION]` Cause/EPC line; these
-diagnostics bypass the buffered terminal. No output still requires checking
-the target image, power/reset, and USB-UART RX connection to PIC1 pin16.
+- **Link glitch:** a brief link glitch resyncs within a 1.2 s grace period, and the round continues.
+- **Link loss:** a longer link loss returns the game to Welcome (`RECOVER: ...`).
+- **E-ink fault:** the pan display is disabled and the game continues.
+- **Unrecoverable PIC1 fault:** PIC1 prints `FATAL: <reason>` and resets itself; the next boot prints the reason. After 3 quick repeats it stops and keeps printing `[HALT] repeated fault: <reason>`.
+- **Status:** `s` on either debug UART prints status: link, lamps, CookSM output, spoon/treat, distance, UART error counters and PPS readback.
 
-1. Load **GameButtonsPIC1** into PIC1 and **GameButtonsPIC2** into PIC2. Reset
-   both, open the debug serial port(s), and wait for `Link: READY` on PIC1.
-   Brief `WAIT` / `READY` transitions at round boundaries are normal.
-2. Release Start and Finish, then press Start. Welcome scroll changes to
-   `YOUR DISH TODAY: chicken fried rice`. The Finish output stays LOW.
-3. The full 60-second countdown starts after the dish scroll finishes.
-   Keep activity alive: type `a` into PIC1 approximately every 10 seconds,
-   or use ingredient switches. PIC1 keys `1`–`5` also work; each new ingredient
-   earns the existing bench's +10 points. Duplicate ingredient presses still
-   count as activity. No input for 20 seconds produces the existing timeout.
-4. At 30 seconds of cooking (timer about 30), Finish becomes enabled and GPB0
-   goes HIGH. Press and release Finish to end the game. GPB0 goes LOW and the
-   existing result period runs, then Welcome returns. Treat remains a log only.
-5. To check early presses, press Finish before the threshold and hold it
-   through 30 seconds. The lamp turns on but the game continues. Release it
-   for at least 20 ms and press again to finish. A button held at boot or
-   across a new session cannot trigger without a stable release first.
+## If something misbehaves on hardware
 
-Both PICs print UART2 counters every ten seconds and on `s` / `?`:
-`tx` counts bytes handed to the UART, `rx` counts received bytes, and
-`frames` counts valid protocol frames. `overrun`, `errors`, `txfull` and
-`bad` count receive overflow, framing/parity errors, full transmit queues
-and invalid complete frames. Increasing `tx` does not verify the physical
-TX signal; `rx=0` means that endpoint has received no counted bytes.
-These diagnostics do not change the wire protocol.
+- **Random crash** (spoon jerks, LED strips show garbage, at no fixed time): this was servo current dragging down the shared 5 V supply. The fix that worked was a **separate 5 V supply for the spoon servo**, with its GND tied to the common ground. PIC1's boot line `[BOOT] #N … reset cause` shows `BROWN-OUT` if a supply dip ever resets it again.
 
-PIC1 `s` / `?` prints state, link and lamp command. PIC2 `s` / `?` prints MCP
-health, raw inputs, edge mask, link, lamp command and fault count. PIC2 also
-logs changes and a ten-second status heartbeat. Raw idle is normally `0xFF`;
-Start alone reads `0x7F`, Finish alone `0xDF`, and both `0x5F` when all other
-inputs are HIGH. PIC1 keyboard `b` and `f` are deliberately disabled in this
-physical bench; use the preserved GameSMBench for keyboard Start/Finish.
+- **LCD garbled:** the faster LCD timing (`LCD_HALF_BIT_TICKS=8`) is untested on the panel.
+  - Change it to `40` (the proven speed) in `.vscode/GameButtonsPIC2.mplab.json` and in `PIC2_CPPFLAGS` in the [Makefile](Makefile).
+  - Reflash PIC2. Start-up drawing then takes about 9 s.
+- **Silent speaker:** check that PIC2 status shows `audio=OK RPB15R=5`. If it does, check the amplifier wiring.
+- **Rounds abort mid-game:** watch PIC1's `UART2 ... overrun= errors=` counters.
 
-The 20 ms debounce timestamps the beginning of the stable press. The link
-uses conservative clock mapping, so a press extremely close to the threshold
-may be rejected; release and press again after the lamp is visibly on.
-Heartbeat/control propagation adds a short delay to the physical lamp.
-
-Loss of the link during intro/cooking faults PIC1; reset both to retry.
-PIC2 suppresses the lamp when unsynchronized and after the 600 ms heartbeat
-timeout. MCP health failure requests a best-effort LOW and stops link health
-responses. A disconnected or failed SPI/MCP can retain its output latch;
-software cannot guarantee lamp-off in that hardware failure. Status indicates
-the command, not optical confirmation of the LED.
-
-## Build and checks
-
-From the repository root, with XC32 6.00 and PIC32MX_DFP 1.7.380 installed:
+## Build and host tests
 
 ```sh
-make -C firmware/bench/game_buttons all
-make -C firmware/bench/game_buttons DEBUG=1 all
+make -C firmware/bench/game_buttons all    # firmware/build/game_buttons/game_buttons_pic{1,2}.hex
 make -C firmware/bench/game_buttons test
-make -C firmware/bench/game_sm test
-make -C firmware/pic2 test SANITIZE=-fsanitize=address,undefined
+make -C firmware/tests/cook test; make -C firmware/tests/actuators test; make -C firmware/tests/heatview test
+make -C firmware/pic2 test                 # link + PIC2 inputs
 ```
-
-Production files: `firmware/build/game_buttons/game_buttons_pic1.hex` and
-`game_buttons_pic2.hex`. Debug ELF/HEX files are under
-`firmware/build/game_buttons_debug/`. MPLAB projects live in `.vscode/`;
-their `cmake/GameButtonsPIC*/default*/user.cmake` files preserve the SNAP
-reservation fix ending at `0x1fc00bef`, before DEVCFG3.
-
-Host integration uses the real GameSM, IngredientSM, ScoreSM, BenchIO,
-GameButtons, ButtonSensor, debounce and both PeerLink endpoints. It checks
-held-at-boot suppression, bounce, intro gating, physical-only Start/Finish,
-ingredient scoring, the 30-second lamp boundary, early hold/repress behavior,
-idle timeout, natural 60-second completion and lamp-off on link failure.
-The original keyboard bench and link/input unit suites remain separate
-regression checks. Host checks and successful builds are not hardware tests;
-no flashing is performed by these commands.

@@ -87,7 +87,9 @@ static const char flame[ICON_SIZE][ICON_SIZE + 1] = {
 
 static bool lcd_ready;
 static int displayed_zone = -1;
+#ifndef LCD_HEAT_ONLY
 static unsigned displayed_volume = HEAT_AUDIO_VOLUME_MAX + 1u;
+#endif
 static unsigned displayed_fill = BAR_WIDTH + 1u;
 static uint32_t filtered_distance_q8;
 
@@ -213,12 +215,16 @@ bool heat_lcd_start(void)
              && st7789_fill(BAR_X - 2u, BAR_Y - 2u, BAR_WIDTH + 4u, BAR_HEIGHT + 4u, BORDER)
              && st7789_fill(cool_mark - 1u, 170, 3, 8, ICE)
              && st7789_fill(hot_mark - 1u, 170, 3, 8, CORAL)
-             && st7789_fill(cool_mark + 2u, 173, hot_mark - cool_mark - 3u, 2, MINT)
-             && draw_centered(201, "VOLUME", 2, MUTED, BACKGROUND);
+             && st7789_fill(cool_mark + 2u, 173, hot_mark - cool_mark - 3u, 2, MINT);
+#ifndef LCD_HEAT_ONLY
+    lcd_ready = lcd_ready && draw_centered(201, "VOLUME", 2, MUTED, BACKGROUND);
+#endif
     if (lcd_ready) {
         displayed_zone = -1;
         displayed_fill = BAR_WIDTH + 1u;
+#ifndef LCD_HEAT_ONLY
         displayed_volume = HEAT_AUDIO_VOLUME_MAX + 1u;
+#endif
         heat_lcd_update();
     }
     return lcd_ready;
@@ -247,6 +253,7 @@ void heat_lcd_update(void)
     }
     update_heat_bar();
 
+#ifndef LCD_HEAT_ONLY
     const unsigned volume = heat_audio_volume();
     if (volume != displayed_volume) {
         for (unsigned i = 0; i < HEAT_AUDIO_VOLUME_MAX; ++i) {
@@ -262,4 +269,5 @@ void heat_lcd_update(void)
         }
         displayed_volume = volume;
     }
+#endif
 }

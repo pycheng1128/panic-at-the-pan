@@ -12,8 +12,9 @@ Both PICs are PIC32MX170F256B, 28-pin DIP. The expander is MCP23S17, 28-pin DIP.
 Viewed from above with the notch at the top: pin1 is upper left, pin14 lower left, pin15 lower right, pin28 upper right.
 
 - **Existing allocation:** preserve the current wires. Verify each physical connection on your bench.
-- **PLANNED:** the new LCD reservation; current firmware and native schematics do not implement it yet.
-- **RESERVED:** treat actuator and optional flip input; parts or behavior remain undecided.
+- **LCD BENCH:** LCDPIC2Bench now uses the five allocated LCD pins. Full-game integration and native schematic updates remain pending.
+- **RESERVED:** treat actuator control; final wiring and pulse calibration remain pending.
+- **FLIP ASSIGNED:** KW1-103 on MCP pin27; firmware counting is still pending.
 - Switch power off before moving wires. Label both ends with the chip name and physical pin.
 
 **U1 = PIC1; U4 = PIC2; U11 = MCP.**
@@ -79,31 +80,33 @@ Do not cross-connect USB debug TX outputs with the PIC-to-PIC UART wires.
 | **11** | RB4 / UART1_TX | USB-UART adapter RX | 115200 baud in current benches; teammate code uses 9600 |
 | **12** | RA4 | Spare | Leave unconnected |
 | **13** | VDD | 3.3 V | 100 nF capacitor to GND near this pin |
-| **14** | RB5 / LCD_MOSI | PLANNED — LCD SDA / MOSI | Software SPI; not implemented in current firmware |
+| **14** | RB5 / LCD_MOSI | LCD bench — LCD SDA / MOSI | Software SPI; LCDPIC2Bench only |
 | **15** | RB6 / UART1_RX | USB-UART adapter TX → PIC2 | 3.3 V logic; optional unless typing commands |
-| **16** | RB7 / LCD_SCK | PLANNED — LCD SCL / SCK | Software SPI; not the debug TX pin on PIC2 |
+| **16** | RB7 / LCD_SCK | LCD bench — LCD SCL / SCK | Software SPI; not the debug TX pin on PIC2 |
 | **17** | RB8 / UART2_RX | PIC1 pin21 → PIC2 | Inter-PIC receive; direct 3.3 V |
-| **18** | RB9 / LCD_SS | PLANNED — LCD CS / SS | Add 10 kΩ pull-up to 3.3 V |
+| **18** | RB9 / LCD_SS | LCD bench — LCD CS / SS | Add 10 kΩ pull-up to 3.3 V |
 | **19** | VSS | Common GND | Ground pin; also connect pins8 and27 |
 | **20** | VCAP | Own 10 µF capacitor → GND | Do not connect directly to GND, 3.3 V, or the other PIC’s VCAP |
 | **21** | RB10 / UART2_TX | PIC1 pin17 | Keep this wire; do not use teammate LCD CS21 assignment |
 | **22** | RB11 / EXPANDER_MISO | MCP pin14 / SO → PIC2 | Keep this wire; do not use teammate LCD DC22 assignment |
-| **23** | RB12 / LCD_DC | PLANNED — LCD D/C | Direct 3.3 V signal |
-| **24** | RB13 / LCD_RST | PLANNED — LCD RES / RST | Direct 3.3 V signal |
+| **23** | RB12 / LCD_DC | LCD bench — LCD D/C | Direct 3.3 V signal |
+| **24** | RB13 / LCD_RST | LCD bench — LCD RES / RST | Direct 3.3 V signal |
 | **25** | RB14 / EXPANDER_SCK | MCP pin12 / SCK | SPI1 CLOCK; existing bus stays dedicated to MCP |
 | **26** | RB15 / AUDIO_PWM | Existing filter / coupling → PAM8302 audio input | Keep tested audio circuit; do not connect to speaker directly |
 | **27** | AVSS | Common GND | Analog ground; connect even without ADC use |
 | **28** | AVDD | 3.3 V | Separate 100 nF capacitor to GND near this pin |
 
 LCD uses five spare GPIOs. Pins9/10 remain available for optional volume control; heat still follows ultrasonic distance.
-Current GameButtons benches do not drive LCD, ultrasonic, audio, servo or E-ink.
+GameButtonsPIC1/PIC2 now drive score/timer, E-ink, ingredient switches, and both button lamps.
+They do not drive LCD, ultrasonic, audio, servos or the flip input.
+Use [LCDPIC2Bench](../../../firmware/bench/lcd_pic2/README.md) for the standalone simulated heat sweep.
 
-## D MCP23S17 — switches and Finish indicator, all 28 pins
+## D MCP23S17 — switches and button indicators, all 28 pins
 
 | Physical pin | Signal / port | Connect to | Note |
 |---:|---|---|---|
 | **1** | GPB0 / FINISH_LED | U2 input8 → output12 → 1 kΩ → MOSFET Gate | Output; 10 kΩ pulldown at U2 input8 |
-| **2** | GPB1 | Spare | Leave externally unconnected; current driver configures input |
+| **2** | GPB1 / START_LED | U2 input4 → output16 → 1 kΩ → separate Start MOSFET Gate | Output in GameButtonsPIC2; 10 kΩ pulldown at U2 input4 |
 | **3** | GPB2 | Spare | Leave externally unconnected; current driver configures input |
 | **4** | GPB3 | Spare | Leave externally unconnected; current driver configures input |
 | **5** | GPB4 | Spare | Leave externally unconnected; current driver configures input |
@@ -128,16 +131,24 @@ Current GameButtons benches do not drive LCD, ultrasonic, audio, servo or E-ink.
 | **24** | GPA3 / ING4 | Spice switch → GND when closed | 10 kΩ from signal to 3.3 V; ON = LOW |
 | **25** | GPA4 / ING5 | Oil switch → GND when closed | 10 kΩ from signal to 3.3 V; ON = LOW |
 | **26** | GPA5 / FINISH_SW | Finish contact NO; contact COM → GND | 10 kΩ pull-up to 3.3 V; pressed = LOW |
-| **27** | GPA6 / FLIP_SW | RESERVED — optional flip contact | Keep HIGH while unfitted; current MCP driver enables internal pull-up |
+| **27** | GPA6 / FLIP_SW | KW1-103 NO; COM → GND; NC unused | 10 kΩ to 3.3 V; pressed = LOW; flip counting firmware pending |
 | **28** | GPA7 / START_SW | Start contact NO; contact COM → GND | 10 kΩ pull-up to 3.3 V; pressed = LOW |
 
 For each contact, connect the signal at the junction of the pull-up and switch.
 Closing the switch pulls that junction to GND. Do not put the switch in series with the MCP supply.
+
 The Finish contact and its LED have separate terminals; pressing the contact does not directly power the LED.
 
-## E Buffers and Finish LED — follow the complete path
+**Flip:** count one debounced press, then require release before another count.
+Use 20 ms debounce; a held switch at boot does not count.
+This assumes a flip presses the switch. If lifting releases it, adjust the contact/polarity after checking the mounting.
 
-**U2: display + spoon + Finish, 74ACT244.** Input and output pins are not externally shorted together.
+Current firmware masks GPA6 events; assigning this wire does not enable counting.
+The native schematic still marks the flip contact DNP.
+
+## E Buffers and button LEDs — follow the complete path
+
+**U2: display + spoon + Finish + Start, 74ACT244.** Input and output pins are not externally shorted together.
 The signal passes through the chip.
 
 | Source | U2 input | U2 output | Destination |
@@ -147,17 +158,18 @@ The signal passes through the chip.
 | PIC1 pin24 | 15 | 5 | Both status strips CS/SS |
 | PIC1 pin12 | 17 | 3 | Spoon servo orange signal |
 | MCP pin1 / GPB0 | 8 | 12 | 1 kΩ resistor → Finish MOSFET Gate |
+| MCP pin2 / GPB1 | 4 | 16 | 1 kΩ resistor → separate Start MOSFET Gate |
 
 | U2 pins | Connection |
 |---|---|
 | 20 | External 5 V; 100 nF capacitor to pin10 |
 | 10 | Common GND |
 | 1 and19 | GND; enable both banks |
-| 2, 4, 6 | GND; unused inputs |
-| 18, 16, 14 | Unconnected; unused outputs |
+| 2, 6 | GND; unused inputs in this bench |
+| 18, 14 | Unconnected; unused outputs in this bench |
 | 11 and13 | Each has its own 10 kΩ pulldown to GND; clock and DATA idle LOW |
 | 15 | 10 kΩ pull-up to 3.3 V; SS idle HIGH |
-| 8 and17 | Each has its own 10 kΩ pulldown to GND; no direct GND jumper |
+| 4, 8 and17 | Each has its own 10 kΩ pulldown to GND; no direct GND jumper |
 
 These resistors branch from the signal wires; they are not in series with the signals.
 
@@ -179,7 +191,8 @@ These resistors branch from the signal wires; they are not in series with the si
 - +12 V → provisional 1 kΩ, ¼ W series resistor → LED positive terminal.
 - Verify the actual MOSFET manufacturer’s Gate/Drain/Source order before wiring its legs.
 - The button’s internal current limiter and LED current remain unconfirmed. The series resistor is an initial current-limiting choice.
-- Start LED may use its own +12 V → provisional 1 kΩ, ¼ W → LED → GND path for always-on light.
+- Start LED uses a separate copy of this MOSFET/LED circuit, controlled by MCP pin2 → U2 input4/output16. Remove any old direct GND jumper at input4.
+- GameButtonsPIC2 drives Start ON in Welcome and OFF after Start; hardware installation of this new channel still needs confirmation.
 
 The native Finish LED schematic still shows the older 5 V/TBD load. It does not yet match this 12 V button plan.
 

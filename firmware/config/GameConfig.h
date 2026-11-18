@@ -10,10 +10,14 @@
 #define GAME_LENGTH_S 60u
 #define FINISH_ENABLE_S 30u
 #define GAME_TICK_MS 1000u
-#define WELCOME_SCROLL_MS 50u
+#define WELCOME_SCROLL_MS 25u /* 2x the original 50 ms per column. */
 #define WELCOME_TEXT "Welcome to Panic at the Pan"
 #define DISH_TEXT "YOUR DISH TODAY: chicken fried rice"
-/* Both banners use the same 8-pixel character advance and 50 ms step. */
+/* GameButtons end sequence: message on the top strip, then the big score. */
+#define END_TIMEUP_TEXT "TIME'S UP. GAME OVER"
+#define END_FINISH_TEXT "GAME OVER"
+#define END_SCORE_MS 3000u
+/* Every scrolled text uses the same 8-pixel character advance and step. */
 #define DISH_INTRO_MS ((32u + (sizeof DISH_TEXT - 1u) * 8u) * WELCOME_SCROLL_MS)
 #define GAME_INPUT_MAX_AGE_MS 1000u /* Local event backlog limit; UART2 pending. */
 #define IDLE_TIMEOUT_MS 20000u

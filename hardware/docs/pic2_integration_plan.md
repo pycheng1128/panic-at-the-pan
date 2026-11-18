@@ -2,7 +2,12 @@
 
 ## November 16 update: ST7789 heat LCD proposal
 
-**Planning only: firmware and native schematics do not yet implement this LCD allocation.**
+**November 17 hardware confirmation:** the user successfully ran LCDPIC2Bench
+with the pin allocation below. Keep this wiring for integration.
+
+**November 17:** [LCDPIC2Bench](../../firmware/bench/lcd_pic2/README.md) now implements
+these five pins for a standalone simulated heat sweep. Full-game integration and
+native schematic updates remain pending. The original teammate targets retain their old pins.
 The LCD replaces the discrete heat LEDs. PIC1 and all existing PIC2 wiring stay in place.
 Heat follows ultrasonic distance; the EC11 is not a heat input.
 

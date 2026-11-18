@@ -9,7 +9,7 @@
 | Joystick | Tested 5-pin module: VCC3.3 V, GND, VRx→PIC1.6, VRy→PIC1.7; SW unused. Resistance still unconfirmed. |
 | Finish indicator | MCP GPB0 → 74ACT244 channel 8→12 → 2N7000 Gate. LED target ≤10 mA; lamp/R29 pending. |
 | Ultrasonic | Conditional 5 V sensor: dedicated 74ACT244 trigger buffer, 10 kΩ/15 kΩ echo divider; confirm actual sensor. |
-| Pan flip | **GPA6 / MCP pin 27 reserved** for `PAN_FLIP`; J24.1 signal, J24.2 GND. Active-low contact example remains **DNP**; mechanism and rearm rule undecided. No extra PIC GPIO needed. |
+| Pan flip | **KW1-103 → GPA6 / MCP pin27**; NO → J24.1/signal, COM → J24.2/GND; NC unused. 10 kΩ signal pull-up to 3.3 V. No extra PIC GPIO. Native schematic still marks the contact DNP. |
 
 Ingredient, Finish and Start switches are available. Their physical integration remains pending; the Finish lamp voltage/current and R29 are still TODO. J21 is the four-wire PIC harness, not the joystick's physical five-pin header.
 
@@ -41,3 +41,19 @@ Before wiring:
 User identified this part; not selected or confirmed acquired. It combines a 3-axis accelerometer and magnetometer (no gyroscope), with I²C/SPI interfaces. A proposed use is mounting it on the pan to detect a tilt threshold. Accelerometer-based tilt is most reliable when stationary or moving slowly; a fast flip adds acceleration, so filtering/threshold testing is needed. It is not an ultrasonic distance-sensor replacement. Verify the actual breakout board's supply and logic levels before drawing connections. [ST documentation](https://www.st.com/en/mems-and-sensors/lsm303d.html).
 
 Sources: [TI SN74ACT244](https://www.ti.com/lit/ds/symlink/sn74act244.pdf), local PIC32 datasheet.
+
+## KW1-103 flip count — November 16 allocation
+
+Use the physical switch COM/NO/NC markings, not an assumed terminal order.
+Confirm COM–NO is open at rest and closes when actuated with power off.
+The proposed mounting presses the switch once per flip: HIGH → LOW counts once,
+then stable HIGH release rearms it. Debounce both states for 20 ms; holding the
+switch must not add counts. Start each game with a fresh count; a held-at-boot
+contact must release before it can count. If the mounting releases the switch
+on lift, select the contact/polarity accordingly before implementing the counter.
+
+Firmware TODO: `firmware/pic2/Inputs.c` currently removes GPA6 events with `0xBF`.
+Enable the event, relay it to PIC1, and implement a per-game count; scoring remains undecided.
+No firmware or native schematic changes are included in this allocation update.
+
+[KW1-103 series contact reference](https://www.toptek-co.com/public/micro_switch.pdf).

@@ -6,6 +6,9 @@
 #include "ES_Events.h"
 #include "GameConfig.h"
 #include "GameSM.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
+
 typedef enum { PAN_ATTRACT, PAN_NEW_INGREDIENT, PAN_VIEW, PAN_SWIRL,
                PAN_GAME_OVER_TEXT, PAN_TIMEOUT_ICON, PAN_FAULT } PanDisplaySMState_t;
 typedef struct {

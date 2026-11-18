@@ -9,7 +9,7 @@
  * A transaction completes after multiple polls, so snapshot lifetime is exercised.
  */
 static uint8_t chips[8][16];
-static uint16_t wire_words[8], log_words[128][8];
+static uint16_t wire_words[8], log_words[512][8];
 static unsigned int transaction_count, polls_left;
 static bool fail_bus;
 static ScoreTimerDisplay_Config config = {true, {false, false}, {0, 0}, 1};
@@ -23,7 +23,7 @@ void StatusDisplaySPI_Init(void)
 
 bool StatusDisplaySPI_Start(const uint16_t *words, uint8_t count)
 {
-    assert(count == 8 && polls_left == 0 && transaction_count < 128);
+    assert(count == 8 && polls_left == 0 && transaction_count < 512);
     memcpy(wire_words, words, sizeof wire_words);
     memcpy(log_words[transaction_count++], words, sizeof wire_words);
     polls_left = 2;
@@ -81,11 +81,25 @@ static void test_init_and_wire_order(void)
     assert(ScoreTimerDisplay_SetFrame(DISPLAY_TOP, score));
     assert(ScoreTimerDisplay_SetFrame(DISPLAY_BOTTOM, timer));
     settle();
-    assert(transaction_count == 8);
+    assert(transaction_count == 13); /* 8 rows + 5 configuration re-asserts. */
     assert(log_words[0][7] == 0x0180); /* Nearest score chip is sent LAST. */
     assert(log_words[7][0] == 0x0801); /* Farthest timer chip is sent FIRST. */
     assert(chips[0][1] == 0x80 && chips[7][8] == 1);
-    puts("PASS: blank-before-enable initialization and eight-chip wire order");
+    {
+        static const uint16_t refresh[] = {0x0F00, 0x0900, 0x0B07, 0x0A01, 0x0C01};
+        for (t = 0; t < 5; ++t)
+            for (chip = 0; chip < 8; ++chip) assert(log_words[8 + t][chip] == refresh[t]);
+    }
+    /* A 5 V dip resets every MAX7219 to shutdown with defaults (dark). The next
+     * frame must re-wake them without blanking (no 0x0C00, no row clears). */
+    for (chip = 0; chip < 8; ++chip) { chips[chip][12] = 0; chips[chip][11] = 0; chips[chip][10] = 0; }
+    timer[7] = 3;
+    assert(ScoreTimerDisplay_SetFrame(DISPLAY_BOTTOM, timer));
+    settle();
+    for (chip = 0; chip < 8; ++chip)
+        assert(chips[chip][12] == 1 && chips[chip][11] == 7 && chips[chip][10] == 1 && chips[chip][15] == 0);
+    assert(chips[0][1] == 0x80 && chips[7][8] == 3);
+    puts("PASS: blank-before-enable initialization, eight-chip wire order, config re-assert after a brownout");
 }
 
 static uint32_t panel_row(unsigned int panel, unsigned int y)
@@ -182,11 +196,11 @@ static void test_snapshot_and_fault(void)
     latest[7] = 1;
     assert(ScoreTimerDisplay_SetFrame(DISPLAY_TOP, latest));
     settle();
-    assert(transaction_count == 16); /* Two coherent snapshots, not mixed rows. */
+    assert(transaction_count == 26); /* Two coherent snapshots (+5 re-asserts each), not mixed rows. */
     for (row = 0; row < 8; ++row) {
         for (word = 0; word < 8; ++word) {
             assert((log_words[row][word] & 0xFF) == ((row == 0 && word == 7) ? 0x80 : 0));
-            assert((log_words[row+8][word] & 0xFF) == ((row == 7 && word == 4) ? 1 : 0));
+            assert((log_words[row+13][word] & 0xFF) == ((row == 7 && word == 4) ? 1 : 0));
         }
     }
     fail_bus = true;
@@ -258,6 +272,55 @@ static void test_welcome_banner(void)
     puts("PASS: full-height welcome text, edge clipping, final word and dashboard restoration");
 }
 
+static void test_strip_banner(void)
+{
+    static const uint32_t w[8] = {0, 0xCC000000u, 0xCC000000u, 0xCC000000u,
+                                  0xFC000000u, 0xCC000000u, 0, 0};
+    uint32_t bottom[8];
+    char too_long[DISPLAY_BANNER_MAX_CHARS + 2];
+    unsigned int y;
+    initialize();
+    assert(ScoreTimerDisplay_ShowLabels());
+    assert(ScoreTimerDisplay_SetScore(7));
+    assert(ScoreTimerDisplay_SetTimerSeconds(42));
+    settle();
+    for (y = 0; y < 8; ++y) bottom[y] = panel_row(DISPLAY_BOTTOM, y);
+    /* 4x6 glyph doubled horizontally only: 8 px advance, rows 1..6. */
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, "W", 0));
+    settle();
+    for (y = 0; y < 8; ++y) {
+        assert(panel_row(DISPLAY_TOP, y) == w[y]);
+        assert(panel_row(DISPLAY_BOTTOM, y) == bottom[y]); /* Other strip kept. */
+    }
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, "W", 31));
+    settle();
+    assert(panel_row(DISPLAY_TOP, 1) == 1); /* Enters on the rightmost column. */
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, "W", -5));
+    settle();
+    assert(panel_row(DISPLAY_TOP, 1) == 0x80000000u); /* Exits at the left edge. */
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, "WW", -8));
+    settle();
+    for (y = 0; y < 8; ++y) assert(panel_row(DISPLAY_TOP, y) == w[y]); /* Second char at x0. */
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, "TIME'S UP. GAME OVER", 32));
+    settle();
+    for (y = 0; y < 8; ++y) assert(panel_row(DISPLAY_TOP, y) == 0);
+    /* Bottom strip score text, centred, replaces the dashboard values. */
+    assert(ScoreTimerDisplay_SetStripBanner(DISPLAY_BOTTOM, "W", 12));
+    settle();
+    for (y = 0; y < 8; ++y) {
+        assert(panel_row(DISPLAY_BOTTOM, y) == w[y] >> 12);
+        assert(panel_row(DISPLAY_TOP, y) == 0);
+    }
+    memset(too_long, 'W', sizeof too_long - 1);
+    too_long[sizeof too_long - 1] = '\0';
+    assert(!ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, too_long, 0));
+    assert(!ScoreTimerDisplay_SetStripBanner(DISPLAY_TOP, NULL, 0));
+    assert(!ScoreTimerDisplay_SetStripBanner((ScoreTimerDisplay_Panel)2, "W", 0));
+    settle();
+    for (y = 0; y < 8; ++y) assert(panel_row(DISPLAY_BOTTOM, y) == w[y] >> 12);
+    puts("PASS: single-strip 8 px banner, clipping, other strip untouched");
+}
+
 static void test_orientation(void)
 {
     static const uint8_t rows[] = {3, 2, 6, 7};
@@ -290,6 +353,7 @@ int main(void)
     test_numbers_and_independence();
     test_snapshot_and_fault();
     test_welcome_banner();
+    test_strip_banner();
     test_orientation();
     puts("All score/timer host checks passed (ASan + UBSan). No hardware test performed.");
     return 0;

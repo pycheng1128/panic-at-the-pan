@@ -7,7 +7,11 @@
 #error "Score ingredient mask requires between one and eight ingredients."
 #endif
 
-enum { MESSAGE_SLOTS = 16, DISPLAY_MAX_SCORE = 9999 };
+enum { MESSAGE_SLOTS = 16, DISPLAY_MAX_SCORE = 9999, DISPLAY_MIN_SCORE = -999 };
+/* One PostDelta is at most +/-1000 points; real awards are <= 10 points. */
+#define DELTA_MAX_MILLI 1000000
+#define MILLI_MAX ((int32_t)DISPLAY_MAX_SCORE * 1000)
+#define MILLI_MIN ((int32_t)DISPLAY_MIN_SCORE * 1000)
 typedef struct {
     bool used;
     uint16_t ticket;
@@ -16,6 +20,7 @@ typedef struct {
     uint32_t generation;
     uint16_t closeness;
     uint32_t elapsed;
+    int32_t delta; /* SCORE_DELTA millipoints */
 } Message;
 static ScoreSMPort_t io;
 static Message messages[MESSAGE_SLOTS];
@@ -27,6 +32,9 @@ static int64_t balance;
 static uint16_t next_ticket;
 static uint32_t round_generation;
 static int32_t score;
+/* Non-formal (bench / final game) running total in millipoints; score is the
+ * whole-point view. Saturated to the display range so it can never overflow. */
+static int32_t milli;
 static bool registered, initialized, posting_failed;
 static ScoreSMState_t state = SCORE_IDLE;
 
@@ -74,7 +82,7 @@ bool InitScoreSM(uint8_t service_priority)
     if (!io.generation || !io.accepts_round || !io.display) return false;
     priority = service_priority;
     state = SCORE_IDLE;
-    score = 0;
+    score = milli = 0;
     scored_mask = burned_mask = stirred_mask = 0;
     balance = 0;
     round_generation = 0;
@@ -86,7 +94,7 @@ bool InitScoreSM(uint8_t service_priority)
 }
 
 static bool post_message(ES_EventType_t type, uint8_t ingredient, uint32_t generation,
-                         uint16_t closeness, uint32_t elapsed)
+                         uint16_t closeness, uint32_t elapsed, int32_t delta)
 {
     unsigned int attempt;
     Message *slot = 0;
@@ -100,7 +108,7 @@ static bool post_message(ES_EventType_t type, uint8_t ingredient, uint32_t gener
         posting_failed = true;
         return false;
     }
-    *slot = (Message){true, next_ticket, type, ingredient, generation, closeness, elapsed};
+    *slot = (Message){true, next_ticket, type, ingredient, generation, closeness, elapsed, delta};
     if (!PostScoreSM((ES_Event_t){type, next_ticket})) {
         slot->used = false;
         return false;
@@ -111,32 +119,38 @@ static bool post_message(ES_EventType_t type, uint8_t ingredient, uint32_t gener
 bool ScoreSM_PostLifecycle(ES_EventType_t type, uint32_t generation)
 {
     if (type != GAME_START && type != GAME_RESET) return false;
-    return post_message(type, 0, generation, 0, 0);
+    return post_message(type, 0, generation, 0, 0, 0);
 }
 
 bool ScoreSM_PostIngredient(uint8_t ingredient, uint32_t generation)
 {
     /* May queue behind ES_INIT/Start; publication comes only from IngredientSM. */
     if (ingredient >= INGREDIENT_COUNT) return false;
-    return post_message(INGREDIENT_ADDED, ingredient, generation, 0, 0);
+    return post_message(INGREDIENT_ADDED, ingredient, generation, 0, 0, 0);
+}
+
+bool ScoreSM_PostDelta(uint32_t generation, int32_t millipoints)
+{
+    if (millipoints > DELTA_MAX_MILLI || millipoints < -DELTA_MAX_MILLI) return false;
+    return post_message(SCORE_DELTA, 0, generation, 0, 0, millipoints);
 }
 
 bool ScoreSM_PostHeat(uint8_t ingredient, uint32_t round, uint16_t closeness, uint32_t elapsed_ms)
 {
     if (!full_scoring || ingredient >= INGREDIENT_COUNT || closeness > 1000u ||
         elapsed_ms > GAME_LENGTH_S * 1000u) return false;
-    return post_message(HEAT_POINTS, ingredient, round, closeness, elapsed_ms);
+    return post_message(HEAT_POINTS, ingredient, round, closeness, elapsed_ms, 0);
 }
 bool ScoreSM_PostBurn(uint8_t ingredient, uint32_t round)
 {
     if (!full_scoring || ingredient >= INGREDIENT_COUNT) return false;
-    return post_message(BURNED, ingredient, round, 0, 0);
+    return post_message(BURNED, ingredient, round, 0, 0, 0);
 }
 bool ScoreSM_PostStir(uint8_t ingredient, uint32_t round, uint32_t elapsed_ms)
 {
     if (!full_scoring || ingredient >= INGREDIENT_COUNT || elapsed_ms > GAME_LENGTH_S * 1000u)
         return false;
-    return post_message(STIR_RESULT, ingredient, round, 0, elapsed_ms);
+    return post_message(STIR_RESULT, ingredient, round, 0, elapsed_ms, 0);
 }
 
 /* Quantize each award to micro-points, then retain exact integer fractions.
@@ -158,6 +172,17 @@ static void add_points(double delta)
             points < -999 ? -999 : (int32_t)points;
 }
 
+/* Integer millipoint path (no BindTuning). Both operands are bounded far
+ * below INT32 limits (|milli| <= 9 999 000, |delta| <= 2 000 000). */
+static void add_milli(int32_t delta)
+{
+    milli += delta;
+    if (milli > MILLI_MAX) milli = MILLI_MAX;
+    if (milli < MILLI_MIN) milli = MILLI_MIN;
+    if (io.floor_zero && milli < 0) milli = 0;
+    score = milli / 1000; /* C division rounds toward zero */
+}
+
 ES_Event_t RunScoreSM(ES_Event_t event)
 {
     const ES_Event_t done = {ES_NO_EVENT, 0};
@@ -170,7 +195,8 @@ ES_Event_t RunScoreSM(ES_Event_t event)
     if (!initialized) return fail();
     if (event.EventType != GAME_START && event.EventType != GAME_RESET &&
         event.EventType != INGREDIENT_ADDED && event.EventType != HEAT_POINTS &&
-        event.EventType != BURNED && event.EventType != STIR_RESULT) return done;
+        event.EventType != BURNED && event.EventType != STIR_RESULT &&
+        event.EventType != SCORE_DELTA) return done;
 
     Message *slot = &messages[event.EventParam % MESSAGE_SLOTS];
     if (!slot->used || slot->ticket != event.EventParam || slot->type != event.EventType) return done;
@@ -178,7 +204,7 @@ ES_Event_t RunScoreSM(ES_Event_t event)
     slot->used = false;
     if (event.EventType == GAME_RESET) {
         if (message.generation != io.generation()) return done;
-        score = 0;
+        score = milli = 0;
         scored_mask = burned_mask = stirred_mask = 0;
         balance = 0;
         state = SCORE_IDLE;
@@ -188,18 +214,28 @@ ES_Event_t RunScoreSM(ES_Event_t event)
     if (event.EventType == GAME_START) {
         if (state == SCORE_ACTIVE && round_generation == message.generation) return done;
         round_generation = message.generation;
-        score = 0;
+        score = milli = 0;
         scored_mask = burned_mask = stirred_mask = 0;
         balance = 0;
         state = SCORE_ACTIVE;
         return io.display(score) ? done : fail();
     }
     if (state != SCORE_ACTIVE || message.generation != round_generation) return done;
+    if (event.EventType == SCORE_DELTA) {
+        int32_t before = score;
+        if (!formal_mode) add_milli(message.delta);
+        else if (full_scoring) add_points(message.delta / 1000.0);
+        /* Heat arrives every ~1 s; repaint only when the whole points change. */
+        if (score == before) return done;
+        return io.display(score) ? done : fail();
+    }
     uint8_t bit = (uint8_t)(1u << message.ingredient);
     if (event.EventType == INGREDIENT_ADDED) {
         if (scored_mask & bit) return done;
         scored_mask |= bit;
-        if (!formal_mode) score += io.ingredient_points;
+        if (!formal_mode)
+            add_milli((!io.recipe_mask || (io.recipe_mask & bit) ? 1 : -1) *
+                      io.ingredient_points * 1000);
         else if (!full_scoring) score = 0;
         else add_points((tuning.recipe_mask & bit) ? (double)tuning.points_right :
                         -(double)tuning.penalty_wrong);

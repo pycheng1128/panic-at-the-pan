@@ -39,7 +39,7 @@ static uint32_t peer_now(void *unused) { (void)unused; return Pic1Board_Now(); }
 void GameIO_Stop(void)
 {
     stopped = true;
-    control = (PeerControl){false,0,false};
+    control = (PeerControl){0};
     if (peer_initialized) PeerLink_SendControl(&peer, &control);
     Pic1Board_Stop();
     GameHeatPermille = 0; GameBurnWarning = false;
@@ -135,6 +135,8 @@ static bool game_output(GameSMAction_t action, int32_t value)
         ++GameTreatRequests;
         /* TODO: calibrated dispenser port. No servo model/travel is approved. */
         return true;
+    case GAME_ACTION_END_MESSAGE: case GAME_ACTION_BIG_SCORE:
+        return true; /* Final-game end screens exist only in the GameButtons build. */
     }
     return false;
 }
@@ -211,14 +213,14 @@ bool GameIO_Init(void)
     GameTreatRequests = GameHeatPermille = 0; GameBurnWarning = false;
     GamePanState = PAN_ATTRACT; pan_mask = pan_latest = heat_ingredient = 0; pan_dirty = true;
     pan_rendering = false;
-    control = (PeerControl){false,0,false};
+    control = (PeerControl){0};
     if (!Pic1Board_Init() || !ScoreTimerDisplay_Init(&Pic1DisplayConfig)) return false;
     PeerUart_Init();
     PeerLink_Init(&peer,PEER_CONTROLLER,1,peer_now,PeerUart_Send,peer_event,0);
     peer_initialized = true;
     const GameSMPort_t game = {Pic1Board_Now,game_output};
     const IngredientSMPort_t ingredient = {GameSM_InputGeneration,GameSM_AcceptsGameplayInput,ingredient_output};
-    const ScoreSMPort_t score = {GameSM_InputGeneration,GameSM_AcceptsScoreRound,ScoreTimerDisplay_SetScore,0};
+    const ScoreSMPort_t score = {GameSM_InputGeneration,GameSM_AcceptsScoreRound,ScoreTimerDisplay_SetScore,0,0,false};
     const HeatSMPort_t heat = {Pic1Board_Now,GameSM_InputGeneration,GameSM_AcceptsGameplayInput,
         GameSM_AcceptsScoreRound,read_distance,heat_output,ScoreSM_PostHeat,ScoreSM_PostBurn};
     const StirSMPort_t stir = {Pic1Board_Now,GameSM_InputGeneration,GameSM_AcceptsGameplayInput,

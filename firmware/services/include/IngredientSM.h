@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "ES_Events.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
 
 typedef enum {
     INGREDIENT_READY,

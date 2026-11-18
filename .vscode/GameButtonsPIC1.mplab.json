@@ -35,7 +35,10 @@
                     "${workspaceFolder}/firmware/app/include",
                     "${workspaceFolder}/firmware/vendor/es_framework/FrameworkHeaders",
                     "${workspaceFolder}/firmware/link",
-                    "${workspaceFolder}/firmware/pic2"
+                    "${workspaceFolder}/firmware/pic2",
+                    "${workspaceFolder}/firmware/pic1",
+                    "${workspaceFolder}/firmware/bench/ingredient_eink",
+                    "${workspaceFolder}/firmware/bench/eink"
                 ],
                 "compiler.optimization-level": "-O1",
                 "compiler.additional-options": [
@@ -101,7 +104,31 @@
                 "firmware/link/PeerLink.c",
                 "firmware/link/PeerLink.h",
                 "firmware/link/PeerUart.c",
-                "firmware/link/PeerUart.h"
+                "firmware/link/PeerUart.h",
+                "firmware/bench/game_buttons/ButtonEInk.c",
+                "firmware/bench/game_buttons/ButtonEInk.h",
+                "firmware/bench/game_buttons/ButtonEInkPort.c",
+                "firmware/bench/game_buttons/ButtonEInkPort.h",
+                "firmware/bench/ingredient_eink/BenchCanvas.c",
+                "firmware/bench/ingredient_eink/BenchCanvas.h",
+                "firmware/pic1/EInkAsync.c",
+                "firmware/pic1/EInkAsync.h",
+                "firmware/drivers/src/EInkDisplay.c",
+                "firmware/drivers/include/EInkDisplay.h",
+                "firmware/bench/eink/IngredientSprites.h",
+                "firmware/services/src/CookSM.c",
+                "firmware/services/include/CookSM.h",
+                "firmware/drivers/src/Servo50Hz.c",
+                "firmware/drivers/include/Servo50Hz.h",
+                "firmware/bench/game_buttons/Treat.c",
+                "firmware/bench/game_buttons/Treat.h",
+                "firmware/bench/game_buttons/Stirrer.c",
+                "firmware/bench/game_buttons/Stirrer.h",
+                "firmware/bench/joystick_servo_2/Follower.c",
+                "firmware/bench/joystick_servo_2/Follower.h",
+                "firmware/drivers/src/JoystickADC.c",
+                "firmware/drivers/include/JoystickADC.h",
+                "firmware/drivers/include/SpoonServo.h"
             ]
         }
     ]

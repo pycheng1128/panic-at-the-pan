@@ -2,8 +2,8 @@
 
 **November 16 LCD proposal:** reserve PIC2 pins14/16/18/23/24 for heat LCD
 MOSI/SCK/SS/DC/RST respectively; software SPI, direct 3.3 V.
-Existing wiring stays unchanged. These reservations are not yet implemented in
-firmware or native schematics; see the [LCD integration plan](pic2_integration_plan.md).
+Existing wiring stays unchanged. **LCDPIC2Bench** now uses these pins for a standalone
+test; full-game firmware and native schematics remain pending. See the [LCD integration plan](pic2_integration_plan.md).
 Pins9/10/12 remain available. The previous MAX7219 heat extension is retired.
 
 Updated November 14, 2026. Both controllers are **PIC32MX170F256B DIP-28**; all numbers below are physical pins. Native schematics now match the tested PIC1 E-ink, status display and S51 connections, plus the [PIC2 Combined-code allocation](pic2_integration_plan.md).
@@ -72,10 +72,11 @@ Main headers: J2 SNAP, J3 debug, J8 link. Sensor headers: J70 SNAP, J71 debug, J
 |---|---|
 | Ingredients 1–5 | GPA0–GPA4: 21–25 |
 | Finish contact | GPA5: 26 |
-| Reserved optional flip contact | GPA6: 27 → J24.1; J24.2 = GND |
+| Pan flip — KW1-103 limit switch | GPA6: 27 → J24.1 → NO; COM → J24.2 / GND; NC unused; 10 kΩ signal pull-up to 3.3 V |
 | Start button | GPA7: 28 → `START_SW` / J26.1; J26.2 = GND. SW27 to GND, R37 = 10 kΩ to 3.3 V |
 | Finish LED output | GPB0: 1 → U2.8; U2.12 → R27 → Q10 Gate |
-| Seven spare GPIO | GPB1–GPB7: 2–8 |
+| Start LED (GameButtonsPIC2) | GPB1: 2 → U2 input4/output16 → separate MOSFET |
+| Six spare GPIO | GPB2–GPB7: 3–8 |
 | Power | VDD9 = 3.3 V; VSS10 = GND; C22 = 100 nF |
 | SPI | CS11 ← U4.2; SCK12 ← U4.25; SI13 ← U4.3; SO14 → U4.22 |
 | Address | A0/A1/A2: 15/16/17 = GND; address 000 |
@@ -84,7 +85,7 @@ Main headers: J2 SNAP, J3 debug, J8 link. Sensor headers: J70 SNAP, J71 debug, J
 
 R34 pulls SS HIGH. R36 holds GPB0/buffer input LOW while GPB0 is an input. R28 holds the MOSFET Gate LOW. Sensor PIC reset alone does **not** reset the MCP: reinitialize it and command the lamp off after every restart.
 
-Optional flip remains a reserved active-low digital contact with debounce. Its external circuit is DNP; pull GPA6 HIGH while unfitted. Analog or serial tilt sensors require a separate interface review.
+KW1-103 now uses the reserved GPA6 input. Proposed counting: one stable LOW activation after a stable HIGH release; 20 ms debounce on each transition. A held switch at startup does not count. This assumes a flip presses the switch; if lifting releases it, choose contact polarity after checking the mounting. Firmware still masks GPA6 with `0xBF` in `Pic2Inputs_Update`; enabling and counting flips remain TODO. Native drawing still labels the contact DNP.
 
 ## Timer and firmware reservations
 
@@ -105,7 +106,7 @@ Keep PIC2 T2CON.T32 = 0 so audio carrier and sample timing remain independent. T
 - All three SPI buses start at 100 kHz, mode 0. Use manual SS: GPIO output PPS = 0, hardware SSEN disabled. Set SS latches HIGH before enabling outputs or clocks.
 - Neither display uses MISO. Drain received SPI data to prevent overflow. Status MAX7219 frames contain one 16-bit word per driver, farthest first. E-ink uses 8-bit command/data transfers with D/C, reset and BUSY handling; it is not a MAX7219 chain.
 - Sensor SPI1 transfers 8-bit MCP opcode/register/data under one LOW SS interval. Wait for the final shift before raising SS. This does not share the main display wires.
-- MCP BANK=0 initialization: normalize IOCON, clear OLATB before IODIRB=0xFE, IODIRA=0xFF, GPPUA=0x40, GPPUB=0xFE, IPOL=0. Seven populated contacts (five ingredients, Finish and Start) have external pull-ups; the internal GPA6 pull-up holds the optional flip input HIGH while unfitted.
+- MCP BANK=0 initialization: normalize IOCON, clear OLATB before IODIRB=0xFE, IODIRA=0xFF, GPPUA=0x40, GPPUB=0xFE, IPOL=0. Five ingredients, Finish, Start and the newly assigned flip contact each use an external 10 kΩ pull-up. The existing internal GPA6 pull-up can remain enabled.
 - UART2 link, restart and stale-data behavior: [Electrical distribution](electrical_distribution.md).
 - Teammate bench code implements PIC2 audio/ultrasonic only. MCP, UART2 and game integration remain pending; do not run its E-ink Combined image on the proposed MCP/UART wiring.
 

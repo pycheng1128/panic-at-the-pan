@@ -8,7 +8,14 @@
 #define PEER_EVENT_CAPACITY 8u
 typedef enum { PEER_CONTROLLER, PEER_SENSOR } PeerRole;
 typedef enum { PEER_INPUT, PEER_SENSOR_READING, PEER_CONTROL, PEER_STATUS } PeerEventKind;
-typedef struct { bool lamp; uint8_t audio_zone; bool audio_enabled; } PeerControl;
+/* Controller -> sensor, repeated in every heartbeat. audio_enabled = sizzle on,
+ * audio_zone = CookZone_t (0..3). Final-game LCD fields: lcd_mode = CookLcdMode_t
+ * (0 attract, 1 waiting, 2 zone), burnt, burn_seq (0..3, change = burnt cue),
+ * target_cm (0 = none). */
+typedef struct {
+    bool lamp; uint8_t audio_zone; bool audio_enabled; bool start_lamp;
+    uint8_t lcd_mode; bool burnt; uint8_t burn_seq; uint8_t target_cm;
+} PeerControl;
 typedef struct {
     PeerEventKind kind;
     uint32_t epoch, time_ms;
@@ -48,5 +55,7 @@ void PeerLink_ResetSession(PeerLink *);
 void PeerLink_Fault(PeerLink *);
 void PeerLink_SendControl(PeerLink *, const PeerControl *);
 bool PeerLink_SendSensor(PeerLink *, uint16_t mm, bool valid, uint32_t local_detection_ms);
+/* Input IDs: 0..4 ingredient ON, 5 Finish, 6 pan-flip limit switch, 7 Start;
+ * 8..12 ingredient OFF (activity only). */
 bool PeerLink_SendInput(PeerLink *, uint8_t input_id, uint32_t local_detection_ms);
 #endif

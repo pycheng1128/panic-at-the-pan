@@ -20,3 +20,37 @@ endforeach()
 unset(_game_sm_targets)
 unset(_game_sm_image)
 unset(_game_sm_options)
+
+# Also support an existing MPLAB CMake cache until the extension regenerates
+# its fileset from .vscode/GameButtonsPIC1.mplab.json. Add only missing sources.
+set(_buttons_compile GameButtonsPIC1_default_default_XC32_compile)
+if(TARGET ${_buttons_compile})
+    get_filename_component(_buttons_root "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+    get_target_property(_buttons_sources ${_buttons_compile} SOURCES)
+    set(_buttons_absolute_sources)
+    foreach(_source IN LISTS _buttons_sources)
+        get_filename_component(_absolute "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+        list(APPEND _buttons_absolute_sources "${_absolute}")
+    endforeach()
+    foreach(_source IN ITEMS
+        firmware/bench/game_buttons/ButtonEInk.c
+        firmware/bench/game_buttons/ButtonEInkPort.c
+        firmware/bench/ingredient_eink/BenchCanvas.c
+        firmware/pic1/EInkAsync.c
+        firmware/drivers/src/EInkDisplay.c)
+        set(_absolute "${_buttons_root}/${_source}")
+        if(NOT _absolute IN_LIST _buttons_absolute_sources)
+            target_sources(${_buttons_compile} PRIVATE "${_absolute}")
+        endif()
+    endforeach()
+    target_include_directories(${_buttons_compile} PRIVATE
+        "${_buttons_root}/firmware/pic1"
+        "${_buttons_root}/firmware/bench/ingredient_eink"
+        "${_buttons_root}/firmware/bench/eink")
+endif()
+unset(_buttons_compile)
+unset(_buttons_root)
+unset(_buttons_sources)
+unset(_buttons_absolute_sources)
+unset(_source)
+unset(_absolute)

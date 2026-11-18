@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include "ES_Events.h"
 #include "GameConfig.h"
+#include "ES_Configure.h"
+#include "ES_Types.h"
+
 typedef enum { HEAT_PAN_EMPTY, HEAT_COOKING, HEAT_OVERHEATING, HEAT_BURNING, HEAT_FAULT } HeatSMState_t;
 typedef struct {
     uint32_t (*now_ms)(void);
