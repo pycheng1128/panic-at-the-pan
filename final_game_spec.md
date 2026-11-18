@@ -9,7 +9,7 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 | **Power-up** | → Welcome | white | → Welcome | → Welcome | → Welcome | Treat servo moves to **closed** once |
 | **Welcome** | "Welcome to Panic at the Pan" scrolls | white (no other content) | Bar sweeps by itself; label "WAITING FOR HEAT INPUTS" | Background music | Start **ON** (solid), Finish off | Spoon still at home |
 | **Dish intro** (fresh Start press) | "YOUR DISH TODAY: chicken fried rice" scrolls once | unchanged | Same as Welcome | Music | Both off | Still |
-| **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label (see Heat) | Music + sizzle + zone chime + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
+| **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
 | **End message** | Top strip scrolls **"TIME'S UP. GAME OVER"** (at 60 s) or **"GAME OVER"** (Finish pressed); bottom strip holds the final score | Icons stay visible | Same as Welcome | Music | Both off | Spoon returns home |
 | **Big score**: after the message scrolls off | Final score in a big font across both strips, **3 s** | Starts clearing to white | Same as Welcome | Music | Both off | **Treat dispensed** if score ≥ 50 |
 | → **Welcome** | | white | | | Start ON | Treat servo returns to closed **only if it rotated this game** |
@@ -98,7 +98,7 @@ Start presses and early Finish presses are **not** activity.
 
 - Background **music in every stage**, Welcome included.
 - **Sizzle** follows the zone relative to the current target; nothing when the pan is empty.
-- **Zone-change chime** kept for now.
+- **No zone-change chime** (removed Nov 18): crossing a zone boundary changes only the sizzle.
 - **Burnt sound** when an ingredient burns. No other effects.
 - Volume fixed at **maximum**.
 
@@ -114,6 +114,5 @@ Start presses and early Finish presses are **not** activity.
 - Required ingredient order.
 - A pictorial recipe hint.
 - Steadier spoon motion.
-- Removing the zone-change chime.
 
 **Spec notes:** the course spec asks for a displayed timeout condition after 20 s idle, and a "creative" display of elapsed time. Both were chosen as-is for now: straight to Welcome, and a 60 → 0 number.

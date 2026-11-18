@@ -99,6 +99,13 @@ static int burn_sample(void)
 void __ISR(_TIMER_3_VECTOR, IPL2SOFT) HeatAudio_Sample(void)
 {
     static SizzleState state = SIZZLE_INITIAL_STATE;
+    /* No zone-change chime (user request): mark each new zone's cue as already
+     * played so sizzle.h (shared with the benches) never starts it. The sizzle
+     * texture still follows the zone and the music is not ducked. */
+    if ((HeatZone)heat_zone != state.last_zone) {
+        state.last_zone = (HeatZone)heat_zone;
+        state.cue_age = CUE_TOTAL_SAMPLES;
+    }
     int sample = sizzle_sample(&state, (HeatZone)heat_zone);
     const int burn = burn_sample();
     if (burn) sample = sample / 2 + burn; /* Duck music/sizzle under the buzz. */
