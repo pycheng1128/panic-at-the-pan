@@ -13,6 +13,16 @@
 #define WELCOME_SCROLL_MS 25u /* 2x the original 50 ms per column. */
 #define WELCOME_TEXT "Welcome to Panic at the Pan"
 #define DISH_TEXT "YOUR DISH TODAY: chicken fried rice"
+/* GameButtons: each game's dish is picked at random, never the same twice in
+ * a row (BenchIO.c). Recipe bit i set = ingredient i is right: 0 Protein,
+ * 1 Carb, 2 Vegetables, 3 Spice, 4 Oil. */
+#define DISH_COUNT 3
+#define DISH_TEXTS { DISH_TEXT, \
+                    "YOUR DISH TODAY: chicken and broccoli stir-fry", \
+                    "YOUR DISH TODAY: pasta aglio e olio" }
+#define DISH_RECIPES { 0x1Bu,  /* fried rice: Protein, Carb, Spice, Oil; Vegetables wrong */ \
+                      0x1Du,  /* stir-fry: Protein, Vegetables, Spice, Oil; Carb wrong */ \
+                      0x1Au } /* aglio e olio: Carb, Spice, Oil; Protein, Vegetables wrong */
 /* GameButtons end sequence: message on the top strip, then the big score. */
 #define END_TIMEUP_TEXT "TIME'S UP. GAME OVER"
 #define END_FINISH_TEXT "GAME OVER"

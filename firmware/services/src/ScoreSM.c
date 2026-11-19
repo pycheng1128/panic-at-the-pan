@@ -35,6 +35,7 @@ static int32_t score;
 /* Non-formal (bench / final game) running total in millipoints; score is the
  * whole-point view. Saturated to the display range so it can never overflow. */
 static int32_t milli;
+static uint8_t next_recipe, round_recipe; /* per-round recipe (SetRecipeMask) */
 static bool registered, initialized, posting_failed;
 static ScoreSMState_t state = SCORE_IDLE;
 
@@ -50,6 +51,14 @@ bool ScoreSM_BindPort(const ScoreSMPort_t *port)
         port->ingredient_points < 0 || port->ingredient_points > (int32_t)(DISPLAY_MAX_SCORE / INGREDIENT_COUNT))
         return false;
     io = *port;
+    next_recipe = round_recipe = port->recipe_mask;
+    return true;
+}
+
+bool ScoreSM_SetRecipeMask(uint8_t recipe_mask)
+{
+    if (recipe_mask & (uint8_t)~((1u << INGREDIENT_COUNT) - 1u)) return false;
+    next_recipe = recipe_mask;
     return true;
 }
 
@@ -214,6 +223,7 @@ ES_Event_t RunScoreSM(ES_Event_t event)
     if (event.EventType == GAME_START) {
         if (state == SCORE_ACTIVE && round_generation == message.generation) return done;
         round_generation = message.generation;
+        round_recipe = next_recipe;
         score = milli = 0;
         scored_mask = burned_mask = stirred_mask = 0;
         balance = 0;
@@ -234,7 +244,7 @@ ES_Event_t RunScoreSM(ES_Event_t event)
         if (scored_mask & bit) return done;
         scored_mask |= bit;
         if (!formal_mode)
-            add_milli((!io.recipe_mask || (io.recipe_mask & bit) ? 1 : -1) *
+            add_milli((!round_recipe || (round_recipe & bit) ? 1 : -1) *
                       io.ingredient_points * 1000);
         else if (!full_scoring) score = 0;
         else add_points((tuning.recipe_mask & bit) ? (double)tuning.points_right :

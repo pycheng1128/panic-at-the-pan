@@ -49,6 +49,11 @@ bool ScoreSM_PostIngredient(uint8_t ingredient, uint32_t round_generation);
  * (total millipoints / 1000, rounded toward zero), floored per floor_zero. */
 bool ScoreSM_PostDelta(uint32_t round_generation, int32_t millipoints);
 
+/* Final game, several dishes: recipe for the NEXT round (same bit meaning as
+ * ScoreSMPort_t.recipe_mask). Latched at that round's GAME_START, so a round
+ * never changes recipe midway. False for bits beyond the five ingredients. */
+bool ScoreSM_SetRecipeMask(uint8_t recipe_mask);
+
 bool ScoreSM_PostHeat(uint8_t ingredient, uint32_t round, uint16_t closeness, uint32_t elapsed_ms);
 bool ScoreSM_PostBurn(uint8_t ingredient, uint32_t round);
 bool ScoreSM_PostStir(uint8_t ingredient, uint32_t round, uint32_t elapsed_ms);

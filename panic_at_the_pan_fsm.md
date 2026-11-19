@@ -141,9 +141,9 @@ stateDiagram-v2
 |---|---|---|---|
 | (power-up) | `ES_INIT` | Post `GAME_RESET`. Start lamp on once the link is ready. Start the welcome banner. | Welcome |
 | Welcome | `ES_TIMEOUT(SCROLL)` | Scroll "Welcome to Panic at the Pan" one column across both strips; restart `SCROLL` | Welcome |
-| Welcome | `START_PRESSED` [fresh press, link ready] | Post `GAME_RESET`. **Close the treat.** Start lamp off. Start "YOUR DISH TODAY: chicken fried rice". | DishIntro |
+| Welcome | `START_PRESSED` [fresh press, link ready] | Post `GAME_RESET`. **Close the treat.** Start lamp off. **Pick a random dish** (never the same as last game): its intro text, and its recipe to ScoreSM (used from the next `GAME_START`). Start "YOUR DISH TODAY: …". | DishIntro |
 | DishIntro | `ES_TIMEOUT(SCROLL)` [text still on screen] | Scroll one column | DishIntro |
-| DishIntro | `ES_TIMEOUT(SCROLL)` [text gone, ≈ 7.8 s] | Record the start time. Post `GAME_START`. Dashboard 0 / 60. Start `GAME_TICK` and `IDLE`. | CookingEarly |
+| DishIntro | `ES_TIMEOUT(SCROLL)` [text gone, ≈ 7.8–10 s] | Record the start time. Post `GAME_START`. Dashboard 0 / 60. Start `GAME_TICK` and `IDLE`. | CookingEarly |
 | CookingEarly, CookingFinishable | `ES_TIMEOUT(GAME_TICK)` | Recompute the time from the clock, update the countdown, restart `GAME_TICK` | same |
 | CookingEarly, CookingFinishable | `USER_ACTIVITY` | Restart `IDLE` | same |
 | CookingEarly | `ES_TIMEOUT(GAME_TICK)` [30 s] | Finish lamp on | CookingFinishable |
@@ -311,10 +311,18 @@ stateDiagram-v2
 | (power-up) | `ES_INIT` | Score = 0 | Idle |
 | Idle | `GAME_START` | Score = 0; the dashboard shows 0 | Active |
 | Idle | `INGREDIENT_ADDED`, `SCORE_DELTA` | Ignore | Idle |
-| Active | `INGREDIENT_ADDED n` [first time] | **+10** if n is in the recipe (Protein, Carb, Spice, Oil); **−10** for Vegetables. Floor at 0. Show the score. | Active |
+| Active | `INGREDIENT_ADDED n` [first time] | **+10** if n is in this round's recipe, **−10** if not (see the dish table below). Floor at 0. Show the score. | Active |
 | Active | `SCORE_DELTA` | Add CookSM's heat, burn, circle or flip change. Floor at 0. Show the score when the whole number changes. | Active |
 | Active | `GAME_RESET` | Score = 0, without drawing over the Welcome banner | Idle |
 | Any | A message from any other round | Ignore | same |
+
+- **Recipe per round:** the recipe in use is latched at `GAME_START`. GameButtons picks a random dish at each Start (never the same twice in a row) and sets its recipe as the dish intro starts:
+
+  | Dish | Right | Wrong | Recipe mask |
+  |---|---|---|---|
+  | Chicken fried rice | Protein, Carb, Spice, Oil | Vegetables | `0x1B` |
+  | Chicken and broccoli stir-fry | Protein, Vegetables, Spice, Oil | Carb | `0x1D` |
+  | Pasta aglio e olio | Carb, Spice, Oil | Protein, Vegetables | `0x1A` |
 
 - **Floor at 0:** points lost below 0 are not remembered. For example, Vegetables first gives 0, then Protein gives 10.
 - **`GAME_END` is deliberately ignored.** Changes earned in the round still count during the end sequence, such as the last circles and heat posted at End.
@@ -394,7 +402,6 @@ Most events carry a **ticket** in `EventParam`. The real payload (ingredient, ge
 ## 9. Deferred and open items
 
 - **Deferred** (also listed in the spec):
-  - more dishes with different recipes;
   - a required ingredient order;
   - a pictorial recipe hint.
 - **Course-spec notes:** the course asks for a displayed timeout condition after 20 s idle, and a "creative" display of elapsed time. Both were chosen as-is for now: straight to Welcome, and a 60 → 0 number.

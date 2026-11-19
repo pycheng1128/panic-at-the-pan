@@ -222,7 +222,10 @@ static bool cooking(void) {
     return QueryGameSM()==GAME_COOKING_EARLY || QueryGameSM()==GAME_COOKING_FINISHABLE;
 }
 static uint32_t cooking_start;
-static void begin(void) {
+static const char *const dish_texts[DISH_COUNT] = DISH_TEXTS;
+/* d >= 0 serves that dish; d < 0 takes whatever dish is next in turn. */
+static void begin_dish(int d) {
+    if(d>=0) BenchIO_SetNextDish((uint8_t)d);
     assert(QueryGameSM()==GAME_WELCOME);
     assert(!ButtonSensor_Lamp(&sensor));
     assert(ButtonSensor_StartLamp(&sensor));
@@ -231,21 +234,25 @@ static void begin(void) {
     unsigned guard=150, start_closes=treat_start_closes;
     while(QueryGameSM()==GAME_WELCOME) { assert(guard--); step(1); }
     uint32_t intro_at=clock_ms;
-    assert(QueryGameSM()==GAME_DISH_INTRO && dmode==D_BANNER && !strcmp(banner_text,DISH_TEXT));
+    const char *dish=dish_texts[BenchIO_Dish()];
+    assert(d<0 || BenchIO_Dish()==(uint8_t)d);
+    assert(QueryGameSM()==GAME_DISH_INTRO && dmode==D_BANNER && !strcmp(banner_text,dish));
     assert(treat_start_closes==start_closes+1 && !treat_rotated); /* Every game starts closed. */
     step(150);
     assert(!ButtonSensor_StartLamp(&sensor));
     assert(!ButtonSensor_Lamp(&sensor));
     release(0x80);
     while(QueryGameSM()==GAME_DISH_INTRO) step(1);
-    /* 2x scroll: one 312-column pass at 25 ms = 7.8 s. */
-    assert(clock_ms-intro_at>=DISH_INTRO_MS && clock_ms-intro_at<=DISH_INTRO_MS+1u);
-    assert(DISH_INTRO_MS==7800u);
+    /* 2x scroll: one pass of the dish text at 25 ms per column (fried rice 7.8 s). */
+    uint32_t intro_ms=(32u+(uint32_t)strlen(dish)*8u)*WELCOME_SCROLL_MS;
+    assert(clock_ms-intro_at>=intro_ms && clock_ms-intro_at<=intro_ms+1u);
+    assert(BenchIO_Dish()!=0 || (intro_ms==DISH_INTRO_MS && DISH_INTRO_MS==7800u));
     assert(QueryGameSM()==GAME_COOKING_EARLY && remaining==60 && dmode==D_DASH && score==0);
     cooking_start=clock_ms;
     step(400); /* Session sync then a stable release arms new physical edges. */
     assert(PeerLink_IsSynchronized(&sensor.link));
 }
+static void begin(void) { begin_dish(0); } /* chicken fried rice */
 static void elapsed(uint32_t ms) {
     assert(clock_ms-cooking_start<=ms);
     step(ms-(clock_ms-cooking_start));
@@ -434,6 +441,49 @@ static void test_activity_sources(void) {
                               : "PASS: activity from flip id 6 and held hand; joystick (trial), flicker/out-of-range hand are not");
 }
 
+/* Idle out of a round with these switches still ON; back in Welcome, lamp lit. */
+static void idle_out(uint8_t held) {
+    elapsed(25000); assert(QueryGameSM()==GAME_WELCOME);
+    release(held); step(200); assert(ButtonSensor_StartLamp(&sensor));
+}
+
+static void test_dishes(void) {
+    /* Each dish's intro and recipe (forced, so the order is known). */
+    begin_dish(0);                                /* chicken fried rice */
+    elapsed(1000); press(4u); assert(score==0);   /* Vegetables wrong (floored) */
+    press(2u); assert(score==10);                 /* Carb right */
+    idle_out(0x06);
+    begin_dish(1);                                /* stir-fry: 46 chars, 10.0 s intro */
+    elapsed(1000); press(4u); assert(score==10);  /* Vegetables right */
+    press(2u); assert(score==0);                  /* Carb wrong */
+    press(1u); press(8u); press(16u); assert(score==30);
+    idle_out(0x1f);
+    begin_dish(2);                                /* aglio e olio */
+    elapsed(1000); press(2u); assert(score==10);  /* Carb right */
+    press(1u); assert(score==0);                  /* Protein wrong */
+    press(8u); press(16u); assert(score==20);     /* Spice, Oil right */
+    press(4u); assert(score==10);                 /* Vegetables wrong */
+    idle_out(0x1f);
+    /* Unforced games: a random dish, never the same twice in a row. */
+    uint8_t last=BenchIO_Dish();
+    for(int i=0;i<4;++i) {
+        step(37u+(uint32_t)i*101u);               /* vary the Start press time */
+        begin_dish(-1); assert(BenchIO_Dish()<DISH_COUNT && BenchIO_Dish()!=last);
+        last=BenchIO_Dish();
+        idle_out(0);
+    }
+    /* The picker itself: never repeats, and spreads evenly over many games. */
+    unsigned seen[DISH_COUNT]={0};
+    uint8_t prev=DISH_COUNT;
+    for(uint32_t i=0;i<3000;++i) {
+        uint8_t d=BenchIO_RandomDish(1000u+i*7919u,prev);
+        assert(d<DISH_COUNT && d!=prev);
+        ++seen[d]; prev=d;
+    }
+    for(unsigned d=0;d<DISH_COUNT;++d) assert(seen[d]>800 && seen[d]<1200); /* about 1/3 each */
+    puts("PASS: random dish each game (never twice in a row), each with its own intro and recipe");
+}
+
 static void test_recipe(void) {
     begin(); elapsed(5000);
     press(4u); assert(ScoreSM_Value()==0 && score==0); /* Vegetables wrong: floored. */
@@ -535,9 +585,10 @@ int main(int argc,char **argv) {
     test_idle();
     test_activity_sources();
     test_recipe();
+    test_dishes();
     test_link_recovery();
     test_eink_fault();
     assert(!strcmp(GameButtons_FaultReason(),"NONE"));
-    puts("Physical game integration passed: 2x scroll, end sequence, treat, idle, activity, recipe, link recovery.");
+    puts("Physical game integration passed: 2x scroll, end sequence, treat, idle, activity, recipe, dishes, link recovery.");
     return 0;
 }

@@ -34,9 +34,9 @@ Everything builds, and the host tests pass. Commit b877530 (git tag `checked-off
 
 ## Game checklist
 
-1. **Start.** Press Start. The dish intro scrolls at 2× speed (about 7.8 s), then the dashboard shows 0 / 60.
+1. **Start.** Press Start. The dish intro scrolls at 2× speed (about 7.8 s; 10 s for the stir-fry), then the dashboard shows 0 / 60. Each game's dish is random (never the same twice in a row): chicken fried rice, chicken and broccoli stir-fry or pasta aglio e olio. PIC1 prints `Dish n/3: ...` at each Start.
 2. **Ingredients.** Each icon appears on the E-ink. Switches flipped together share one refresh.
-   - Protein, Carb, Spice and Oil add **+10**. Vegetables subtracts 10 (the score never drops below 0).
+   - Right ingredients add **+10**, wrong ones subtract 10 (the score never drops below 0). Fried rice: Vegetables wrong. Stir-fry: Carb wrong. Aglio e olio: Protein and Vegetables wrong.
 3. **Heat.** After an ingredient, the LCD shows two band marks at that ingredient's target, and the label follows your hand: NOT ENOUGH, JUST RIGHT or TOO MUCH.
    - On target the score climbs about 1 point per second.
    - Holding TOO MUCH for 3 s shows **BURNT**, plays the buzz and costs **−10** once.

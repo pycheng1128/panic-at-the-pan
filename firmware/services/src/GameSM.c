@@ -7,8 +7,7 @@
  * metadata; generation changes reject input queued before Start/end/reset.
  * All ingress and callbacks run in the cooperative foreground, never an ISR.
  */
-enum { INPUT_SLOTS = 16, BANNER_WIDTH = (sizeof WELCOME_TEXT - 1u) * 8u,
-       DISH_WIDTH = (sizeof DISH_TEXT - 1u) * 8u };
+enum { INPUT_SLOTS = 16, BANNER_WIDTH = (sizeof WELCOME_TEXT - 1u) * 8u, DISH_TEXT_MAX = 64 };
 #ifdef GAME_BUTTONS_BENCH
 /* Longest end sequence (TIME'S UP pass + big score) stays under the 30 s limit. */
 typedef char end_sequence_within_limit[
@@ -30,6 +29,8 @@ static uint32_t generation, entered, started, last_activity, tick_due, scroll_du
 static uint32_t round_generation;
 static uint32_t lifecycle_time;
 static const char *end_text;
+static const char *dish_text = DISH_TEXT; /* GameSM_SetDishText */
+static uint16_t dish_width = (sizeof DISH_TEXT - 1u) * 8u;
 #ifdef GAME_BUTTONS_BENCH
 static uint32_t big_started;
 static uint16_t end_width;
@@ -219,6 +220,18 @@ bool GameSM_BindPort(const GameSMPort_t *port)
 
 uint32_t GameSM_InputGeneration(void) { return generation; }
 const char *GameSM_EndText(void) { return end_text; }
+const char *GameSM_DishText(void) { return dish_text; }
+
+bool GameSM_SetDishText(const char *text)
+{
+    size_t length = 0;
+    if (!text) return false;
+    while (length <= DISH_TEXT_MAX && text[length]) ++length;
+    if (length == 0 || length > DISH_TEXT_MAX) return false;
+    dish_text = text;
+    dish_width = (uint16_t)(length * 8u);
+    return true;
+}
 bool GameSM_PostAbort(void) { return PostGameSM((ES_Event_t){GAME_ABORT, (uint16_t)generation}); }
 uint32_t GameSM_LifecycleTime(void) { return lifecycle_time; }
 bool GameSM_HasFault(void) { return posting_failed || state == GAME_FAULT; }
@@ -341,7 +354,7 @@ ES_Event_t RunGameSM(ES_Event_t event)
     if (event.EventType != ES_TIMEOUT) return done;
     if (state == GAME_DISH_INTRO && event.EventParam == WELCOME_SCROLL_TIMER && reached(now, scroll_due)) {
         uint32_t steps = (uint32_t)(now - scroll_due) / WELCOME_SCROLL_MS + 1u;
-        if (steps >= (uint32_t)(banner_x + DISH_WIDTH))
+        if (steps >= (uint32_t)(banner_x + dish_width))
             return start(now, now) ? done : fail(); /* Full 60 s begins here. */
         banner_x -= (int16_t)steps;
         scroll_due += steps * WELCOME_SCROLL_MS;

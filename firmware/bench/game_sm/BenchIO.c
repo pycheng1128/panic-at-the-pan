@@ -27,7 +27,39 @@ static bool debug_uart_warned;
 /* Which screen owns the LED strips, so late score updates (e.g. CookSM's
  * stir score at End) repaint the right view and never overwrite banners. */
 static enum { SCREEN_BANNER, SCREEN_DASHBOARD, SCREEN_END_MESSAGE, SCREEN_BIG_SCORE } screen;
-#define RECIPE_MASK 0x1Bu /* Protein, Carb, Spice, Oil right; Vegetables wrong. */
+static const char *const dish_texts[DISH_COUNT] = DISH_TEXTS;
+static const uint8_t dish_recipes[DISH_COUNT] = DISH_RECIPES;
+static uint8_t dish = DISH_COUNT;      /* current dish; DISH_COUNT before the first game */
+static uint8_t forced_dish = DISH_COUNT; /* one-shot override (tests); else random */
+static uint32_t dish_rng = 0x9E3779B9u;
+
+void BenchIO_SetNextDish(uint8_t index) { if (index < DISH_COUNT) forced_dish = index; }
+uint8_t BenchIO_Dish(void) { return dish; }
+
+/* Random dish, never the same as `previous` (DISH_COUNT = no previous game).
+ * Entropy is the Start press time in ms: human timing makes it unpredictable;
+ * xorshift32 spreads it. */
+uint8_t BenchIO_RandomDish(uint32_t entropy, uint8_t previous)
+{
+    dish_rng ^= entropy;
+    dish_rng ^= dish_rng << 13;
+    dish_rng ^= dish_rng >> 17;
+    dish_rng ^= dish_rng << 5;
+    if (previous >= DISH_COUNT) return (uint8_t)(dish_rng % DISH_COUNT);
+    return (uint8_t)((previous + 1u + dish_rng % (DISH_COUNT - 1u)) % DISH_COUNT);
+}
+
+static uint32_t now_ms(void);
+
+/* Every Start serves a dish: its intro text and its recipe. */
+static bool serve_next_dish(void)
+{
+    dish = forced_dish < DISH_COUNT ? forced_dish : BenchIO_RandomDish(now_ms(), dish);
+    forced_dish = DISH_COUNT;
+    printf("Dish %u/%u: %s (recipe 0x%02X)\r\n", (unsigned)dish + 1u, (unsigned)DISH_COUNT,
+           dish_texts[dish], (unsigned)dish_recipes[dish]);
+    return GameSM_SetDishText(dish_texts[dish]) && ScoreSM_SetRecipeMask(dish_recipes[dish]);
+}
 #endif
 volatile GameSMState_t GameBenchState;
 
@@ -107,7 +139,10 @@ static bool output(GameSMAction_t action, int32_t value)
         GameButtons_State();
         /* The big score's open gate stays open through Welcome; every game
          * starts with the gate closed, whatever its state. */
-        if (value == GAME_DISH_INTRO) Treat_Close(now_ms());
+        if (value == GAME_DISH_INTRO) {
+            Treat_Close(now_ms());
+            if (!serve_next_dish()) return false;
+        }
 #endif
         printf("\r\nState: %s\r\n", names[value]);
         break;
@@ -120,8 +155,10 @@ static bool output(GameSMAction_t action, int32_t value)
     case GAME_ACTION_DISH:
 #ifdef GAME_BUTTONS_BENCH
         screen = SCREEN_BANNER;
-#endif
+        ok = ScoreTimerDisplay_SetBanner(GameSM_DishText(), (int16_t)value); /* this round's dish */
+#else
         ok = ScoreTimerDisplay_SetBanner(DISH_TEXT, (int16_t)value);
+#endif
         break;
     case GAME_ACTION_DASHBOARD:
 #ifdef GAME_BUTTONS_BENCH
@@ -280,7 +317,7 @@ bool GameBenchIO_Init(void)
 #ifdef GAME_BUTTONS_BENCH
     const ScoreSMPort_t score_port = {
         GameSM_InputGeneration, GameSM_AcceptsScoreRound, score_display,
-        10, RECIPE_MASK, true
+        10, dish_recipes[0], true
     };
     const CookSMPort_t cook_port = { now_ms, GameButtons_DistanceMm, Stirrer_TakeCircles };
 #else

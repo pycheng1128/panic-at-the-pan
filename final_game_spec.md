@@ -8,13 +8,13 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 |---|---|---|---|---|---|---|
 | **Power-up** | → Welcome | white | → Welcome | → Welcome | → Welcome | Treat servo moves to **closed** once |
 | **Welcome** | "Welcome to Panic at the Pan" scrolls | white (no other content) | Bar sweeps by itself; label "WAITING FOR HEAT INPUTS" | Background music | Start **ON** (solid), Finish off | Spoon still at home |
-| **Dish intro** (fresh Start press) | "YOUR DISH TODAY: chicken fried rice" scrolls once | unchanged | Same as Welcome | Music | Both off | Still |
+| **Dish intro** (fresh Start press) | "YOUR DISH TODAY: …" scrolls once, naming this game's dish (see Dishes) | unchanged | Same as Welcome | Music | Both off | Still |
 | **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
 | **End message** | Top strip scrolls **"TIME'S UP. GAME OVER"** (at 60 s) or **"GAME OVER"** (Finish pressed); bottom strip holds the final score | Icons stay visible | Same as Welcome | Music | Both off | Spoon returns home |
 | **Big score**: after the message scrolls off | Final score in a big font across both strips, **3 s** | Starts clearing to white | Same as Welcome | Music | Both off | **Treat dispensed** if score ≥ 50 |
 | → **Welcome** | | white | | | Start ON | Treat gate **stays open** if it opened; it closes when the next game starts |
 
-- **Scroll speed:** all scrolling text runs at **2×** the old speed (25 ms per column). Dish intro ≈ 7.8 s; end messages ≈ 4.8 s ("TIME'S UP. GAME OVER") or ≈ 2.6 s ("GAME OVER").
+- **Scroll speed:** all scrolling text runs at **2×** the old speed (25 ms per column). Dish intro ≈ 7.8 s (≈ 10 s for the stir-fry); end messages ≈ 4.8 s ("TIME'S UP. GAME OVER") or ≈ 2.6 s ("GAME OVER").
 - **Finish button:** ignored before 30 s of cooking. After that it ends the game.
 - **Idle timeout:** 20 s with no activity during the intro or cooking goes **straight back to Welcome**, with no treat; the E-ink clears.
 - **Faults** (link lost, sensor failure): **automatically return to Welcome** instead of stopping.
@@ -34,9 +34,18 @@ Start presses and early Finish presses are **not** activity.
 
 ## Ingredients and recipe
 
+**Dishes:** each game's dish is picked **at random** when Start is pressed, never the same dish twice in a row. Right ingredients give **+10**, wrong ones **−10**:
+
 | Switch (left → right) | 1 Protein | 2 Carb | 3 Vegetables | 4 Spice | 5 Oil |
 |---|---|---|---|---|---|
-| Chicken fried rice | right **+10** | right **+10** | **wrong −10** | right **+10** | right **+10** |
+| Chicken fried rice | right | right | **wrong** | right | right |
+| Chicken and broccoli stir-fry | right | **wrong** | right | right | right |
+| Pasta aglio e olio | **wrong** | right | **wrong** | right | right |
+
+The heat target, ideal stir circles and ideal flips belong to each ingredient, whatever the dish:
+
+| Switch (left → right) | 1 Protein | 2 Carb | 3 Vegetables | 4 Spice | 5 Oil |
+|---|---|---|---|---|---|
 | Heat target (hand distance) | 14 cm | 24 cm | 32 cm | 28 cm | 10 cm |
 | Ideal stir circles | 3 | 5 | 0 | 6 | 0 |
 | Ideal flips | 2 | 4 | 1 | 3 | 0 |
@@ -117,7 +126,6 @@ Start presses and early Finish presses are **not** activity.
 
 ## Deferred / possible improvements
 
-- More dishes with different recipes.
 - Required ingredient order.
 - A pictorial recipe hint.
 

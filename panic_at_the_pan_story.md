@@ -33,7 +33,7 @@ The machine sits in **Welcome mode**:
 - The **Start button glows**.
 - The E-ink pan is blank white.
 
-A guest presses **Start**. The strips scroll **"YOUR DISH TODAY: chicken fried rice"** once, about 8 seconds. Then they switch to SCORE / TIME, showing 0 / 60, and the countdown begins. The pan is empty: the LCD reads "WAITING" and its bar simply follows the guest's hand.
+A guest presses **Start**. The strips scroll **"YOUR DISH TODAY: chicken fried rice"** once, about 8 seconds. (Each game's dish is picked at random, never the same twice in a row; the others are chicken and broccoli stir-fry and pasta aglio e olio.) Then they switch to SCORE / TIME, showing 0 / 60, and the countdown begins. The pan is empty: the LCD reads "WAITING" and its bar simply follows the guest's hand.
 
 The guest flips the **Protein** switch. A chicken icon appears on the E-ink pan, and the score jumps **+10**. The LCD now shows two marks: the "just right" band for protein, 14 cm above the sensor.
 
@@ -89,12 +89,19 @@ Exact values are in [final_game_spec.md](final_game_spec.md).
 
 - **Switches:** five toggle switches, one per ingredient.
 - **Adding:** a switch turned **ON** adds its ingredient, **once per game**, in **any order**. Turning a switch OFF only counts as activity.
-- **Recipe:** chicken fried rice uses Protein, Carb, Spice and Oil, each **+10**. **Vegetables is wrong: −10.**
+- **Dishes:** each game gets one of three dishes, picked at random and never the same twice in a row. Each right ingredient is **+10**, each wrong one **−10**:
+
+  | Dish | Right | Wrong |
+  |---|---|---|
+  | Chicken fried rice | Protein, Carb, Spice, Oil | Vegetables |
+  | Chicken and broccoli stir-fry | Protein, Vegetables, Spice, Oil | Carb |
+  | Pasta aglio e olio | Carb, Spice, Oil | Protein, Vegetables |
+
+  Aglio e olio has only three right ingredients, so reaching the 50-point treat takes more heat, stirring and flipping.
 - **No hint:** there is no recipe hint. The player discovers the recipe.
 
 | | Protein | Carb | Vegetables | Spice | Oil |
 |---|---|---|---|---|---|
-| Recipe | +10 | +10 | −10 | +10 | +10 |
 | Heat target (hand distance) | 14 cm | 24 cm | 32 cm | 28 cm | 10 cm |
 | Ideal stirs (full circles) | 3 | 5 | 0 | 6 | 0 |
 | Ideal flips | 2 | 4 | 1 | 3 | 0 |
@@ -247,7 +254,8 @@ The details are in [panic_at_the_pan_fsm.md](panic_at_the_pan_fsm.md).
 |---|---|
 | Game length, Finish gate, idle timeout, scroll speed, big-score time | `firmware/config/GameConfig.h` |
 | Heat targets, band, falloff, burn time and penalty, ideal circles and flips, points per circle and flip | `firmware/services/include/CookSM.h` |
-| Recipe (`RECIPE_MASK`), ±10 ingredient points, score floor at 0 | `firmware/bench/game_sm/BenchIO.c` |
+| Dishes: intro texts and recipes (`DISH_TEXTS`, `DISH_RECIPES`) | `firmware/config/GameConfig.h` |
+| ±10 ingredient points, score floor at 0 | `firmware/bench/game_sm/BenchIO.c` |
 | Treat threshold (50) and servo positions | `firmware/bench/game_buttons/Treat.h` |
 | Spoon endpoints | `firmware/bench/game_buttons/Stirrer.h` |
 
@@ -281,7 +289,6 @@ Both PICs print to a debug UART at 115200 baud.
 ## 10. Open items
 
 1. **Deferred:**
-   - more dishes with different recipes;
    - a required ingredient order;
    - a pictorial recipe hint.
 2. **Course-spec wording to review:** the displayed timeout condition after 20 s idle, and the "creative" display of elapsed time.

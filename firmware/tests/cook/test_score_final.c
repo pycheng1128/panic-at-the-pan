@@ -119,6 +119,20 @@ int main(void)
     reset(); assert(ScoreSM_Value() == 0 && CookSM_Output().lcd_mode == COOK_LCD_ATTRACT);
     assert(!ScoreSM_HasFault() && !CookSM_HasFault());
 
-    puts("ScoreSM final port passed: recipe mask, floor at zero, Cook deltas end to end.");
+    /* Several dishes: a recipe set for the next round is latched at GAME_START,
+     * so changing it mid-round never rescores the current round. */
+    assert(!ScoreSM_SetRecipeMask(0x20u));                 /* beyond the five ingredients */
+    assert(ScoreSM_SetRecipeMask(0x1Du));                  /* stir-fry: Carb wrong */
+    begin(); hand = false;
+    ingredient(2); assert(ScoreSM_Value() == 10);          /* Vegetables right now */
+    assert(ScoreSM_SetRecipeMask(0x1Au));                  /* next round only */
+    ingredient(1); assert(ScoreSM_Value() == 0);           /* Carb still wrong this round */
+    reset();
+    begin(); ingredient(1); assert(ScoreSM_Value() == 10); /* aglio e olio: Carb right */
+    ingredient(0); assert(ScoreSM_Value() == 0);           /* Protein wrong */
+    reset();
+    assert(!ScoreSM_HasFault() && !CookSM_HasFault());
+
+    puts("ScoreSM final port passed: recipe mask, per-round recipe, floor at zero, Cook deltas end to end.");
     return 0;
 }

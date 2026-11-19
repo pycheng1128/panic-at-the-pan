@@ -50,6 +50,11 @@ uint32_t GameSM_LifecycleTime(void);
 bool GameSM_HasFault(void);
 /* End message of the current completed game (TIME'S UP / GAME OVER), else 0. */
 const char *GameSM_EndText(void);
+/* Dish intro text (default DISH_TEXT). Set it before or as the dish intro
+ * starts; the intro lasts until this text has scrolled off. Static storage,
+ * 1..64 characters. */
+bool GameSM_SetDishText(const char *text);
+const char *GameSM_DishText(void);
 /* Fault recovery: return to Welcome from any non-Welcome state. Carries the
  * current generation, so a late abort can never cancel a later round.
  */
