@@ -326,8 +326,10 @@ bool CheckGameBenchIO(void)
         bool cooking = s == GAME_COOKING_EARLY || s == GAME_COOKING_FINISHABLE;
         Treat_Service(now);
         Stirrer_Service(now, cooking);
-        /* A real joystick move is activity; resting/drift never reaches the threshold. */
-        if (Stirrer_TakeActivity() && cooking &&
+        /* Joystick moves renew idle only if JOYSTICK_IS_ACTIVITY (GameConfig.h).
+         * The flag is always taken so a stale move never carries over. */
+        bool stick_moved = Stirrer_TakeActivity();
+        if (JOYSTICK_IS_ACTIVITY && stick_moved && cooking &&
             !GameSM_PostInput(USER_ACTIVITY, now, GameSM_InputGeneration()))
             return post_fault("GAME_INPUT_QUEUE");
     }

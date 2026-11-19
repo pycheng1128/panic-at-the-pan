@@ -21,6 +21,13 @@
 #define DISH_INTRO_MS ((32u + (sizeof DISH_TEXT - 1u) * 8u) * WELCOME_SCROLL_MS)
 #define GAME_INPUT_MAX_AGE_MS 1000u /* Local event backlog limit; UART2 pending. */
 #define IDLE_TIMEOUT_MS 20000u
+/* Joystick moves renew the idle timer. A "move" is a push (>= 150 counts from
+ * rest for 100 ms straight) or a completed stir circle (Stirrer.c), so a resting
+ * stick's noise and glitches never count. Set to 0 to take the joystick off the
+ * activity list. */
+#ifndef JOYSTICK_IS_ACTIVITY
+#define JOYSTICK_IS_ACTIVITY 1
+#endif
 #define RESULT_DISPLAY_MS 10000u
 #define TIMEOUT_DISPLAY_MS 5000u
 #define HEAT_SAMPLE_MS 100u

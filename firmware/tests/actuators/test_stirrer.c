@@ -77,7 +77,9 @@ static void test_asymmetric_range(void)
     CHECK(S.pulse_us == STIR_PULSE_CENTER_US);
 }
 
-static void test_motion_by_angle(void)
+/* Activity = a push (>= 150 counts from rest for 100 ms straight, re-armed
+ * back within 100) or a completed stir circle. */
+static void test_motion(void)
 {
     now = 20000;
     fake_x = 330; fake_y = 500;
@@ -85,44 +87,100 @@ static void test_motion_by_angle(void)
     run(1000, false);
     (void)Stirrer_TakeActivity();
     CHECK(!Stirrer_OffCentre() && !Stirrer_TakeActivity());
-    /* Circling: every 10 deg step is a move; "moving" stays true. */
-    for (int deg = 0; deg <= 360; deg += 10) {
-        at(330, 500, deg, 200);
-        run(30, true);
-        CHECK(Stirrer_OffCentre() && Stirrer_TakeActivity());
-    }
-    /* Holding the stick still while deflected: not moving after 300 ms. */
-    run(400, true);
-    CHECK(!Stirrer_OffCentre() && !Stirrer_TakeActivity());
-    /* A 5 deg nudge is below the 8 deg threshold. */
-    at(330, 500, 5, 200);
-    run(50, true);
-    CHECK(!Stirrer_TakeActivity());
-    /* Side to side through the centre counts (out -> centre -> out). */
-    fake_x = 330; fake_y = 500;
-    run(30, true);
-    CHECK(Stirrer_TakeActivity());          /* returned to centre */
+    /* Push right and hold: one event after ~100 ms, none while held. */
     fake_x = 600;
-    run(30, true);
+    run(60, true);
+    CHECK(!Stirrer_TakeActivity());
+    run(100, true);
     CHECK(Stirrer_TakeActivity() && Stirrer_OffCentre());
-    fake_x = 330;
-    run(30, true);
+    run(2000, true);
+    CHECK(!Stirrer_TakeActivity() && !Stirrer_OffCentre());
+    /* Wiggling while still pushed does not count again. */
+    fake_x = 700; run(300, true);
+    fake_x = 550; run(300, true);
+    CHECK(!Stirrer_TakeActivity());
+    /* Returning to rest is not a push; the next push counts. */
+    fake_x = 330; run(100, true);
+    CHECK(!Stirrer_TakeActivity());
+    fake_x = 60; run(200, true);
     CHECK(Stirrer_TakeActivity());
-    fake_x = 60;
-    run(30, true);
-    CHECK(Stirrer_TakeActivity());
-    /* Small jitter inside the centre zone is never a move. */
-    fake_x = 330; run(400, true); (void)Stirrer_TakeActivity();
-    for (int i = 0; i < 20; ++i) { fake_x = (uint16_t)(330 + (i & 1 ? 30 : -30)); run(20, true); }
+    /* Side to side through the centre: every push counts. */
+    unsigned pushes = 0;
+    for (int i = 0; i < 3; ++i) {
+        fake_x = 330; run(50, true); fake_x = 600; run(300, true); pushes += Stirrer_TakeActivity();
+        fake_x = 330; run(50, true); fake_x = 60; run(300, true); pushes += Stirrer_TakeActivity();
+    }
+    CHECK(pushes == 6);
+    /* A 50 ms excursion (a glitch) is not a push. */
+    fake_x = 330; run(300, true); (void)Stirrer_TakeActivity();
+    fake_x = 600; run(50, true);
+    fake_x = 330; run(300, true);
+    CHECK(!Stirrer_TakeActivity());
+    /* Small circles (radius 100, never a push): each completed circle counts. */
+    unsigned events = 0;
+    for (int deg = 0; deg <= 720; deg += 10) { at(330, 500, deg, 100); run(30, true); events += Stirrer_TakeActivity(); }
+    CHECK(events == 2);
+    /* Big circles (radius 200): one push, then one event per circle. */
+    fake_x = 330; fake_y = 500; run(300, true); (void)Stirrer_TakeActivity();
+    events = 0;
+    for (int deg = 0; deg <= 720; deg += 10) { at(330, 500, deg, 200); run(30, true); events += Stirrer_TakeActivity(); }
+    CHECK(events == 3);
+    /* +/-30 counts of jitter around a resting stick is never activity. */
+    fake_x = 330; fake_y = 500; run(400, true); (void)Stirrer_TakeActivity();
+    for (int i = 0; i < 100; ++i) { fake_x = (uint16_t)(330 + (i & 1 ? 30 : -30)); run(20, true); }
+    CHECK(!Stirrer_TakeActivity());
+    /* A slow creep (60 counts over 6 s) is drift, not activity. */
+    for (int i = 0; i <= 60; ++i) { fake_x = (uint16_t)(330 + i); run(100, true); }
     CHECK(!Stirrer_TakeActivity());
     /* Stale samples stop "moving". */
-    fake_x = 600; run(30, true);
+    fake_x = 600; run(200, true);
     fake_adc_stall = true;
-    run(150, true);
+    run(350, true);
     CHECK(!Stirrer_OffCentre());
     fake_adc_stall = false;
     fake_x = 330;
     run(500, true);
+}
+
+/* Field bug (Nov 18): a stick resting about 55-60 counts from its learned
+ * centre, plus ADC noise, kept flipping across the centre-zone edge; every
+ * flip was "activity", so games never timed out. A resting stick, anywhere,
+ * with noise and slow drift, must give no activity at all. */
+static void test_resting_noise(void)
+{
+    static const int offsets[] = {0, 40, 55, 58, 60, 62, 65, 120};
+    /* Noise, plus a glitch case: every other sample jumps +200 counts, which a
+     * median of 3 cannot remove (2 of every 3 samples can be bad). */
+    static const int noise[] = {8, 20, 8};
+    static const int glitch[] = {0, 0, 200};
+    uint32_t seed = 12345u;
+    for (unsigned n = 0; n < 3; ++n) {
+        for (unsigned k = 0; k < sizeof offsets / sizeof offsets[0]; ++k) {
+            now = 200000u + 100000u * (n * 10u + k);
+            fake_x = 330; fake_y = 500;
+            Stirrer_Init(now);
+            run(1000, false);                   /* learn the centre at 330,500 */
+            fake_x = (uint16_t)(330 + offsets[k]);
+            run(1000, true);                    /* the stick comes to rest off-centre */
+            (void)Stirrer_TakeActivity();
+            unsigned events = 0;
+            for (uint32_t ms = 0; ms < 20000u; ms += 10u) {
+                seed = seed * 1103515245u + 12345u;
+                int nx = (int)((seed >> 16) % (2u * noise[n] + 1u)) - noise[n];
+                seed = seed * 1103515245u + 12345u;
+                int ny = (int)((seed >> 16) % (2u * noise[n] + 1u)) - noise[n];
+                int drift = (int)(ms * 6u / 20000u);   /* +6 counts over 20 s */
+                int g = (ms / 10u) & 1u ? glitch[n] : 0;
+                fake_x = (uint16_t)(330 + offsets[k] + drift + nx + g);
+                fake_y = (uint16_t)(500 + ny);
+                run(10, true);
+                events += Stirrer_TakeActivity();
+            }
+            if (events) fprintf(stderr, "rest offset %d, noise +/-%d, glitch %d: %u events\n",
+                                offsets[k], noise[n], glitch[n], events);
+            CHECK(events == 0);
+        }
+    }
 }
 
 static void test_relearn(void)
@@ -131,26 +189,25 @@ static void test_relearn(void)
     fake_x = 330; fake_y = 500;
     Stirrer_Init(now);
     run(1000, false);
-    /* Cooking: holding still off-centre never re-centres. */
+    /* Cooking: holding still off-centre never re-centres, so the spoon stays
+     * pushed (700 is still 370 counts right of the centre at 330). */
     fake_x = 700;
     run(5000, true);
-    (void)Stirrer_TakeActivity();
-    fake_x = 900;                           /* same direction from 330: not a move */
-    run(30, true);
-    CHECK(!Stirrer_TakeActivity());
-    fake_x = 330;                           /* back to the ORIGINAL centre: a move, so */
-    run(30, true);                          /* the centre was not re-learned at 700 */
-    CHECK(Stirrer_TakeActivity());
+    CHECK(S.pulse_us == STIR_PULSE_MAX_US);
     /* Not cooking: still 3 s at a new rest position -> re-centred there. */
     fake_x = 520; fake_y = 510;
     run(3500, false);
     (void)Stirrer_TakeActivity();
-    fake_x = 530;                           /* 10 counts from the new centre: centre zone */
+    fake_x = 530;                           /* 10 counts: not a move */
     run(100, false);
     CHECK(!Stirrer_TakeActivity() && !Stirrer_OffCentre());
-    fake_x = 330;                           /* 190 counts from 520: out -> a move */
-    run(30, false);
-    CHECK(Stirrer_TakeActivity());
+    /* 520 is now home: cooking there holds the spoon at centre... */
+    run(1000, true);
+    CHECK(S.pulse_us == STIR_PULSE_CENTER_US);
+    /* ...and 330, 190 counts left of the new centre, swings it left. */
+    fake_x = 330;
+    run(1500, true);
+    CHECK(S.pulse_us < STIR_PULSE_CENTER_US);
 }
 
 static void test_fault_recovery(void)
@@ -295,7 +352,8 @@ int main(void)
     fake_servo_reset();
     test_learned_centre_and_follow();
     test_asymmetric_range();
-    test_motion_by_angle();
+    test_motion();
+    test_resting_noise();
     test_relearn();
     test_fault_recovery();
     test_circles();

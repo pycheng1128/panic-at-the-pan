@@ -26,7 +26,7 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 | Input | Counts as activity when |
 |---|---|
 | Ingredient switch | flipped **ON or OFF** |
-| Joystick | it is **moving**: its direction around the learned rest position changes by ≥ 8°, or it leaves or returns to the centre (holding still doesn't count) |
+| Joystick | a **push**: the stick is held at least **150 ADC counts** from its rest position for **100 ms** straight (the next push counts after it comes back within 100), or a **completed stir circle**. Holding a push, ADC noise and glitches never count. (Nov 18: two looser rules let a resting stick's noise keep games from timing out.) |
 | Pan-flip limit switch | pressed |
 | Ultrasonic | a hand reads **3–40 cm** for **3 readings in a row**; a hand **held** in range keeps counting. Over 40 cm means no hand; under 3 cm is noise. |
 
@@ -70,7 +70,7 @@ Start presses and early Finish presses are **not** activity.
   - The count restarts when the next ingredient is added.
   - A burnt ingredient still scores its circles.
   - Circles with an empty pan score nothing.
-- Joystick moves still count as activity for the idle timer.
+- Joystick moves count as activity for the idle timer (see Activity).
 - The spoon is smoothed: single-sample spikes are dropped and tiny wobbles are ignored, so a still stick holds the spoon still.
 - Outside cooking, the spoon stays still at home.
 

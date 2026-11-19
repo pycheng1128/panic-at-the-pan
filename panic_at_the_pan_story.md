@@ -143,7 +143,7 @@ The score is shown **live** on the strips and **never goes below 0**.
 - **Activity is:**
   - an ingredient switch turned ON or OFF;
   - the flip switch;
-  - a joystick move;
+  - a joystick push or a completed stir circle (a resting stick's jitter doesn't count);
   - a hand within 40 cm of the sensor.
 
   Start and early Finish presses are not activity.

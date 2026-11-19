@@ -164,7 +164,7 @@ stateDiagram-v2
 - **Activity** is:
   - an ingredient switch turned ON or OFF;
   - the flip switch;
-  - a joystick move (direction changes ≥ 8°, or the stick leaves or returns to the centre);
+  - a joystick push (held ≥ 150 ADC counts from rest for 100 ms) or a completed stir circle;
   - a hand 3–40 cm away for 3 readings in a row (at most one activity per 0.5 s).
 
   Start and early Finish presses are **not** activity.
@@ -333,7 +333,7 @@ The main loop polls these modules on every pass. None of them is an ES service.
     - **±8 steps = one full circle**, in either direction.
     - Returning to the centre drops a partial circle, going back and forth cancels out, and a jump of 2 or more sectors is ignored.
     - CookSM takes the count on every tick.
-  - **Activity:** the stick changes direction by ≥ 8°, or leaves or returns to the centre zone.
+  - **Activity:** a push, meaning the stick is held at least 150 counts from rest for 100 ms straight (one per push; it re-arms once the stick is back within 100 counts), or a completed circle. Noise and short glitches can't do either.
   - **Spoon:** follows X only while cooking; otherwise it sits at home. The filter chain is:
     1. median of the last 3 readings;
     2. a low-pass filter on X;

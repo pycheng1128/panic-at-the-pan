@@ -23,8 +23,8 @@ void Stirrer_Init(uint32_t now_ms);  /* ADC + follower; spoon commanded home */
  * follower faults re-initialize instead of latching. */
 void Stirrer_Service(uint32_t now_ms, bool cooking);
 /* Centre is learned (stick still 0.3 s at boot; re-learned after 3 s still
- * outside cooking). "Moving" = stick direction changes >= 8 deg, or it leaves /
- * returns to the centre zone. */
+ * outside cooking). "Moving" = a push (>= 150 counts from rest for 100 ms
+ * straight, re-armed back within 100) or a completed stir circle. */
 bool Stirrer_OffCentre(void);     /* true while MOVING (diagnostic "moving=" in the report) */
 bool Stirrer_TakeActivity(void);  /* true once per detected move */
 /* Full joystick circles (8 sectors in one direction) since the last call. */

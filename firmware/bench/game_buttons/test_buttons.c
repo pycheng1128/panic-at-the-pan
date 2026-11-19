@@ -403,10 +403,17 @@ static void test_activity_sources(void) {
     elapsed(49000); assert(cooking()); /* Last flip at ~29.8 s. */
     wait_welcome(2000); step(200); release(1u);
 
+#if JOYSTICK_IS_ACTIVITY
     /* Joystick move beyond the threshold is activity. */
     begin(); elapsed(15000); stir_activity=true; step(1); assert(!stir_activity);
     elapsed(34500); assert(cooking());
     elapsed(35500); assert(QueryGameSM()==GAME_WELCOME && !stir_cooking); step(200);
+#else
+    /* Trial: a joystick move is taken but does not renew idle. */
+    begin(); elapsed(15000); stir_activity=true; step(1); assert(!stir_activity);
+    elapsed(19900); assert(cooking());
+    elapsed(20100); assert(QueryGameSM()==GAME_WELCOME && !stir_cooking); step(200);
+#endif
 
     /* A held hand (3 readings in range) keeps the game alive. */
     static const uint16_t steady[]={200}, flicker[]={200,200,450}, far[]={450}, near[]={20};
@@ -423,7 +430,8 @@ static void test_activity_sources(void) {
     begin(); hand(far,1); elapsed(5000); assert(!GameButtons_DistanceMm(&mm));
     hand(near,1); elapsed(10000); assert(!GameButtons_DistanceMm(&mm));
     elapsed(20100); assert(QueryGameSM()==GAME_WELCOME); hand(0,0); step(200);
-    puts("PASS: activity from flip id 6, joystick, held hand; flicker/out-of-range hand is not");
+    puts(JOYSTICK_IS_ACTIVITY ? "PASS: activity from flip id 6, joystick, held hand; flicker/out-of-range hand is not"
+                              : "PASS: activity from flip id 6 and held hand; joystick (trial), flicker/out-of-range hand are not");
 }
 
 static void test_recipe(void) {

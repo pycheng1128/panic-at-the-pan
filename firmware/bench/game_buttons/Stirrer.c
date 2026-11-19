@@ -8,10 +8,14 @@
 /* The joystick's resting position is LEARNED, not assumed to be 512: on the
  * bench this stick rests near X=330, which never armed the old fixed-centre
  * follower (spoon never moved) and counted as constant stirring.
- * "Moving" (idle activity) is a CHANGE of stick direction: the
- * angle around the learned centre changes by >= 8 degrees, or the stick leaves
- * or returns to the centre zone (so side-to-side pushes through the centre
- * count too). Holding the stick still, centred or deflected, is not moving. */
+ * Idle activity ("moving") is only something noise cannot fake:
+ *  - a PUSH: the stick stays >= PUSH_RADIUS from its rest position for
+ *    PUSH_HOLD_MS straight; the next push counts only after the stick has come
+ *    back within RELEASE_RADIUS;
+ *  - a completed stir circle (8 sectors in order).
+ * Field bugs (Nov 18): "direction changes >= 8 deg / crosses the centre-zone
+ * edge" and then "travels 80 counts within 1 s" both fired for a resting stick
+ * (noise and multi-sample glitches), so games never timed out. */
 #define SAMPLE_MS 10u
 #define DEADBAND 40u
 #define STABLE_COUNTS 8         /* "still" = within +/-8 counts on both axes */
@@ -19,7 +23,9 @@
 #define RELEARN_MS 3000u        /* still this long while not cooking -> re-centre */
 #define LEARN_TIMEOUT_MS 3000u  /* no stillness at boot: use the running average */
 #define CENTRE_RADIUS 60        /* counts; inside = centre zone */
-#define ANGLE_SIN2_X10000 194   /* sin^2(8 deg) = 0.0194 */
+#define PUSH_RADIUS 150         /* activity: pushed this far from rest... */
+#define PUSH_HOLD_MS 100u       /* ...for this long straight (glitches are shorter) */
+#define RELEASE_RADIUS 100      /* back inside this before the next push counts */
 #define MOVE_HOLD_MS 300u       /* "moving" holds this long after a move */
 #define CENTRE_MIN 200u         /* keeps Follower_Init's band checks valid */
 #define CENTRE_MAX 823u
@@ -44,7 +50,9 @@ static uint32_t last_start, last_sample, last_service, boot_ms, last_move, still
 static uint16_t raw_x = 512u, raw_y = 512u, centre_x = 512u, centre_y = 512u;
 static uint16_t pulse_us = STIR_PULSE_CENTER_US, still_x, still_y;
 static uint32_t still_sum_x, still_sum_y, still_n;
-static int32_t ref_dx, ref_dy;
+static bool push_armed, far_run;       /* next push may count; currently beyond PUSH_RADIUS */
+static uint32_t far_since;
+static uint32_t moves_total;            /* activity events, for the report */
 static bool fresh, learned, was_out, moved, activity, have_still;
 static uint16_t hist_x[3], hist_y[3];   /* median-of-3 spike filter */
 static uint8_t hist_n;
@@ -75,6 +83,7 @@ static void use_centre(uint16_t cx, uint16_t cy, uint32_t now_ms)
     (void)Follower_Init(&follower, &config, now_ms);
     learned = true;
     was_out = false;
+    push_armed = true; far_run = false;
     printf("STIR centre learned x=%u y=%u\r\n", (unsigned)cx, (unsigned)cy);
 }
 
@@ -85,6 +94,7 @@ void Stirrer_Init(uint32_t now_ms)
     fresh = learned = was_out = moved = activity = have_still = false;
     hist_n = 0;
     prev_sector = -1; sector_steps = 0; circles_pending = 0; circles_total = 0;
+    push_armed = true; far_run = false; moves_total = 0;
     boot_ms = last_sample = last_service = now_ms;
     still_n = 0;
     pulse_us = STIR_PULSE_CENTER_US;
@@ -93,18 +103,10 @@ void Stirrer_Init(uint32_t now_ms)
 
 static void move(uint32_t now_ms)
 {
+    ++moves_total;
     moved = true;
     last_move = now_ms;
     activity = true;
-}
-
-static bool angle_changed(int32_t ax, int32_t ay, int32_t bx, int32_t by)
-{
-    /* |delta angle| >= 8 deg  <=>  dot <= 0  or  cross^2 >= sin^2(8)*|a|^2*|b|^2. */
-    int64_t dot = (int64_t)ax * bx + (int64_t)ay * by;
-    int64_t cross = (int64_t)ax * by - (int64_t)ay * bx;
-    int64_t a2 = (int64_t)ax * ax + (int64_t)ay * ay, b2 = (int64_t)bx * bx + (int64_t)by * by;
-    return dot <= 0 || cross * cross * 10000 >= (int64_t)ANGLE_SIN2_X10000 * a2 * b2;
 }
 
 static void track_stillness(uint16_t x, uint16_t y, uint32_t now_ms, bool cooking)
@@ -141,11 +143,13 @@ static int8_t sector(int32_t dx, int32_t dy)
     return -dy > dx ? 6 : 7;
 }
 
-static void count_circle(bool out, int32_t dx, int32_t dy)
+/* True when a full circle completes. */
+static bool count_circle(bool out, int32_t dx, int32_t dy)
 {
+    bool done = false;
     if (!out) {                         /* back to centre: partial circle discarded */
         prev_sector = -1; sector_steps = 0;
-        return;
+        return false;
     }
     int8_t s = sector(dx, dy);
     if (prev_sector >= 0 && s != prev_sector) {
@@ -157,25 +161,34 @@ static void count_circle(bool out, int32_t dx, int32_t dy)
             sector_steps = 0;
             if (circles_pending < UINT8_MAX) ++circles_pending;
             ++circles_total;
+            done = true;
         }
     }
     prev_sector = s;
+    return done;
 }
 
 static void detect_motion(uint16_t x, uint16_t y, uint32_t now_ms)
 {
     int32_t dx = (int32_t)x - centre_x, dy = (int32_t)y - centre_y;
-    bool out = dx * dx + dy * dy >= CENTRE_RADIUS * CENTRE_RADIUS;
-    count_circle(out, dx, dy);
-    if (out) {
-        if (!was_out || angle_changed(ref_dx, ref_dy, dx, dy)) {
-            move(now_ms);
-            ref_dx = dx; ref_dy = dy;
-        }
-    } else if (was_out) {
-        move(now_ms);                   /* returned to centre */
-    }
+    int32_t r2 = dx * dx + dy * dy;
+    bool out = r2 >= CENTRE_RADIUS * CENTRE_RADIUS;
+    if (count_circle(out, dx, dy)) move(now_ms);    /* every full circle is activity */
     was_out = out;
+    if (r2 <= RELEASE_RADIUS * RELEASE_RADIUS) {    /* back near rest: re-arm */
+        push_armed = true;
+        far_run = false;
+        return;
+    }
+    if (r2 < PUSH_RADIUS * PUSH_RADIUS) {           /* in between: no push, run broken */
+        far_run = false;
+        return;
+    }
+    if (!far_run) { far_run = true; far_since = now_ms; }
+    if (push_armed && (uint32_t)(now_ms - far_since) >= PUSH_HOLD_MS) {
+        push_armed = false;                         /* one event per push */
+        move(now_ms);
+    }
 }
 
 static uint16_t median3(const uint16_t v[3])
@@ -274,12 +287,14 @@ void Stirrer_Report(void)
 {
     static const char *const names[] = {"WAIT_CENTRE", "ACTIVE", "FAULT"};
     int dx = (int)raw_x - (int)centre_x, dy = (int)raw_y - (int)centre_y;
-    printf("STIR x=%u y=%u centre=%u,%u range=%u..%u learned=%u dx=%d dy=%d zone=%s moving=%u "
-           "circles=%lu sector=%d steps=%d follower=%s spoon=%uus\r\n",
+    unsigned r = 0;                     /* integer distance from rest */
+    while ((r + 1u) * (r + 1u) <= (unsigned)(dx * dx + dy * dy)) ++r;
+    printf("STIR x=%u y=%u centre=%u,%u range=%u..%u learned=%u dx=%d dy=%d r=%u zone=%s moving=%u "
+           "moves=%lu armed=%u circles=%lu sector=%d steps=%d follower=%s spoon=%uus\r\n",
            (unsigned)raw_x, (unsigned)raw_y, (unsigned)centre_x, (unsigned)centre_y,
            (unsigned)config.adc_min, (unsigned)config.adc_max, (unsigned)learned,
-           dx, dy, was_out ? "OUT" : "CENTRE", (unsigned)Stirrer_OffCentre(),
-           (unsigned long)circles_total, (int)prev_sector, (int)sector_steps,
+           dx, dy, r, was_out ? "OUT" : "CENTRE", (unsigned)Stirrer_OffCentre(),
+           (unsigned long)moves_total, (unsigned)push_armed, (unsigned long)circles_total, (int)prev_sector, (int)sector_steps,
            learned && follower.state <= FOLLOWER_FAULT ? names[follower.state] : "LEARNING",
            (unsigned)pulse_us);
 }
