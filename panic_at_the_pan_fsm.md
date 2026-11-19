@@ -152,7 +152,7 @@ stateDiagram-v2
 | CookingEarly, CookingFinishable | `ES_TIMEOUT(IDLE)` [20 s with no activity] | Stop timers. Post `GAME_END(idle)`. | TimedOut |
 | TimedOut | — (same step) | Post `GAME_RESET`. **No treat.** | Welcome |
 | GameOver | `ES_TIMEOUT(SCROLL)` [message on screen] | Scroll one column | GameOver |
-| GameOver | `ES_TIMEOUT(SCROLL)` [message gone] | Big score across both strips. E-ink starts clearing. **Open the treat if the score is ≥ 50.** Start `RESULT` (3 s). | GameOver |
+| GameOver | `ES_TIMEOUT(SCROLL)` [message gone] | Big score across both strips. E-ink starts clearing. **Open the treat if the score is ≥ 50** (it closes itself 20 s later). Start `RESULT` (3 s). | GameOver |
 | GameOver | `ES_TIMEOUT(RESULT)` | Post `GAME_RESET`. Start the welcome banner. | Welcome |
 | Any state except Welcome | `GAME_ABORT` [link lost for 1.2 s] | Post `GAME_RESET`. No treat. | Welcome |
 | Any | `ES_ERROR` | Stop timers, lamps off | Fault: PIC1 resets (§7) |
@@ -349,7 +349,7 @@ The main loop polls these modules on every pass. None of them is an ES service.
     4. 4 µs output hysteresis.
 - **Treat** (MG995 dispenser):
   - Closed at power-up.
-  - Opens at the big score if the score is ≥ 50, and stays open.
+  - Opens at the big score if the score is ≥ 50, then closes by itself **20 s after opening** (`TREAT_OPEN_MS`).
   - Every Dish intro commands closed.
   - While open it keeps receiving pulses; after a close, the pulses stop 2.5 s later and the gearbox holds the gate.
 - **LED strips** (two MAX7219 strips): GameSM picks the screen. The screens are the Welcome banner, the dish banner, the dashboard (score, plus time counting 60 → 0), the end message with the score, and the big score.

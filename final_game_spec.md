@@ -12,7 +12,7 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 | **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label, plus STIRS / FLIPS counts (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
 | **End message** | Top strip scrolls **"TIME'S UP. GAME OVER"** (at 60 s) or **"GAME OVER"** (Finish pressed); bottom strip holds the final score | Icons stay visible | Same as Welcome | Music | Both off | Spoon returns home |
 | **Big score**: after the message scrolls off | Final score in a big font across both strips, **3 s** | Starts clearing to white | Same as Welcome | Music | Both off | **Treat dispensed** if score ≥ 50 |
-| → **Welcome** | | white | | | Start ON | Treat gate **stays open** if it opened; it closes when the next game starts |
+| → **Welcome** | | white | | | Start ON | An open treat gate closes **20 s after it opened**, or sooner if the next game starts |
 
 - **Scroll speed:** all scrolling text runs at **2×** the old speed (25 ms per column). Dish intro ≈ 7.8 s (≈ 10 s for the stir-fry); end messages ≈ 4.8 s ("TIME'S UP. GAME OVER") or ≈ 2.6 s ("GAME OVER").
 - **Finish button:** ignored before 30 s of cooking. After that it ends the game.
@@ -107,8 +107,9 @@ The heat target, ideal stir circles and ideal flips belong to each ingredient, w
 ## Treat dispenser (MG995, PIC1 pin 14)
 
 - At power-up: move to **closed**.
-- When the big score appears and the score is ≥ 50: rotate to **release** and **stay open**, through Welcome.
-- When the next game starts (Start pressed): always rotate to **closed**.
+- When the big score appears and the score is ≥ 50: rotate to **release**.
+- **20 s after opening** it rotates back to **closed** by itself.
+- When the next game starts (Start pressed): always rotate to **closed**, even if the 20 s are not up.
 - Closed and release positions are calibrated on the built dispenser.
 
 ## Sound (PIC2 speaker)

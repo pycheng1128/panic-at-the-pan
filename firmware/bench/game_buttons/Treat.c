@@ -7,6 +7,8 @@
 /* RAM-only calibration: Treat_Key nudges these and later moves use them. */
 static uint16_t closed_us = TREAT_CLOSED_US, release_us = TREAT_RELEASE_US;
 static bool rotated, at_release;
+static bool timed_open;         /* game-opened: closes TREAT_OPEN_MS after opened_at */
+static uint32_t opened_at;
 #if TREAT_DRIVE_MS > 0
 static bool driving;
 static uint32_t moved_at;
@@ -33,19 +35,21 @@ static void move(bool release, uint32_t now_ms)
 
 void Treat_Init(uint32_t now_ms)
 {
-    rotated = false;
+    rotated = timed_open = false;
     move(false, now_ms);
 }
 
 void Treat_Release(uint32_t now_ms)
 {
     rotated = true;
+    timed_open = TREAT_OPEN_MS > 0;
+    opened_at = now_ms;
     move(true, now_ms);
 }
 
 void Treat_Close(uint32_t now_ms)
 {
-    rotated = false;
+    rotated = timed_open = false;
     move(false, now_ms);
 }
 
@@ -53,6 +57,10 @@ bool Treat_Rotated(void) { return rotated; }
 
 void Treat_Service(uint32_t now_ms)
 {
+    if (timed_open && (uint32_t)(now_ms - opened_at) >= TREAT_OPEN_MS) {
+        printf("TREAT auto-close %lu ms after opening\r\n", (unsigned long)TREAT_OPEN_MS);
+        Treat_Close(now_ms);
+    }
 #if TREAT_DRIVE_MS > 0
     if (driving && (uint32_t)(now_ms - moved_at) >= TREAT_DRIVE_MS) {
         driving = false;
@@ -74,8 +82,8 @@ bool Treat_Key(char key, uint32_t now_ms)
 {
     switch (key) {
     case 'd': Servo50Hz_Report(); return true; /* register-level check */
-    case 'o': Treat_Release(now_ms); break;
-    case 'c': rotated = false; move(false, now_ms); break;
+    case 'o': rotated = true; timed_open = false; move(true, now_ms); break; /* stays open */
+    case 'c': Treat_Close(now_ms); break;
     case '+': case '-':
         if (at_release) release_us = nudge(release_us, key == '+');
         else closed_us = nudge(closed_us, key == '+');

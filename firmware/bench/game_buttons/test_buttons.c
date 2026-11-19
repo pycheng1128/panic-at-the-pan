@@ -364,7 +364,7 @@ static void test_timeout_treat(void) {
     wait_welcome(IDLE_TIMEOUT_MS+1000); /* back to Welcome by idle, no treat */
     assert(!treat_rotated && treat_releases==releases+1);
     step(200);
-    puts("PASS: 60 s -> TIME'S UP. GAME OVER (4.8 s), treat at big score >= 50, open until next start");
+    puts("PASS: 60 s -> TIME'S UP. GAME OVER (4.8 s), treat at big score >= 50, still open at Welcome, closed at next start");
 }
 
 static void test_late_points(void) {

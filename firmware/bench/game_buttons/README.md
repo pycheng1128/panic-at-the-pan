@@ -50,7 +50,7 @@ Everything builds, and the host tests pass. Commit b877530 (git tag `checked-off
 7. **End.** Then the big score shows for 3 s.
    - The E-ink clears.
    - The treat releases if the score is ≥ 50.
-   - Welcome returns; an open treat gate stays open until Start is pressed for the next game.
+   - Welcome returns. An open treat gate closes by itself 20 s after opening (`TREAT_OPEN_MS` in [Treat.h](Treat.h)), or sooner if Start is pressed.
 8. **Idle timeout.** With no activity for 20 s, the game goes straight to Welcome with no treat.
    - Activity is ingredient switch ON/OFF, the flip switch, a hand within 40 cm, or a joystick push (held ≥ 150 ADC counts from rest for 100 ms) or completed stir circle; a resting stick's noise never counts. Press `j` to see `r=` (distance from rest) and `moves=` (activity count).
 

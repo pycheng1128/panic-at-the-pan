@@ -35,7 +35,7 @@ static void test_drive_window(void)
     Treat_Release(6000);
     CHECK(T.pulsing && T.pulse_us == TREAT_RELEASE_US);
     Treat_Service(6000 + TREAT_DRIVE_MS);
-    Treat_Service(60000);                   /* open: keeps pulsing until closed */
+    Treat_Service(6000 + TREAT_OPEN_MS - 1); /* open: keeps pulsing until it auto-closes */
     CHECK(T.pulsing && T.disables == 1 && Treat_Rotated());
     Treat_Close(0xFFFFFFF0u);               /* window survives ms wraparound */
     Treat_Service(0xFFFFFFF0u + TREAT_DRIVE_MS - 1);
@@ -46,10 +46,42 @@ static void test_drive_window(void)
     for (uint32_t t = 1000; t < 200000; t += 997) Treat_Service(t);
     CHECK(T.pulsing && T.disables == 0);    /* hold: keep pulsing */
     Treat_Release(200000);
-    Treat_Service(900000);
+    Treat_Service(200000 + TREAT_OPEN_MS - 1);
     CHECK(T.pulsing && T.pulse_us == TREAT_RELEASE_US);
     Treat_Close(900001);
 #endif
+}
+
+/* A game-opened gate closes by itself TREAT_OPEN_MS later. A new game that
+ * closes it sooner cancels that; the 'o' calibration key never auto-closes. */
+static void test_auto_close(void)
+{
+    Treat_Init(0);
+    Treat_Release(1000);
+    Treat_Service(1000 + TREAT_OPEN_MS - 1);
+    CHECK(Treat_Rotated() && T.pulse_us == TREAT_RELEASE_US && T.pulsing);
+    unsigned writes = T.writes;
+    Treat_Service(1000 + TREAT_OPEN_MS);    /* exactly 20 s after opening */
+    CHECK(!Treat_Rotated() && T.pulse_us == TREAT_CLOSED_US && T.writes == writes + 1);
+    Treat_Service(1000 + 3 * TREAT_OPEN_MS);
+    CHECK(T.pulse_us == TREAT_CLOSED_US && T.writes == writes + 1); /* closes once */
+    /* Closed early by the next game's start: no later auto-close move. */
+    Treat_Release(100000);
+    Treat_Close(105000);
+    writes = T.writes;
+    Treat_Service(100000 + TREAT_OPEN_MS + 1);
+    CHECK(T.writes == writes && !Treat_Rotated());
+    /* The timer survives ms wraparound. */
+    Treat_Release(0xFFFFF000u);
+    Treat_Service(0xFFFFF000u + TREAT_OPEN_MS - 1);
+    CHECK(Treat_Rotated() && T.pulse_us == TREAT_RELEASE_US);
+    Treat_Service(0xFFFFF000u + TREAT_OPEN_MS);
+    CHECK(!Treat_Rotated() && T.pulse_us == TREAT_CLOSED_US);
+    /* Calibration: 'o' stays open however long it takes. */
+    CHECK(Treat_Key('o', 300000) && T.pulse_us == TREAT_RELEASE_US);
+    Treat_Service(300000 + 5 * TREAT_OPEN_MS);
+    CHECK(Treat_Rotated() && T.pulse_us == TREAT_RELEASE_US);
+    CHECK(Treat_Key('c', 300000 + 5 * TREAT_OPEN_MS + 1) && !Treat_Rotated());
 }
 
 static void test_keys(void)
@@ -83,6 +115,8 @@ int main(void)
     test_power_up_and_flag();
     fake_servo_reset();
     test_drive_window();
+    fake_servo_reset();
+    test_auto_close();
     fake_servo_reset();
     test_keys();                            /* last: leaves nudged values in RAM */
     printf("test_treat (TREAT_DRIVE_MS=%u): PASS\n", (unsigned)TREAT_DRIVE_MS);

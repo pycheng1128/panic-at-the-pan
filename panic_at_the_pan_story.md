@@ -67,7 +67,7 @@ The ending:
 
 1. The top strip scrolls **"GAME OVER"**, and the bottom strip shows the final score.
 2. The score fills both strips in a big font for 3 seconds, and the E-ink pan clears.
-3. With **50 points or more**, the **treat gate opens**. It stays open until the next guest presses Start.
+3. With **50 points or more**, the **treat gate opens**. It closes by itself 20 seconds later, or as soon as the next guest presses Start.
 4. The machine returns to Welcome.
 
 If a guest wanders off and nothing is touched for **20 seconds**, the machine goes straight back to Welcome, with **no** treat.
@@ -142,7 +142,7 @@ The score is shown **live** on the strips and **never goes below 0**.
 ### 3.7 End of game and treat
 
 - **End sequence** (60 s or Finish): an end message, then the big score for 3 s, then Welcome. The whole sequence takes well under 30 s.
-- **Treat:** only if the final score is **≥ 50**. The gate opens at the big score and stays open until the next game starts.
+- **Treat:** only if the final score is **≥ 50**. The gate opens at the big score and closes 20 s later, or sooner if the next game starts.
 
 ### 3.8 Idle timeout and activity
 
