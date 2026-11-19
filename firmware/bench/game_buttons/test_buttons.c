@@ -266,6 +266,7 @@ static void control_matches_cook(void) {
     assert(p.audio_enabled==c.sizzle && p.audio_zone==(uint8_t)c.zone);
     assert(p.lcd_mode==(uint8_t)c.lcd_mode && p.burnt==c.burnt);
     assert(p.burn_seq==c.burn_seq && p.target_cm==c.target_cm);
+    assert(p.stirs==c.stirs && p.flips==c.flips);  /* LCD counters reach PIC2 */
 }
 static void console_noise(void) {
     /* Even a corrupted byte that looks like an ingredient must be ignored. */
@@ -407,6 +408,8 @@ static void test_activity_sources(void) {
     assert(score==0 && cooking());
     elapsed(29500); assert(cooking()); /* Flip at ~10 s renewed idle. */
     press(1u); press(0x40); release(0x40); assert(score==12);
+    stir_circles=3; step(200); control_matches_cook(); /* PIC2's LCD counters follow */
+    assert(ButtonSensor_Control(&sensor).stirs==3 && ButtonSensor_Control(&sensor).flips==1);
     elapsed(49000); assert(cooking()); /* Last flip at ~29.8 s. */
     wait_welcome(2000); step(200); release(1u);
 

@@ -48,7 +48,7 @@ flowchart TB
 ```
 
 - **PIC2 → PIC1:** input edges (ingredient ON, ingredient OFF, Start, Finish, flip) and ultrasonic readings.
-- **PIC1 → PIC2 heartbeat:** Start lamp, Finish lamp, LCD mode, zone, heat target, sizzle on/off, burnt flag and a burn counter.
+- **PIC1 → PIC2 heartbeat:** Start lamp, Finish lamp, LCD mode, zone, heat target, sizzle on/off, burnt flag, a burn counter, and the current ingredient's stir and flip counts (for the LCD's bottom line).
 
 ### 1b. Events between the state machines
 
@@ -282,10 +282,10 @@ A repeat `INGREDIENT_ADDED` for an ingredient already added is ignored in every 
 
 | CookSM state | LCD mode | LCD shows | Sound |
 |---|---|---|---|
-| Off | ATTRACT | Bar sweeps by itself; "WAITING FOR HEAT INPUTS" | Music |
-| PanEmpty | WAITING | Bar follows the hand; "WAITING" | Music |
-| Cooking | ZONE | Heat bar, band marks, zone label | Music + sizzle for the zone |
-| Burnt | ZONE | "BURNT" | Burnt sound once, then music + sizzle |
+| Off | ATTRACT | Bar sweeps by itself; "WAITING FOR HEAT INPUTS"; bottom line blank | Music |
+| PanEmpty | WAITING | Bar follows the hand; "WAITING"; "STIRS 0  FLIPS 0" | Music |
+| Cooking | ZONE | Heat bar, band marks, zone label; "STIRS n  FLIPS n" for this ingredient | Music + sizzle for the zone |
+| Burnt | ZONE | "BURNT"; counts keep updating | Burnt sound once, then music + sizzle |
 
 ---
 

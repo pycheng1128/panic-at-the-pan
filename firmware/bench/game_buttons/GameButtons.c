@@ -155,9 +155,11 @@ static void forward_cook(void) {
     PeerControl next=control;
     next.audio_enabled=c.sizzle; next.audio_zone=(uint8_t)c.zone; next.lcd_mode=(uint8_t)c.lcd_mode;
     next.burnt=c.burnt; next.burn_seq=c.burn_seq; next.target_cm=c.target_cm;
+    next.stirs=c.stirs; next.flips=c.flips>63u?63u:c.flips;
     if(next.audio_enabled==control.audio_enabled && next.audio_zone==control.audio_zone &&
        next.lcd_mode==control.lcd_mode && next.burnt==control.burnt &&
-       next.burn_seq==control.burn_seq && next.target_cm==control.target_cm) return;
+       next.burn_seq==control.burn_seq && next.target_cm==control.target_cm &&
+       next.stirs==control.stirs && next.flips==control.flips) return;
     control=next; PeerLink_SendControl(&peer,&control);
 }
 bool GameButtons_Service(void) {
@@ -186,8 +188,9 @@ void GameButtons_Status(void) {
     printf("Treat rotated=%u servo_pps=%s spoon=%uus joyX=%u hand=%s%umm age=%lums\r\n",
         Treat_Rotated(),Servo50Hz_Routed()?"OK":"NOT_ROUTED",(unsigned)Stirrer_PulseUs(),(unsigned)Stirrer_RawX(),hand_valid?"":"invalid/",
         (unsigned)hand_mm,(unsigned long)(clock_ms()-hand_rx_ms));
-    printf("Cook lcd=%u zone=%u sizzle=%u burnt=%u seq=%u target=%ucm\r\n",
-        (unsigned)c.lcd_mode,(unsigned)c.zone,c.sizzle,c.burnt,(unsigned)c.burn_seq,(unsigned)c.target_cm);
+    printf("Cook lcd=%u zone=%u sizzle=%u burnt=%u seq=%u target=%ucm stirs=%u flips=%u\r\n",
+        (unsigned)c.lcd_mode,(unsigned)c.zone,c.sizzle,c.burnt,(unsigned)c.burn_seq,(unsigned)c.target_cm,
+        (unsigned)c.stirs,(unsigned)c.flips);
     printf("PIC1 UART2 tx=%lu rx=%lu overrun=%lu errors=%lu txfull=%lu frames=%lu bad=%lu faults=%lu\r\n",
         (unsigned long)u.tx_bytes,(unsigned long)u.rx_bytes,(unsigned long)u.overruns,
         (unsigned long)u.rx_errors,(unsigned long)u.tx_full,(unsigned long)peer.valid_frames,

@@ -11,10 +11,12 @@ typedef enum { PEER_INPUT, PEER_SENSOR_READING, PEER_CONTROL, PEER_STATUS } Peer
 /* Controller -> sensor, repeated in every heartbeat. audio_enabled = sizzle on,
  * audio_zone = CookZone_t (0..3). Final-game LCD fields: lcd_mode = CookLcdMode_t
  * (0 attract, 1 waiting, 2 zone), burnt, burn_seq (0..3, change = burnt cue),
- * target_cm (0 = none). */
+ * target_cm (0 = none), stirs (0..255) and flips (0..63, larger values are sent
+ * as 63): the current ingredient's counts for the LCD. */
 typedef struct {
     bool lamp; uint8_t audio_zone; bool audio_enabled; bool start_lamp;
     uint8_t lcd_mode; bool burnt; uint8_t burn_seq; uint8_t target_cm;
+    uint8_t stirs, flips;
 } PeerControl;
 typedef struct {
     PeerEventKind kind;

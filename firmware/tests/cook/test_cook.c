@@ -158,14 +158,18 @@ int main(void)
 
     /* Stir, live: +1 per full circle up to the ideal count, -1 per circle beyond. */
     reset_all(12); start(13);
+    assert(CookSM_Output().stirs == 0 && CookSM_Output().flips == 0); /* empty pan */
     circles(4); assert(delta_count == 0);                 /* empty pan: consumed, ignored */
     stir_circles = 2; add(0); assert(delta_count == 0);   /* pre-ingredient circles too */
     circles(2); assert(delta_count == 2 && delta_sum == 2000);   /* protein: ideal 3 */
+    assert(CookSM_Output().stirs == 2 && CookSM_Output().flips == 0); /* LCD counters */
     circles(1); assert(delta_count == 3 && delta_sum == 3000);
     circles(2); assert(delta_count == 5 && deltas[3] == -1000 && deltas[4] == -1000);
     circles(0); assert(delta_count == 5);
     /* The count restarts with each ingredient. */
-    add(1); clear_deltas(); circles(6); assert(delta_count == 6 && delta_sum == 4000); /* carb 5 */
+    add(1); assert(CookSM_Output().stirs == 0);            /* counters restart per ingredient */
+    clear_deltas(); circles(6); assert(delta_count == 6 && delta_sum == 4000); /* carb 5 */
+    assert(CookSM_Output().stirs == 6);
     add(3); clear_deltas(); circles(6); circles(1); assert(delta_sum == 5000);         /* spice 6 */
     add(4); clear_deltas(); circles(2); assert(delta_sum == -2000);                    /* oil 0 */
     add(2); clear_deltas(); circles(1); assert(delta_sum == -1000);                    /* veg 0 */
@@ -185,7 +189,9 @@ int main(void)
            deltas[2] == -2000 && deltas[3] == -2000);
     add(1); clear_deltas(); flip(); assert(delta_count == 1 && deltas[0] == 2000);
     add(1); flip(); assert(delta_count == 2 && deltas[1] == 2000); /* repeat ignored */
+    assert(CookSM_Output().flips == 2);
     flip(); flip(); flip();                                         /* carb 4 */
+    assert(CookSM_Output().flips == 5);
     assert(delta_count == 5 && deltas[2] == 2000 && deltas[3] == 2000 && deltas[4] == -2000);
     add(2); clear_deltas(); flip(); flip();                         /* vegetables 1 */
     assert(delta_count == 2 && deltas[0] == 2000 && deltas[1] == -2000);

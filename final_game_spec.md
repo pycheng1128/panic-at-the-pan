@@ -9,7 +9,7 @@ Team decisions recorded November 17, 2026. Where this conflicts with the [game b
 | **Power-up** | → Welcome | white | → Welcome | → Welcome | → Welcome | Treat servo moves to **closed** once |
 | **Welcome** | "Welcome to Panic at the Pan" scrolls | white (no other content) | Bar sweeps by itself; label "WAITING FOR HEAT INPUTS" | Background music | Start **ON** (solid), Finish off | Spoon still at home |
 | **Dish intro** (fresh Start press) | "YOUR DISH TODAY: …" scrolls once, naming this game's dish (see Dishes) | unchanged | Same as Welcome | Music | Both off | Still |
-| **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
+| **Cooking**: 60 s clock starts after the intro | Score and time dashboard; time counts **60 → 0** as a number | Icon of each added ingredient | Live heat bar and zone label, plus STIRS / FLIPS counts (see Heat) | Music + sizzle + burnt sound | Finish **ON** (solid) from 30 s | Spoon follows joystick |
 | **End message** | Top strip scrolls **"TIME'S UP. GAME OVER"** (at 60 s) or **"GAME OVER"** (Finish pressed); bottom strip holds the final score | Icons stay visible | Same as Welcome | Music | Both off | Spoon returns home |
 | **Big score**: after the message scrolls off | Final score in a big font across both strips, **3 s** | Starts clearing to white | Same as Welcome | Music | Both off | **Treat dispensed** if score ≥ 50 |
 | → **Welcome** | | white | | | Start ON | Treat gate **stays open** if it opened; it closes when the next game starts |
@@ -64,6 +64,7 @@ The heat target, ideal stir circles and ideal flips belong to each ingredient, w
   - Two zone marks show the current band and move when an ingredient is added.
   - Before the first ingredient, the bar follows the hand and the label reads **"WAITING"**.
   - After that, the label shows the zone, or **"BURNT"** once the current ingredient burns.
+  - A bottom line below the panel shows **"STIRS n  FLIPS n"**: the current ingredient's full circles and flips so far (shown up to 99). Both restart at 0 with each new ingredient. The line shows 0 / 0 with an empty pan, and is blank on the Welcome, intro and end screens.
 - **Heat points:** while an ingredient is in the pan and not burnt, at most **+1 point per second** with the hand exactly on target. This falls linearly to 0 at 8 cm from the target, computed every 100 ms.
 - **Burning:** **3 s straight in TOO MUCH** burns the current ingredient, with **−10** once. A burnt ingredient earns **no more heat points**. Adding the next ingredient clears the burn and sets the new target. The burnt sound plays once.
 - **Empty pan:** no sizzle and no heat points. Music keeps playing.

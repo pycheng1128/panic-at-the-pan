@@ -151,6 +151,7 @@ int main(void) {
         HeatAudio_Set(sync&&c.audio_enabled,c.audio_zone,cue_seq); /* Music always plays. */
         HeatViewMode mode=sync&&c.lcd_mode<=HEATVIEW_ZONE?(HeatViewMode)c.lcd_mode:HEATVIEW_ATTRACT;
         HeatView_Set(mode,c.audio_zone,c.burnt,c.target_cm,local_mm,t);
+        HeatView_SetCounts(c.stirs,c.flips); /* bottom line: this ingredient's stirs/flips */
         /* One bounded LCD step per pass, only when nothing time-critical is
          * pending: ranger idle well before its next trigger, no MCP transfer
          * in flight, and no queued link TX (RX is interrupt-driven). */
@@ -167,7 +168,7 @@ int main(void) {
                 ok?"OK":"FAULT",sync?"READY":"WAIT",sensor.raw,edges,start_lamp?"ON":"OFF",lamp?"ON":"OFF",(unsigned long)sensor.link.faults);
             text(line); old_ok=ok; old_sync=sync; old_lamp=lamp; old_start=start_lamp; old_mode=mode; last_status=t;
             PeerUartStats u=PeerUart_GetStats();
-            char diagnostics[192];
+            char diagnostics[224];
             snprintf(diagnostics,sizeof diagnostics,
                 "PIC2 UART2 tx=%lu rx=%lu overrun=%lu errors=%lu txfull=%lu frames=%lu bad=%lu\r\n",
                 (unsigned long)u.tx_bytes,(unsigned long)u.rx_bytes,(unsigned long)u.overruns,
@@ -182,10 +183,10 @@ int main(void) {
                 (unsigned long)d.tx_low,(unsigned long)d.tx_high);
             text(diagnostics);
             snprintf(diagnostics,sizeof diagnostics,
-                "PIC2 audio=%s RPB15R=%lu sizzle=%s zone=%u burns=%u range=%umm%s n=%lu lcd=%s/%s burnt=%s target=%ucm steps=%lu pps=%s\r\n",
+                "PIC2 audio=%s RPB15R=%lu sizzle=%s zone=%u burns=%u range=%umm%s n=%lu lcd=%s/%s burnt=%s target=%ucm stirs=%u flips=%u steps=%lu pps=%s\r\n",
                 HeatAudio_Healthy()?"OK":"FAULT",(unsigned long)RPB15R,sync&&c.audio_enabled?"ON":"OFF",
                 c.audio_zone,cue_seq,local_mm,range_valid?"":"(none)",(unsigned long)range_samples,
-                lcd?"OK":"FAULT",lcd_name(mode),c.burnt?"YES":"NO",c.target_cm,(unsigned long)lcd_steps,
+                lcd?"OK":"FAULT",lcd_name(mode),c.burnt?"YES":"NO",c.target_cm,(unsigned)c.stirs,(unsigned)c.flips,(unsigned long)lcd_steps,
                 pps_ok()?"OK":"MISMATCH");
             text(diagnostics);
         }

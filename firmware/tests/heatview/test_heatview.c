@@ -218,12 +218,14 @@ static void check_static_layout(void)
 
 static void test_glyphs(void)
 {
-    for (int a = 0; a < 26; ++a) {
+    for (int a = 0; a < 37; ++a) {               /* letters and digits, all distinct */
+        if (a == 26) continue;                   /* space */
         int bits = 0;
         for (int i = 0; i < 5; ++i) bits |= glyphs[a][i];
         assert(bits);
-        for (int b = a + 1; b < 26; ++b) assert(memcmp(glyphs[a], glyphs[b], 5) != 0);
+        for (int b = a + 1; b < 37; ++b) if (b != 26) assert(memcmp(glyphs[a], glyphs[b], 5) != 0);
     }
+    assert(glyph_for('0') == glyphs[27] && glyph_for('9') == glyphs[36] && glyph_for('-') == glyphs[26]);
     for (int i = 0; i < 5; ++i) assert(glyphs[26][i] == 0);
     for (int l = 0; l < LBL_COUNT; ++l)
         for (unsigned line = 0; line < layouts[labels[l].layout].lines; ++line)
@@ -447,6 +449,72 @@ static void test_fuzz(void)
     }
 }
 
+/* Read the bottom counter line back off the glass: names MUTED, digits WHITE. */
+static void decode_counts(char out[COUNT_GROUPS][COUNT_CELLS + 1])
+{
+    const unsigned s = COUNT_SCALE;
+    for (unsigned g = 0; g < COUNT_GROUPS; ++g) {
+        for (unsigned c = 0; c < COUNT_CELLS; ++c) {
+            const unsigned x0 = count_x[g] + 6u * s * c;
+            const uint16_t want_color = c < COUNT_NAME ? MUTED : WHITE;
+            uint8_t cols[6] = {0};
+            for (unsigned r = 0; r < 7u * s; ++r)
+                for (unsigned px = 0; px < 6u * s; ++px) {
+                    const uint16_t v = fb[COUNT_Y + r][x0 + px];
+                    if (v == BACKGROUND) continue;
+                    assert(v == want_color);
+                    cols[px / s] |= (uint8_t)(1u << (r / s));
+                }
+            assert(cols[5] == 0);
+            int found = -1;
+            for (int k = 0; k < 37; ++k)
+                if (memcmp(glyphs[k], cols, 5) == 0) found = k;
+            assert(found >= 0);
+            out[g][c] = found == 26 ? ' ' : found < 26 ? (char)('A' + found) : (char)('0' + found - 27);
+        }
+        out[g][COUNT_CELLS] = '\0';
+    }
+}
+
+static void check_counts(const char *stirs, const char *flips)
+{
+    char got[COUNT_GROUPS][COUNT_CELLS + 1];
+    decode_counts(got);
+    assert(strcmp(got[0], stirs) == 0 && strcmp(got[1], flips) == 0);
+}
+
+static void test_counts(void)
+{
+    HeatView_SetCounts(3, 2);
+    set_and_settle(HEATVIEW_ATTRACT, 0, false, 0, 0);
+    check_counts("        ", "        ");          /* Welcome / end: blank */
+    HeatView_SetCounts(0, 0);
+    set_and_settle(HEATVIEW_WAITING, 0, false, 0, 0);
+    check_counts("STIRS 0 ", "FLIPS 0 ");          /* empty pan: zeros */
+    HeatView_SetCounts(3, 12);
+    set_and_settle(HEATVIEW_ZONE, 2, false, 14, 140);
+    check_counts("STIRS 3 ", "FLIPS 12");
+    /* Only changed cells are redrawn: 3 -> 4 is one glyph, 12 -> 7 is two. */
+    HeatView_SetCounts(4, 12);
+    assert(settle() == 1u);
+    check_counts("STIRS 4 ", "FLIPS 12");
+    HeatView_SetCounts(4, 7);
+    assert(settle() == 2u);
+    check_counts("STIRS 4 ", "FLIPS 7 ");
+    HeatView_SetCounts(4, 7);
+    assert(settle() == 1u && step_calls == 0u);   /* nothing to draw */
+    HeatView_SetCounts(150, 99);
+    settle();
+    check_counts("STIRS 99", "FLIPS 99");          /* shown up to 99 */
+    check_fresh();                                 /* incremental == fresh draw */
+    check_label(LAY_EVEN, "JUST RIGHT", NULL, MINT);
+    set_and_settle(HEATVIEW_ATTRACT, 0, false, 0, 0);
+    check_counts("        ", "        ");
+    check_fresh();
+    HeatView_SetCounts(0, 0);
+    puts("HeatView counters: blank in attract, STIRS/FLIPS while cooking, only changed cells redrawn");
+}
+
 int main(void)
 {
     test_glyphs();
@@ -455,6 +523,7 @@ int main(void)
     test_zone();
     test_no_work_when_unchanged();
     test_label_pairs();
+    test_counts();
     test_fuzz();
     assert(failures == 0u);
     printf("per-primitive costs: bar run %u B, glyph x3 %u B, glyph x2 %u B, band <= %u B\n",

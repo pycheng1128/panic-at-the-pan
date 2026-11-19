@@ -23,6 +23,9 @@ bool HeatView_Start(void);
  * TOO MUCH). distance_mm 0 = no hand. now_ms drives the attract sweep. */
 void HeatView_Set(HeatViewMode mode, uint8_t zone, bool burnt, uint8_t target_cm,
                   uint16_t distance_mm, uint32_t now_ms);
+/* Bottom line "STIRS n  FLIPS n": the current ingredient's counts (shown
+ * 0..99). Visible in WAITING and ZONE modes, blank in ATTRACT. Cheap. */
+void HeatView_SetCounts(uint8_t stirs, uint8_t flips);
 /* One bounded drawing step toward the desired state. True if more remain. */
 bool HeatView_Step(void);
 

@@ -43,6 +43,7 @@ Everything builds, and the host tests pass. Commit b877530 (git tag `checked-off
 4. **Stirring.** The spoon follows the joystick left and right during cooking. Release returns it home.
    Each full joystick circle scores live: +1 up to the ingredient's ideal count (Protein 3, Carb 5, Spice 6), −1 for each circle beyond it (Vegetables and Oil: every circle −1). Press `j` on the PIC1 terminal to see `circles=`.
 5. **Flip switch.** Each flip scores +2 up to the ingredient's ideal count (Protein 2, Carb 4, Vegetables 1, Spice 3), −2 for each flip beyond it (Oil: every flip −2).
+   - The LCD's bottom line shows `STIRS n  FLIPS n` for the current ingredient; both restart at 0 with each new ingredient.
 6. **Finish.** The Finish lamp lights at 30 s.
    - Press Finish: the top strip shows "GAME OVER" and the bottom strip shows the score.
    - At 60 s without Finish, it shows "TIME'S UP. GAME OVER".

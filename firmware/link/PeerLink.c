@@ -61,6 +61,7 @@ void PeerLink_SendControl(PeerLink *p,const PeerControl *control) {
     if(p->control.audio_zone>3) p->control.audio_zone=0;
     if(p->control.lcd_mode>2) p->control.lcd_mode=0;
     p->control.burn_seq&=3u;
+    if(p->control.flips>63u) p->control.flips=63u;
     p->last_tx=now(p)-100;
 }
 bool PeerLink_SendSensor(PeerLink *p,uint16_t mm,bool valid,uint32_t detection) {
@@ -104,6 +105,7 @@ static void receive(PeerLink *p) {
             e.control.burnt=(a&8)!=0; e.control.lcd_mode=(uint8_t)((a>>4)&3);
             if(e.control.lcd_mode>2) e.control.lcd_mode=0;
             e.control.burn_seq=(uint8_t)((a>>6)&3); e.control.target_cm=(uint8_t)(a>>16);
+            e.control.flips=(uint8_t)((a>>10)&63u); e.control.stirs=(uint8_t)(a>>24);
         }
         p->event(&e,p->user);
         emit(p,READY,0,t,p->challenge,0,0); return;
@@ -148,11 +150,12 @@ void PeerLink_Service(PeerLink *p) {
         p->last_tx=t;
         if(p->role==PEER_CONTROLLER) {
             /* a: 0 lamp, 1 audio, 2 start lamp, 3 burnt, 4-5 lcd_mode,
-               6-7 burn_seq, 8-9 audio_zone, 16-23 target_cm. */
+               6-7 burn_seq, 8-9 audio_zone, 10-15 flips, 16-23 target_cm, 24-31 stirs. */
             uint32_t a=(p->control.lamp?1u:0u)|(p->control.audio_enabled?2u:0u)|
                 (p->control.start_lamp?4u:0u)|(p->control.burnt?8u:0u)|
                 ((uint32_t)p->control.lcd_mode<<4)|((uint32_t)p->control.burn_seq<<6)|
-                ((uint32_t)p->control.audio_zone<<8)|((uint32_t)p->control.target_cm<<16);
+                ((uint32_t)p->control.audio_zone<<8)|((uint32_t)p->control.flips<<10)|
+                ((uint32_t)p->control.target_cm<<16)|((uint32_t)p->control.stirs<<24);
             /* Stable challenge through an epoch; incremented epoch rejects old READY. */
             p->challenge=p->epoch^0xa97e314du;
             emit(p,HEARTBEAT,0,t,a,p->challenge,p->synchronized?1:0);

@@ -171,7 +171,7 @@ The score is shown **live** on the strips and **never goes below 0**.
 | Treat dispenser (MG995 servo gate) | Actuator | Opens for a score ≥ 50 | PIC1 pin 14 (OC2) |
 | Score / timer strips | Display | Banners, live score and countdown, end message, big score | Two stacked 8×32 MAX7219 strips on PIC1 |
 | E-ink pan | Display | Icons of the added ingredients | 2.9-inch IL0373 on PIC1 |
-| Heat screen | Display | Heat bar, target band marks, zone or BURNT label | ST7789 LCD on PIC2 |
+| Heat screen | Display | Heat bar, target band marks, zone or BURNT label, and the current ingredient's stir and flip counts | ST7789 LCD on PIC2 |
 | Speaker | Audio | Music, sizzle that follows the zone, burnt buzz | PIC2 PWM → RC filter → PAM8302 amplifier |
 | Two PIC32MX170F256B | Controllers | PIC1 runs the game; PIC2 handles inputs, LCD and sound | Linked over UART2 |
 

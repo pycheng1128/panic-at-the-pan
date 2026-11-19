@@ -37,11 +37,14 @@ enum {
     MAX_PIXELS = (HEATVIEW_STEP_MAX_BYTES - PRIM_OVERHEAD) / 2, /* 506 */
     SWEEP_STEP_MS = 100, SWEEP_STEPS = (HEAT_FAR_MM - HEAT_NEAR_MM) / 5, /* 70 */
     FILTER_MS = 100,
-    CLEAR_SLOTS = 16, MAX_LINES = 2, MAX_CELLS = 11
+    CLEAR_SLOTS = 16, MAX_LINES = 2, MAX_CELLS = 11,
+    /* Bottom line below the panel (y 190..240): two groups "STIRS 12" and
+     * "FLIPS 3", 8 cells of 18 px each at scale 3. */
+    COUNT_Y = 205, COUNT_SCALE = 3, COUNT_GROUPS = 2, COUNT_CELLS = 8, COUNT_NAME = 5
 };
 
-/* 5x7 columns, LSB = top row. Index 26 is space. */
-static const uint8_t glyphs[27][5] = {
+/* 5x7 columns, LSB = top row. 0..25 A-Z, 26 space, 27..36 digits 0-9. */
+static const uint8_t glyphs[37][5] = {
     {0x7E, 0x11, 0x11, 0x11, 0x7E}, {0x7F, 0x49, 0x49, 0x49, 0x36}, /* A B */
     {0x3E, 0x41, 0x41, 0x41, 0x22}, {0x7F, 0x41, 0x41, 0x22, 0x1C}, /* C D */
     {0x7F, 0x49, 0x49, 0x49, 0x41}, {0x7F, 0x09, 0x09, 0x09, 0x01}, /* E F */
@@ -55,7 +58,12 @@ static const uint8_t glyphs[27][5] = {
     {0x3F, 0x40, 0x40, 0x40, 0x3F}, {0x1F, 0x20, 0x40, 0x20, 0x1F}, /* U V */
     {0x7F, 0x20, 0x18, 0x20, 0x7F}, {0x63, 0x14, 0x08, 0x14, 0x63}, /* W X */
     {0x07, 0x08, 0x70, 0x08, 0x07}, {0x61, 0x51, 0x49, 0x45, 0x43}, /* Y Z */
-    {0x00, 0x00, 0x00, 0x00, 0x00}                                  /* space */
+    {0x00, 0x00, 0x00, 0x00, 0x00},                                 /* space */
+    {0x3E, 0x51, 0x49, 0x45, 0x3E}, {0x00, 0x42, 0x7F, 0x40, 0x00}, /* 0 1 */
+    {0x42, 0x61, 0x51, 0x49, 0x46}, {0x21, 0x41, 0x45, 0x4B, 0x31}, /* 2 3 */
+    {0x18, 0x14, 0x12, 0x7F, 0x10}, {0x27, 0x45, 0x45, 0x45, 0x39}, /* 4 5 */
+    {0x3C, 0x4A, 0x49, 0x49, 0x30}, {0x01, 0x71, 0x09, 0x05, 0x03}, /* 6 7 */
+    {0x36, 0x49, 0x49, 0x49, 0x36}, {0x06, 0x49, 0x49, 0x29, 0x1E}  /* 8 9 */
 };
 
 static const char snowflake[ICON_SIZE][ICON_SIZE + 1] = {
@@ -122,9 +130,18 @@ static bool marks_shown;
 static unsigned marks_cool, marks_hot, marks_drawn; /* drawn: bit0 cool, bit1 hot, bit2 link */
 static Rect mark_erase;
 
+/* Bottom counters: desired values and the glass model (0 = unknown cell). */
+static const int16_t count_x[COUNT_GROUPS] = {10, 166};
+static const char *const count_names[COUNT_GROUPS] = {"STIRS", "FLIPS"};
+static bool want_counts;
+static uint8_t want_count[COUNT_GROUPS];
+static char count_char[COUNT_GROUPS][COUNT_CELLS];
+
 static const uint8_t *glyph_for(char c)
 {
-    return c >= 'A' && c <= 'Z' ? glyphs[c - 'A'] : glyphs[26];
+    if (c >= 'A' && c <= 'Z') return glyphs[c - 'A'];
+    if (c >= '0' && c <= '9') return glyphs[27 + (c - '0')];
+    return glyphs[26];
 }
 
 static bool draw_centered(unsigned y, const char *text, unsigned scale, uint16_t color, uint16_t bg)
@@ -184,9 +201,16 @@ static uint16_t heat_color(unsigned column)
 
 /* ---- desired state ---------------------------------------------------- */
 
+void HeatView_SetCounts(uint8_t stirs, uint8_t flips)
+{
+    want_count[0] = stirs;
+    want_count[1] = flips;
+}
+
 void HeatView_Set(HeatViewMode mode, uint8_t zone, bool burnt, uint8_t target_cm,
                   uint16_t distance_mm, uint32_t now_ms)
 {
+    want_counts = mode != HEATVIEW_ATTRACT; /* counters only while cooking */
     if (mode == HEATVIEW_ATTRACT) {
         /* Same triangle as LCDPIC2Bench: 400 -> 50 -> 400 mm, 5 mm per 100 ms. */
         const unsigned k = (unsigned)((now_ms / SWEEP_STEP_MS) % (2u * SWEEP_STEPS));
@@ -412,22 +436,60 @@ static void marks_step(void)
     if (ok) marks_drawn |= bit;
 }
 
+/* ---- stir / flip counters --------------------------------------------- */
+
+/* Desired character of cell c in group g: "STIRS 7 " / "FLIPS 12", or blank. */
+static char count_want(unsigned g, unsigned c)
+{
+    if (!want_counts) return ' ';
+    if (c < COUNT_NAME) return count_names[g][c];
+    const unsigned v = want_count[g] > 99u ? 99u : want_count[g];
+    const char tens = (char)('0' + v / 10u), ones = (char)('0' + v % 10u);
+    if (c == COUNT_NAME) return ' ';
+    if (c == COUNT_NAME + 1u) return v >= 10u ? tens : ones;
+    return v >= 10u ? ones : ' ';
+}
+
+static bool counts_pending(void)
+{
+    for (unsigned g = 0; g < COUNT_GROUPS; ++g)
+        for (unsigned c = 0; c < COUNT_CELLS; ++c)
+            if (count_char[g][c] != count_want(g, c)) return true;
+    return false;
+}
+
+static void counts_step(void)
+{
+    for (unsigned g = 0; g < COUNT_GROUPS; ++g) {
+        for (unsigned c = 0; c < COUNT_CELLS; ++c) {
+            const char ch = count_want(g, c);
+            if (count_char[g][c] == ch) continue;
+            const uint16_t color = c < COUNT_NAME ? MUTED : WHITE;
+            if (st7789_draw_glyph(count_x[g] + 6u * COUNT_SCALE * c, COUNT_Y, glyph_for(ch),
+                                  COUNT_SCALE, color, BACKGROUND))
+                count_char[g][c] = ch;
+            return;
+        }
+    }
+}
+
 /* ---- public ----------------------------------------------------------- */
 
 bool HeatView_Step(void)
 {
     if (!ready) return false;
-    const bool overlay = label_pending() || marks_pending();
+    const bool overlay = label_pending() || marks_pending() || counts_pending();
     if (want_fill != shown_fill && (bar_turn || !overlay)) {
         bar_step();
         bar_turn = false;
     } else if (overlay) {
         /* Label and marks first, but alternate with the bar so it never starves. */
         if (label_pending()) label_step();
-        else marks_step();
+        else if (marks_pending()) marks_step();
+        else counts_step();
         bar_turn = true;
     }
-    return label_pending() || marks_pending() || want_fill != shown_fill;
+    return label_pending() || marks_pending() || counts_pending() || want_fill != shown_fill;
 }
 
 bool HeatView_Start(void)
@@ -452,6 +514,8 @@ bool HeatView_Start(void)
     marks_drawn = 0;
     mark_erase.h = 0;
     bar_turn = false;
+    for (unsigned g = 0; g < COUNT_GROUPS; ++g)   /* the bottom strip is plain background */
+        for (unsigned c = 0; c < COUNT_CELLS; ++c) count_char[g][c] = ' ';
     /* Draw the current desired state now (bounded: a full redraw is < 100 steps). */
     for (unsigned i = 0; ready && i < 400u && HeatView_Step(); ++i) {
     }

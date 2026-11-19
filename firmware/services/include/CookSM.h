@@ -50,6 +50,8 @@ typedef struct {
     bool burnt;         /* current ingredient is burnt */
     uint8_t burn_seq;   /* +1 (mod 4) at each new burn; PIC2 plays the burnt cue on change */
     uint8_t target_cm;  /* current target in cm, 0 when none */
+    uint8_t stirs;      /* this ingredient's full circles so far (0 with an empty pan) */
+    uint8_t flips;      /* this ingredient's flips so far */
 } CookOutput_t;
 
 typedef struct {

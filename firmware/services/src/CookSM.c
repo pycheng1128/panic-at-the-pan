@@ -131,7 +131,7 @@ bool CookSM_PostFlip(uint32_t round) { return post_message(FLIP_PRESSED, 0, roun
 
 CookOutput_t CookSM_Output(void)
 {
-    CookOutput_t out = {COOK_LCD_ATTRACT, COOK_ZONE_NONE, false, false, burn_seq, 0};
+    CookOutput_t out = {COOK_LCD_ATTRACT, COOK_ZONE_NONE, false, false, burn_seq, 0, 0, 0};
     if (!cooking) return out;
     out.lcd_mode = has_ingredient ? COOK_LCD_ZONE : COOK_LCD_WAITING;
     if (!has_ingredient) return out;
@@ -139,6 +139,8 @@ CookOutput_t CookSM_Output(void)
     out.sizzle = true;
     out.burnt = burnt;
     out.target_cm = (uint8_t)(target_mm[ingredient] / 10u);
+    out.stirs = circles;
+    out.flips = flips;
     return out;
 }
 
