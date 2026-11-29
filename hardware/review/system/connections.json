@@ -11,17 +11,17 @@
   },
   {
     "module": "displays",
-    "connection_checks": 50,
+    "connection_checks": 51,
     "status": "passed"
   },
   {
     "module": "inputs",
-    "connection_checks": 58,
+    "connection_checks": 67,
     "status": "passed"
   },
   {
     "module": "actuators",
-    "connection_checks": 11,
+    "connection_checks": 13,
     "status": "passed"
   },
   {

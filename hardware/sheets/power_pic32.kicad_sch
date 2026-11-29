@@ -5,10 +5,10 @@
 	(paper "A3")
 	(title_block
 		(title "Power + PIC32 core")
-		(date "2026-11-14")
-		(rev "V3 + S51")
+		(date "2026-11-26")
+		(rev "Final")
 		(company "ME218a Team 12")
-		(comment 1 "Lab-style core; course power ratings provisional pending hardware inspection.")
+		(comment 1 "As built for GameButtonsPIC1 / GameButtonsPIC2.")
 	)
 	(lib_symbols
 		(symbol "Core:PIC32MX170F256B"
@@ -1776,7 +1776,7 @@
 		)
 		(uuid 77fd7a9e-cff2-442d-a4be-20f1a02994f8)
 	)
-	(text "PIC2 UPDATE | U1 main: game, displays and motion. U4: ultrasonic + MCP23S17 + audio. Common 3.3 V logic and GND."
+	(text "U1 main: game, displays, servos. U4: MCP23S17, ultrasonic, LCD heat screen, audio. Common 3.3 V logic and GND."
 		(at 15.24 22.86 0)
 		(effects
 			(font
@@ -2898,7 +2898,7 @@
 			)
 		)
 	)
-	(text "PIC2 / SENSOR + AUDIO / 3.3 V"
+	(text "PIC2 / SENSOR + LCD + AUDIO / 3.3 V"
 		(at 236.22 33.02 0)
 		(effects
 			(font
@@ -3540,19 +3540,7 @@
 		(at 280.67 92.71)
 		(uuid ed6aa5c4-2679-4555-a1da-a082d4706064)
 	)
-	(no_connect
-		(at 320.04 86.36)
-		(uuid ef846f63-a4ea-4550-9288-67e71d386f76)
-	)
-	(no_connect
-		(at 320.04 96.52)
-		(uuid b6ab699a-1e68-40d4-acf0-dc609900eaa7)
-	)
-	(no_connect
-		(at 320.04 106.68)
-		(uuid 899ad5f2-1086-4d0a-98b5-120a87321312)
-	)
-	(text "8 spare GPIO; audio: OC1 / T2 PWM + T3 samples\nUltrasonic: Core timer polling; SPI2 unused"
+	(text "Spare: RA2 / pin 9, RA3 / pin 10, RA4 / pin 12. Audio: OC1 / T2 PWM + T3 samples.\nLCD: software SPI on pins 14 / 16 / 18 / 23 / 24. Ultrasonic: Core timer polling."
 		(at 236.22 143.51 0)
 		(effects
 			(font
@@ -3803,7 +3791,7 @@
 		)
 		(uuid 931c2651-dd47-4f57-8710-43eb5f86f267)
 	)
-	(text "UART2 LINK / 3.3 V / 115200 8N1 PROPOSED"
+	(text "UART2 LINK / 3.3 V / 115200 8N1"
 		(at 213.36 195.58 0)
 		(effects
 			(font
@@ -4729,10 +4717,6 @@
 		(at 85.09 90.17)
 		(uuid 7951c67d-df2d-4a47-8815-e5c151d12207)
 	)
-	(no_connect
-		(at 320.04 104.14)
-		(uuid 3d2cbf4d-a2b9-45f7-9b79-a9489b4da5f3)
-	)
 	(wire
 		(pts
 			(xy 320.04 78.74)
@@ -4780,10 +4764,6 @@
 			(justify left)
 		)
 		(uuid 68f7aaea-74ca-46c2-930c-47f40ce09ec5)
-	)
-	(no_connect
-		(at 320.04 91.44)
-		(uuid 8b435c21-b342-493f-80b3-80450f2c636e)
 	)
 	(wire
 		(pts
@@ -4838,7 +4818,7 @@
 		)
 		(uuid ba610c56-30c9-48e3-9b5e-416457744262)
 	)
-	(text "S51 spoon: pin 12 / OC4 -> U2 pins 17 / 3.\nE-ink direct: D/C 11, RST 18, BUSY 23; SPI1 pins unchanged."
+	(text "S51 spoon: pin 12 / OC4 -> U2 pins 17 / 3. MG995 treat: pin 14 / OC2 -> U2 pins 2 / 18.\nE-ink direct: D/C 11, RST 18, BUSY 23; SPI1 pins unchanged."
 		(at 40.64 150 0)
 		(effects
 			(font
@@ -4914,4 +4894,14 @@
 		)
 		(uuid 9739cf0c-b9f0-47e7-a509-6b1b440582a7)
 	)
+	(wire (pts (xy 320.04 86.36) (xy 327.66 86.36)) (stroke (width 0) (type default)) (uuid "40db97e2-6313-430d-be28-d103f5ab27ed"))
+	(global_label "LCD_MOSI" (shape input) (at 327.66 86.36 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "f139a0e3-b2c0-4f56-98f1-ce0a76b7dd1f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 86.36 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 320.04 91.44) (xy 327.66 91.44)) (stroke (width 0) (type default)) (uuid "f7ae0aec-366d-4e27-9837-32062313aa26"))
+	(global_label "LCD_SCK" (shape input) (at 327.66 91.44 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "0128dca7-7bd9-4883-a0e3-cf30479f6425") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 91.44 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 320.04 96.52) (xy 327.66 96.52)) (stroke (width 0) (type default)) (uuid "0c4e2b94-bcd7-4143-a1a9-4b7a945363a9"))
+	(global_label "LCD_CS" (shape input) (at 327.66 96.52 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "36ed55f0-8588-4bdd-b7ec-6f9121c05ca2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 96.52 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 320.04 104.14) (xy 327.66 104.14)) (stroke (width 0) (type default)) (uuid "e7a19983-a249-4c3d-89b4-f85a54a57460"))
+	(global_label "LCD_DC" (shape input) (at 327.66 104.14 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "1ec1c344-4fe6-4c2d-8021-1dcc7f7b3c75") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 104.14 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 320.04 106.68) (xy 327.66 106.68)) (stroke (width 0) (type default)) (uuid "6f6d4752-351e-4222-9b1a-fd6d30a0dd2a"))
+	(global_label "LCD_RST" (shape input) (at 327.66 106.68 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "dc45448f-b96d-4438-a470-7c86e2845067") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 106.68 0) (effects (font (size 1.0 1.0)) (hide yes))))
 )

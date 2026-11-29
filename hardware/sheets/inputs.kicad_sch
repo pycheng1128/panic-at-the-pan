@@ -4,13 +4,141 @@
 	(uuid a621fe33-64a2-582b-ae64-4e46c029cffb)
 	(paper "A3")
 	(title_block
-		(title "Inputs - controls, Finish indicator and ultrasonic")
-		(date "2026-11-11")
-		(rev "V3 + Start")
+		(title "Inputs - controls, button lamps and ultrasonic")
+		(date "2026-11-26")
+		(rev "Final")
 		(company "ME218a Team 12")
-		(comment 1 "Pin map V3; sensor, lamp and connector models remain provisional.")
+		(comment 1 "Lamp series resistors and sensor model provisional.")
 	)
 	(lib_symbols
+		(symbol "Input:+12V_LOAD"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "+12V_LOAD"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+12V_LOAD\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "+12V_LOAD_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+12V_LOAD_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Input:R"
 			(pin_numbers
 				(hide yes)
@@ -3716,7 +3844,7 @@
 		)
 		(uuid e8e7d0e7-1e86-5f8f-b2dd-0005e56dc23e)
 	)
-	(text "PIC2 SPI1 -> MCP23S17. Tested 5-pin joystick -> PIC1 ADC at 3.3 V. Sensor model and Finish lamp ratings remain TBD."
+	(text "PIC2 SPI1 -> MCP23S17. 5-pin joystick -> PIC1 ADC at 3.3 V. Finish and Start lamps: 12 V button LEDs, 2N7000 low-side."
 		(at 15 23 0)
 		(effects
 			(font
@@ -5601,7 +5729,7 @@
 		)
 		(uuid 30307dbd-6ded-5ae0-84e7-8bf15922d3b7)
 	)
-	(text "Ingredients / Finish -> GPA0-GPA5; optional flip -> GPA6; Start -> GPA7. Closed = 0; debounce in firmware."
+	(text "Ingredients / Finish -> GPA0-GPA5; pan flip -> GPA6; Start -> GPA7. Closed = 0; debounce in firmware."
 		(at 15 92 0)
 		(effects
 			(font
@@ -6273,7 +6401,7 @@
 		)
 		(uuid 873e02fb-7858-5882-8a5e-fc8b825361f6)
 	)
-	(text "FINISH INDICATOR / SEPARATE FROM CONTACT"
+	(text "BUTTON LAMPS / FINISH (GPB0) + START (GPB1) / 12 V"
 		(at 218 105 0)
 		(effects
 			(font
@@ -6282,498 +6410,6 @@
 			(justify left)
 		)
 		(uuid c15a3b88-737b-5b32-bf74-6d37cee14d56)
-	)
-	(symbol
-		(lib_id "Input:R")
-		(at 302.26 119.38 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid ffe98f02-d116-5688-96ca-089eb5ccc414)
-		(property "Reference" "R29"
-			(at 307.34 116.84 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TBD: LED current"
-			(at 307.34 119.38 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 302.26 119.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "R29")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 302.26 115.57)
-			(xy 302.26 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid d5ab26a6-e9df-5a10-b2a8-c331fac075c9)
-	)
-	(symbol
-		(lib_id "Input:+5V_LOAD")
-		(at 302.26 111.76 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid e62a1291-6662-5cfe-b76b-daf206c2b2fe)
-		(property "Reference" "#PWR119"
-			(at 304.26 107.95 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V_LOAD"
-			(at 304.26 110.49 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 302.26 111.76 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "#PWR119")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(text "+5V_LOAD"
-		(at 303.26 109.22 0)
-		(effects
-			(font
-				(size 1.15 1.15)
-			)
-			(justify left)
-		)
-		(uuid 7161902b-f1dd-51c2-96f7-08e95c31c361)
-	)
-	(symbol
-		(lib_id "Input:LED")
-		(at 302.26 132.08 90)
-		(unit 1)
-		(exclude_from_sim yes)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid 44612d77-7a0a-5622-966c-a0acbddf6172)
-		(property "Reference" "D10"
-			(at 307.34 129.54 90)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "Button LED (TBD)"
-			(at 307.34 132.08 90)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 302.26 132.08 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "D10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 302.26 123.19)
-			(xy 302.26 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid ab7441ae-9231-56d7-85eb-c08b609c4cb4)
-	)
-	(symbol
-		(lib_id "Input:2N7000")
-		(at 299.72 149.86 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 3228e691-2cf0-508d-8f85-0d752de19f00)
-		(property "Reference" "Q10"
-			(at 307.34 146.05 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "2N7000 (verify pinout)"
-			(at 307.34 148.59 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 299.72 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "Q10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 302.26 135.89)
-			(xy 302.26 144.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 7358d1e7-f365-5a61-922f-ba5c2327ce86)
-	)
-	(wire
-		(pts
-			(xy 302.26 154.94)
-			(xy 302.26 160.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 7ecaaa60-8a37-54ce-9c18-249ca04998da)
-	)
-	(symbol
-		(lib_id "Input:GNDREF")
-		(at 302.26 160.02 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid d50f5c5b-5fcb-5d51-b57d-898db30be40b)
-		(property "Reference" "#PWR120"
-			(at 304.26 163.83 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Value" "GNDREF"
-			(at 304.26 166.37 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 302.26 160.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "#PWR120")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Input:R")
-		(at 266.7 149.86 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid b1f80248-a808-56af-98f9-de142075797b)
-		(property "Reference" "R27"
-			(at 260.35 141.605 90)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "1k (Gate)"
-			(at 260.35 144.145 90)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 266.7 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "R27")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 262.89 149.86)
-			(xy 233.68 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 2a32d01d-a216-5405-81f4-b740ea8f9169)
-	)
-	(global_label "FINISH_GATE_5V"
-		(shape input)
-		(at 233.68 149.86 180)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify right)
-		)
-		(uuid db81a6b7-527b-4c5b-b31b-eecd649ca31e)
-	)
-	(wire
-		(pts
-			(xy 270.51 149.86)
-			(xy 284.48 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 693ba0be-d123-555d-bc4b-4d78f6c7b23e)
-	)
-	(wire
-		(pts
-			(xy 284.48 149.86)
-			(xy 294.64 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid b87af672-0dad-5c19-a305-c8540e227081)
-	)
-	(junction
-		(at 284.48 149.86)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid 94b1bba3-54c7-534c-bc50-2207cd67faf4)
-	)
-	(symbol
-		(lib_id "Input:R")
-		(at 284.48 158.75 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid d6dc825d-214d-5335-bd9f-06568cccaa18)
-		(property "Reference" "R28"
-			(at 288.29 158.75 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100k"
-			(at 288.29 161.29 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 284.48 158.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "R28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 284.48 149.86)
-			(xy 284.48 154.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid b68c3602-6c82-5c34-a6d8-cd5dfab6b95f)
-	)
-	(wire
-		(pts
-			(xy 284.48 162.56)
-			(xy 284.48 167.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid d514b8de-c39b-52c5-93d4-b8db50d8d340)
-	)
-	(symbol
-		(lib_id "Input:GNDREF")
-		(at 284.48 167.64 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(dnp no)
-		(uuid 6db40a36-ab09-541b-9c9f-143fe4ea1787)
-		(property "Reference" "#PWR121"
-			(at 286.48 171.45 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Value" "GNDREF"
-			(at 286.48 173.99 0)
-			(effects
-				(font
-					(size 1.15 1.15)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" ""
-			(at 284.48 167.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "#PWR121")
-					(unit 1)
-				)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Input:Conn_01x02")
@@ -6864,7 +6500,7 @@
 		)
 		(uuid 3d80bf25-88ac-54a4-aa4c-f44e10d688f7)
 	)
-	(text "U11 GPB0 -> U2 pins 8/12 -> R27 -> Q10 Gate.\n2N7000 reference: 1 Source / 2 Gate / 3 Drain; verify actual part.\nLED <=10 mA; R29 remains TBD from lamp rating. Gate LOW = off."
+	(text "Finish: U11 GPB0 -> U2 8 -> 12 -> R27 -> Q10. Start: U11 GPB1 -> U2 4 -> 16 -> R26 -> Q11.\n2N7000 reference: 1 Source / 2 Gate / 3 Drain; verify the actual part.\n*R29 / R38 = 1k 1/4 W provisional; button current limiter unconfirmed. Gate LOW = off."
 		(at 218 180 0)
 		(effects
 			(font
@@ -7355,7 +6991,7 @@
 		)
 		(uuid 7aabba32-8657-52d8-bd67-121ba2f2962c)
 	)
-	(text "OPTIONAL FLIP / DNP"
+	(text "PAN FLIP / KW1-103 / GPA6 PIN 27"
 		(at 325 196 0)
 		(effects
 			(font
@@ -7372,7 +7008,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid ab51041a-8881-545e-ade8-0eacac582013)
 		(property "Reference" "R33"
 			(at 346.9 213.36 0)
@@ -7383,7 +7019,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k / DNP"
+		(property "Value" "10k"
 			(at 346.9 215.9 0)
 			(effects
 				(font
@@ -7517,7 +7153,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid 6c1aaeca-7864-50c5-a6e6-dbcab70be8bd)
 		(property "Reference" "SW26"
 			(at 348 236.22 90)
@@ -7528,7 +7164,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "Flip / DNP"
+		(property "Value" "KW1-103"
 			(at 348 238.76 90)
 			(effects
 				(font
@@ -7620,7 +7256,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid db5885a2-2ed9-561f-a691-1e1c55125686)
 		(property "Reference" "J24"
 			(at 397.51 234.95 0)
@@ -7701,7 +7337,7 @@
 		)
 		(uuid 7c4f4f21-9bc6-55f4-8d3a-4aea757eb040)
 	)
-	(text "Contact example only; sensor / rearm TBD."
+	(text "NO -> GPA6; COM -> GND; NC open. Each press counts one flip."
 		(at 325 251.46 0)
 		(effects
 			(font
@@ -7961,10 +7597,6 @@
 			(justify left)
 		)
 		(uuid b4f4f5fa-c117-4221-be75-404d83bd88da)
-	)
-	(no_connect
-		(at 353.06 48.26)
-		(uuid b442387a-7618-4263-bb81-e6eb80900fca)
 	)
 	(no_connect
 		(at 353.06 50.8)
@@ -8356,28 +7988,6 @@
 		)
 		(uuid 05f6c98a-b50f-462b-9b4a-7a0d09872fb1)
 	)
-	(wire
-		(pts
-			(xy 353.06 45.72)
-			(xy 358.14 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 46d9b1be-23fb-4a57-b742-642ac8086deb)
-	)
-	(wire
-		(pts
-			(xy 358.14 45.72)
-			(xy 365.76 45.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 9fcb2640-2ef4-4e08-95fa-e05f9ff93c03)
-	)
 	(global_label "FINISH_LED_3V3"
 		(shape input)
 		(at 365.76 45.72 0)
@@ -8388,89 +7998,6 @@
 			(justify left)
 		)
 		(uuid bc3cb75a-fccd-4ebd-bf7c-5bddc58afe2f)
-	)
-	(wire
-		(pts
-			(xy 358.14 45.72)
-			(xy 358.14 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 9fcb2640-2ef4-4e08-95fa-e05f9ff93c04)
-	)
-	(junction
-		(at 358.14 45.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid 9fcb2640-2ef4-4e08-95fa-e05f9ff93c05)
-	)
-	(symbol
-		(lib_id "Input:R")
-		(at 358.14 55.88 0)
-		(unit 1)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 1218f8f8-6f94-436e-85a6-91ee55ad2d0d)
-		(property "Reference" "R36"
-			(at 362.14 53.88 0)
-			(effects
-				(font
-					(size 1.1 1.1)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 362.14 56.88 0)
-			(effects
-				(font
-					(size 1.1 1.1)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 358.14 55.88 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee"
-					(reference "R36")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 358.14 59.69)
-			(xy 358.14 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 9fcb2640-2ef4-4e08-95fa-e05f9ff93c06)
-	)
-	(global_label "GNDREF"
-		(shape input)
-		(at 358.14 62.23 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left)
-		)
-		(uuid 22019c45-7c64-43d6-8ee2-26272e253c9f)
 	)
 	(wire
 		(pts
@@ -9584,4 +9111,50 @@
 		(color 0 0 0 0)
 		(uuid ea302989-8cd3-496d-8718-a3c57c21d2f7)
 	)
+	(wire (pts (xy 353.06 45.72) (xy 365.76 45.72)) (stroke (width 0) (type default)) (uuid "22348acf-141d-4c54-8afb-ee747f28af49"))
+	(wire (pts (xy 353.06 48.26) (xy 365.76 48.26)) (stroke (width 0) (type default)) (uuid "94b79ab3-1188-40d2-aeec-7196a2491cd1"))
+	(global_label "START_LED_3V3" (shape input) (at 365.76 48.26 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "480e8bac-ae4d-46dd-9c0f-8d1544f5d135") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 365.76 48.26 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(global_label "FINISH_GATE_5V" (shape input) (at 233.68 149.86 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid "440306e6-dab2-4d9b-9521-5c9bec0d230f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 233.68 149.86 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 233.68 149.86) (xy 238.76 149.86)) (stroke (width 0) (type default)) (uuid "c2b9fbc9-ec77-43ed-a977-64ac551a64ec"))
+	(symbol (lib_id "Input:R") (at 242.57 149.86 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "14583b4b-a412-492d-9f69-94a568983a29") (property "Reference" "R27" (at 241.3 144.78 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "1k" (at 241.3 147.32 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 242.57 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 242.57 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "406933b8-0b57-47e1-94aa-2ba7a02a41ea")) (pin "2" (uuid "81affc7a-8aa8-40f6-94f4-33c44b599c69")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R27") (unit 1)))))
+	(wire (pts (xy 246.38 149.86) (xy 251.46 149.86)) (stroke (width 0) (type default)) (uuid "74c48310-6030-430e-b1bb-148b1aa1a8d1"))
+	(wire (pts (xy 251.46 149.86) (xy 254 149.86)) (stroke (width 0) (type default)) (uuid "2c09b3b6-d333-4ec2-b5fe-fe9a543c9f7c"))
+	(junction (at 251.46 149.86) (diameter 0) (color 0 0 0 0) (uuid "304c6c57-2fef-443b-a671-606b7f8d88e4"))
+	(symbol (lib_id "Input:R") (at 251.46 158.75 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d5c802b4-7b28-46c9-94d8-22f47c86d7d9") (property "Reference" "R28" (at 245.11 157.48 0) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "100k" (at 245.11 160.02 0) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 251.46 158.75 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 251.46 158.75 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "129a3fc9-7354-45d2-bdf5-8b5efd9b6d2c")) (pin "2" (uuid "183accbf-8fec-48b5-939e-6f8217184dee")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R28") (unit 1)))))
+	(wire (pts (xy 251.46 149.86) (xy 251.46 154.94)) (stroke (width 0) (type default)) (uuid "f01af96e-440b-4de1-afb5-b73092cd8175"))
+	(wire (pts (xy 251.46 162.56) (xy 251.46 167.64)) (stroke (width 0) (type default)) (uuid "776bc3e8-8bf7-4835-9732-235557a8dfee"))
+	(symbol (lib_id "Input:GNDREF") (at 251.46 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bb948e81-8df3-4289-a386-c545f3e27c2d") (property "Reference" "#PWR120" (at 251.46 171.45 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "GNDREF" (at 251.46 163.83 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Footprint" "" (at 251.46 167.64 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 251.46 167.64 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "353cb720-10f8-4a0d-bbdd-5d96e3686334")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR120") (unit 1)))))
+	(symbol (lib_id "Input:2N7000") (at 259.08 149.86 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "99d6c49d-1d3d-46d2-986d-667bbc84967d") (property "Reference" "Q10" (at 266.7 146.05 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Value" "2N7000" (at 266.7 148.59 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Footprint" "" (at 259.08 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 259.08 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e043e141-5699-45e6-ac5c-f90210d429be")) (pin "2" (uuid "a3805bf8-261e-4351-829e-6c6619a3630e")) (pin "3" (uuid "5ceb07e3-5969-4793-a76a-6beeea62ab74")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "Q10") (unit 1)))))
+	(wire (pts (xy 261.62 154.94) (xy 261.62 160.02)) (stroke (width 0) (type default)) (uuid "2270832a-ec2e-4fbb-a5b0-4235d65c6cea"))
+	(symbol (lib_id "Input:GNDREF") (at 261.62 160.02 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ec640eca-00f2-4db2-8514-cc35eab40c87") (property "Reference" "#PWR121" (at 261.62 163.83 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "GNDREF" (at 261.62 156.21 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Footprint" "" (at 261.62 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 261.62 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "c6662197-bc27-4b5f-b4e7-fb131cde6250")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR121") (unit 1)))))
+	(wire (pts (xy 261.62 144.78) (xy 261.62 135.89)) (stroke (width 0) (type default)) (uuid "d64b5297-b4c9-45d5-845d-624c9fb1ddc1"))
+	(symbol (lib_id "Input:LED") (at 261.62 132.08 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e260e53b-e3d5-4040-a8c4-a44f50a79646") (property "Reference" "D10" (at 266.7 129.54 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "Finish lamp 12V" (at 266.7 132.08 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 261.62 132.08 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 261.62 132.08 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "75d1a556-d329-4f18-9dde-2af2a5db88c7")) (pin "2" (uuid "02481f36-c2a2-4205-98fe-84fd0e7f98e5")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "D10") (unit 1)))))
+	(wire (pts (xy 261.62 128.27) (xy 261.62 124.46)) (stroke (width 0) (type default)) (uuid "c5d617e4-f7d7-4721-b4f5-4e1da6e68a4a"))
+	(symbol (lib_id "Input:R") (at 261.62 120.65 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "419d0292-f7dc-4cf2-8277-45ad8a6c28fe") (property "Reference" "R29" (at 266.7 118.11 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Value" "1k 1/4W*" (at 266.7 120.65 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Footprint" "" (at 261.62 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 261.62 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e63584fa-0059-476f-88e7-7bbcf88e7137")) (pin "2" (uuid "0ffed3a4-e0f4-464d-92d0-b3360c804bd1")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R29") (unit 1)))))
+	(wire (pts (xy 261.62 116.84) (xy 261.62 113.03)) (stroke (width 0) (type default)) (uuid "300f5163-460e-44fd-928a-a7bf11b13e6b"))
+	(symbol (lib_id "Input:+12V_LOAD") (at 261.62 113.03 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f2790d9c-f4bf-4148-8121-bf1b8a3181d0") (property "Reference" "#PWR119" (at 261.62 116.84 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "+12V_LOAD" (at 261.62 109.22 0) (effects (font (size 1.15 1.15)))) (property "Footprint" "" (at 261.62 113.03 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 261.62 113.03 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "52783e98-8c6a-4528-a9a0-d9a7429bd9b4")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR119") (unit 1)))))
+	(global_label "START_GATE_5V" (shape input) (at 297.18 149.86 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid "6672d905-99d5-4656-b2a4-a063bf00f476") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 297.18 149.86 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 297.18 149.86) (xy 302.26 149.86)) (stroke (width 0) (type default)) (uuid "aa94e66d-6fcd-431a-8546-9b25a86c2788"))
+	(symbol (lib_id "Input:R") (at 306.07 149.86 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2427329e-73d6-46c3-bbb7-8bb9eb3775f7") (property "Reference" "R26" (at 304.8 144.78 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "1k" (at 304.8 147.32 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 306.07 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 306.07 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "797e94cb-6265-4ad8-8478-ec2bdaf82c59")) (pin "2" (uuid "fafc14ce-2905-498e-b44e-8effec2c6051")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R26") (unit 1)))))
+	(wire (pts (xy 309.88 149.86) (xy 314.96 149.86)) (stroke (width 0) (type default)) (uuid "e69a82ca-2d2b-48ba-a0e5-c2b9ed074b56"))
+	(wire (pts (xy 314.96 149.86) (xy 317.5 149.86)) (stroke (width 0) (type default)) (uuid "3bd08881-04a4-4979-be78-b954e64749f4"))
+	(junction (at 314.96 149.86) (diameter 0) (color 0 0 0 0) (uuid "c056f6d2-957c-4b95-a25c-51291de6ee94"))
+	(symbol (lib_id "Input:R") (at 314.96 158.75 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "49a7ff09-0acd-4806-8492-4ecb6ba7c292") (property "Reference" "R35" (at 308.61 157.48 0) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "100k" (at 308.61 160.02 0) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 314.96 158.75 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 314.96 158.75 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "8dc9983a-5c7e-44d3-827f-5afc6419fc24")) (pin "2" (uuid "b2ae8e4a-84ac-44c2-b110-c8d99cbf5414")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R35") (unit 1)))))
+	(wire (pts (xy 314.96 149.86) (xy 314.96 154.94)) (stroke (width 0) (type default)) (uuid "9474ee8c-5a99-4498-ac15-aecb7c5b0ee2"))
+	(wire (pts (xy 314.96 162.56) (xy 314.96 167.64)) (stroke (width 0) (type default)) (uuid "f20f8eec-0dc0-4a77-ad85-293fc4c06a66"))
+	(symbol (lib_id "Input:GNDREF") (at 314.96 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8b487726-90ce-4544-96cb-0761b47ae4a8") (property "Reference" "#PWR134" (at 314.96 171.45 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "GNDREF" (at 314.96 163.83 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Footprint" "" (at 314.96 167.64 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 314.96 167.64 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "d4dd421f-e8a8-4a61-8bcf-3c8b7d29488e")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR134") (unit 1)))))
+	(symbol (lib_id "Input:2N7000") (at 322.58 149.86 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "49ec1da0-a97e-473c-9496-d39ada5662a9") (property "Reference" "Q11" (at 330.2 146.05 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Value" "2N7000" (at 330.2 148.59 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Footprint" "" (at 322.58 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 322.58 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "2a35fc7a-21fd-459e-97f4-b990f5003e4e")) (pin "2" (uuid "252d37ce-da47-40c2-84bc-bbe6eddc0eb5")) (pin "3" (uuid "65c92dc0-4276-44df-b2f4-133bb3fc56b7")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "Q11") (unit 1)))))
+	(wire (pts (xy 325.12 154.94) (xy 325.12 160.02)) (stroke (width 0) (type default)) (uuid "487ed86b-2d31-4ce6-9b2a-3de2d22c59bb"))
+	(symbol (lib_id "Input:GNDREF") (at 325.12 160.02 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9dfd4e79-bfe4-4979-b346-f6e504babd20") (property "Reference" "#PWR135" (at 325.12 163.83 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "GNDREF" (at 325.12 156.21 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Footprint" "" (at 325.12 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 325.12 160.02 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "bc6b30a7-8699-4002-bb69-c76cfaadc989")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR135") (unit 1)))))
+	(wire (pts (xy 325.12 144.78) (xy 325.12 135.89)) (stroke (width 0) (type default)) (uuid "dae59c38-9ced-4fe4-8ce2-b97a89ec7123"))
+	(symbol (lib_id "Input:LED") (at 325.12 132.08 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7f738bb4-a440-4d9f-bec1-15e767078c93") (property "Reference" "D11" (at 330.2 129.54 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Value" "Start lamp 12V" (at 330.2 132.08 90) (effects (font (size 1.15 1.15)) (justify right))) (property "Footprint" "" (at 325.12 132.08 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 325.12 132.08 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "d22a94c5-e730-4429-9f60-56a88e0a2b78")) (pin "2" (uuid "6d4f7351-bf95-4587-9141-09d0cf07d917")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "D11") (unit 1)))))
+	(wire (pts (xy 325.12 128.27) (xy 325.12 124.46)) (stroke (width 0) (type default)) (uuid "d5ccd08c-d154-4b70-ac58-cbfcfd4eb06c"))
+	(symbol (lib_id "Input:R") (at 325.12 120.65 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "fc103341-8319-49a0-8686-361027af587d") (property "Reference" "R38" (at 330.2 118.11 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Value" "1k 1/4W*" (at 330.2 120.65 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Footprint" "" (at 325.12 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 325.12 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "efa470d0-18f6-489a-819c-dfd18c0b9ce4")) (pin "2" (uuid "780fa4d9-6939-4260-bb9e-d8949b01d3d8")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "R38") (unit 1)))))
+	(wire (pts (xy 325.12 116.84) (xy 325.12 113.03)) (stroke (width 0) (type default)) (uuid "bfe1c992-6077-4aa4-a723-615dc7d2501d"))
+	(symbol (lib_id "Input:+12V_LOAD") (at 325.12 113.03 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "893a9c6f-aecf-4012-8242-4adf06f6987f") (property "Reference" "#PWR136" (at 325.12 116.84 0) (effects (font (size 1.15 1.15)) (hide yes))) (property "Value" "+12V_LOAD" (at 325.12 109.22 0) (effects (font (size 1.15 1.15)))) (property "Footprint" "" (at 325.12 113.03 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 325.12 113.03 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "6248ba30-d982-4bd4-9f19-95d452d69958")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "#PWR136") (unit 1)))))
+	(symbol (lib_id "Input:Conn_01x02") (at 383.54 166.37 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8dea3c2b-e290-48ab-b2e4-4fda63466e49") (property "Reference" "J27" (at 387.35 162.56 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Value" "Start gate from U2" (at 387.35 165.1 0) (effects (font (size 1.15 1.15)) (justify left))) (property "Footprint" "" (at 383.54 166.37 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 383.54 166.37 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e04883cf-6b56-4fad-9c38-e8d8924e77d9")) (pin "2" (uuid "ddeef2f6-18d0-4d5b-9a2e-77217f2933ee")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/d87a8565-d2de-5b4b-a976-482369c150ee" (reference "J27") (unit 1)))))
+	(wire (pts (xy 378.46 166.37) (xy 353.06 166.37)) (stroke (width 0) (type default)) (uuid "c6e5e82d-9c21-4ced-b930-cd37f5b59e19"))
+	(global_label "START_GATE_5V" (shape input) (at 353.06 166.37 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid "b17e34fb-bf0b-452a-86ad-55e64a62ad7b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 353.06 166.37 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(wire (pts (xy 378.46 168.91) (xy 353.06 168.91)) (stroke (width 0) (type default)) (uuid "3c7aa750-67c7-402b-8dfb-b7a3c53c63c7"))
+	(global_label "GNDREF" (shape input) (at 353.06 168.91 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid "de281698-7858-4d59-a2e2-e227600bc76c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 353.06 168.91 0) (effects (font (size 1.0 1.0)) (hide yes))))
 )

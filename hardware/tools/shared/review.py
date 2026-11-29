@@ -61,7 +61,7 @@ def main():
         compose(out, out/'interfaces.net.xml', out/'complete-system.svg',
                 sum(r['connection_checks'] for r in results))
         connected = runpy.run_path(str(TOOLS/'overview'/'connected.py'))['compose_connected']
-        connected(out/'interfaces.net.xml', out/'connected_schematic.svg')
+        connected(out/'interfaces.net.xml', out/'connected_schematic.svg', cli)
         # Publish artifacts only after every check succeeds.
         for module,sheet_name in zip(MODULES,SHEET_NAMES):
             folder = review/module
@@ -71,7 +71,7 @@ def main():
             target = 'hierarchy.svg' if module == 'overview' else 'schematic.svg'
             (folder/target).write_text('\n'.join(line.rstrip() for line in svg.splitlines())+'\n')
         shutil.copyfile(out/'complete-system.svg', review/'overview'/'schematic.svg')
-        for filename in ['connected_schematic.svg', 'connected_schematic.audit.json']:
+        for filename in ['connected_schematic.svg', 'connected_schematic.pdf', 'connected_schematic.kicad_sch', 'connected_schematic.audit.json']:
             shutil.copyfile(out/filename, review/'overview'/filename)
         system=review/'system';system.mkdir(parents=True,exist_ok=True)
         for name in ['erc.json','interfaces.net.xml']:

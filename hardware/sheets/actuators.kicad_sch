@@ -4,11 +4,11 @@
 	(uuid 1f117d32-ca10-541f-bae6-6354c1d02aca)
 	(paper "A3")
 	(title_block
-		(title "Actuators - S51 spoon servo and treat release")
-		(date "2026-11-14")
-		(rev "V3 + S51")
+		(title "Actuators - S51 spoon servo and MG995 treat gate")
+		(date "2026-11-26")
+		(rev "Final")
 		(company "ME218a Team 12")
-		(comment 1 "S51 selected. Treat servo, current and travel calibration pending.")
+		(comment 1 "Spoon on its own 5 V supply; treat on the 5 V load rail.")
 	)
 	(lib_symbols
 		(symbol "Actuator:R"
@@ -1575,7 +1575,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "TREAT RELEASE: 5 V POSITIONAL SERVO (PROPOSED)"
+	(text "TREAT GATE: MG995 POSITIONAL SERVO / 5 V LOAD RAIL"
 		(at 17.78 156.21 0)
 		(effects
 			(font
@@ -1584,140 +1584,6 @@
 			(justify left)
 		)
 		(uuid f2331d65-9da4-55a6-8d03-a784fab28e85)
-	)
-	(symbol
-		(lib_id "Actuator:SN74AHCT1G125")
-		(at 139.7 190.5 0)
-		(unit 1)
-		(exclude_from_sim yes)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 3f15de00-c151-54bc-838e-46c455f563e7)
-		(property "Reference" "U21"
-			(at 125.73 170.18 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SN74AHCT1G125"
-			(at 125.73 172.72 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 139.7 190.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/3bbb947f-a96d-56bc-a21f-cf888c93d77a"
-					(reference "U21")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 124.46 185.42)
-			(xy 88.9 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 83dc7c1f-0a68-59af-97b5-535d6e439104)
-	)
-	(global_label "TREAT_PWM"
-		(shape input)
-		(at 88.9 185.42 180)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify right)
-		)
-		(uuid 8053909b-abc2-486d-8447-c21846b92cee)
-	)
-	(wire
-		(pts
-			(xy 124.46 195.58)
-			(xy 111.76 195.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid fb8a097f-fa1c-54ea-b388-f900c2f35bd5)
-	)
-	(global_label "GNDREF"
-		(shape input)
-		(at 111.76 195.58 180)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify right)
-		)
-		(uuid cc023a59-6f07-5089-821d-277a3d9f4527)
-	)
-	(wire
-		(pts
-			(xy 139.7 175.26)
-			(xy 139.7 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 28a6184a-3f1e-5974-a8b4-8b878cb12dfd)
-	)
-	(global_label "+5V_LOAD"
-		(shape input)
-		(at 139.7 162.56 0)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify left)
-		)
-		(uuid 5dd9f144-6098-5e28-aaf4-4d7db1ccf770)
-	)
-	(wire
-		(pts
-			(xy 139.7 205.74)
-			(xy 139.7 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid ed612afb-150a-5fab-9dc1-8a557bfd568a)
-	)
-	(global_label "GNDREF"
-		(shape input)
-		(at 139.7 213.36 0)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify left)
-		)
-		(uuid 3f110355-73c1-5abb-97b4-ac4df4003913)
 	)
 	(symbol
 		(lib_id "Actuator:Positional_Servo")
@@ -1737,7 +1603,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Servo model TBD"
+		(property "Value" "MG995 / treat gate"
 			(at 218.44 172.72 0)
 			(effects
 				(font
@@ -1764,27 +1630,6 @@
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 154.94 185.42)
-			(xy 210.82 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 93b2e5e7-05c7-5880-bf16-5e5fb8107b10)
-	)
-	(label "TREAT_PWM_5V"
-		(at 165.1 185.42 0)
-		(effects
-			(font
-				(size 1.1 1.1)
-			)
-			(justify left bottom)
-		)
-		(uuid f8411589-5e7c-5725-94a0-60b889b5fe16)
 	)
 	(global_label "+5V_LOAD"
 		(shape input)
@@ -1818,98 +1663,6 @@
 			(justify right)
 		)
 		(uuid 3a775aed-65c2-56f7-8fa3-f23c00f99d39)
-	)
-	(symbol
-		(lib_id "Actuator:R")
-		(at 66.04 200.66 0)
-		(unit 1)
-		(exclude_from_sim yes)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 0ba11fdc-072f-5f6f-80d8-467a5064a8b2)
-		(property "Reference" "R42"
-			(at 71.12 198.12 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 71.12 200.66 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 66.04 200.66 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/3bbb947f-a96d-56bc-a21f-cf888c93d77a"
-					(reference "R42")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Actuator:C")
-		(at 86.36 167.64 0)
-		(unit 1)
-		(exclude_from_sim yes)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid 0402c31a-f48b-59c6-86b3-26ee69e6a7dd)
-		(property "Reference" "C41"
-			(at 91.44 163.83 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n / 16V"
-			(at 91.44 166.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 91.44 168.91 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "panic_at_the_pan_interfaces"
-				(path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/3bbb947f-a96d-56bc-a21f-cf888c93d77a"
-					(reference "C41")
-					(unit 1)
-				)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Actuator:C_Polarized")
@@ -1957,7 +1710,7 @@
 			)
 		)
 	)
-	(text "U21: SN74AHCT1G125 BUFFER.\n3.3 V -> 5 V signal only; not motor power.\nSOT-23/SC70 part needs an adapter.\nC41 close to U21; C42 near servo.\nSelect 5 V positional servo; verify travel,\nstall current, pulse range and pouch gate.\nSeparate power wiring, common ground."
+	(text "Signal: TREAT_PWM_5V from U2 pin 18 (Displays sheet);\nR41 = 10k pull-down at U2 input 2.\nPower: 5 V load rail; C42 near the servo.\nPulses hold while open and stop 2.5 s after closing.\nGate closes 20 s after opening or at Start.\nCalibrate TREAT_CLOSED_US / TREAT_RELEASE_US."
 		(at 284.48 190.5 0)
 		(effects
 			(font
@@ -1967,7 +1720,7 @@
 		)
 		(uuid bae229e7-3d7e-5154-93d3-26cf6710c6ba)
 	)
-	(text "INTERFACES / DRAFT LIMITS"
+	(text "INTERFACES"
 		(at 17.78 245.11 0)
 		(effects
 			(font
@@ -1977,7 +1730,7 @@
 		)
 		(uuid 6912039e-f39f-5abb-a847-adf11d229d25)
 	)
-	(text "Spoon: PIC1 RA4/p12/OC4 -> U2 17/3 -> S51. Treat: PIC1 RB5/p14/OC2 -> U21 -> servo TBD.\nSpoon uses Timer2 at 50 Hz. Treat may share that time base after confirming its servo and shared PWM timing.\nBoth servos use the shared 5 V load supply. Measure stall current, travel and total load before final assembly.\nOld STEP/DIR/WAKE/HOME hardware is removed. PIC1 pins 11/18/23 connect to the tested E-ink interface."
+	(text "Spoon: PIC1 RA4/p12/OC4 -> U2 17/3 -> S51. Treat: PIC1 RB5/p14/OC2 -> U2 2/18 -> MG995.\nBoth servos use Timer2 at 50 Hz (Servo50Hz).\nSpoon power: separate 5 V supply J41. Treat power: shared 5 V load rail. All grounds common.\nOld STEP/DIR/WAKE/HOME hardware is removed. PIC1 pins 11/18/23 connect to the E-ink."
 		(at 17.78 258.445 0)
 		(effects
 			(font
@@ -1988,101 +1741,6 @@
 		(uuid 97b5bb5d-4997-5b95-9ecd-fa1d695e6323)
 	)
 	(embedded_fonts no)
-	(wire
-		(pts
-			(xy 66.04 196.85)
-			(xy 66.04 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 613c66ca-393e-4596-a4a4-420c00acd87c)
-	)
-	(wire
-		(pts
-			(xy 66.04 185.42)
-			(xy 88.9 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 10b64c34-996b-46a7-b814-65ede541ca8a)
-	)
-	(wire
-		(pts
-			(xy 66.04 204.47)
-			(xy 66.04 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 411f5a68-4146-4aa4-8def-c93c653c553a)
-	)
-	(junction
-		(at 139.7 213.36)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid 9475dfda-33a4-4c06-932e-e9169fa3dd09)
-	)
-	(wire
-		(pts
-			(xy 86.36 163.83)
-			(xy 86.36 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 797b06ae-11dc-41a9-b67a-bb6a9547fd5e)
-	)
-	(wire
-		(pts
-			(xy 86.36 162.56)
-			(xy 139.7 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 14449c3a-2808-4937-a6c5-9ca448f094d3)
-	)
-	(junction
-		(at 139.7 162.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid ff8d8288-dd1d-4581-b300-7e3aceeb3f68)
-	)
-	(junction
-		(at 81.28 213.36)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid 6093e80c-b8fc-436c-972d-818fad5823ce)
-	)
-	(wire
-		(pts
-			(xy 66.04 213.36)
-			(xy 81.28 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 2cff21ce-6481-42ae-85f4-9a32984f7654)
-	)
-	(wire
-		(pts
-			(xy 81.28 213.36)
-			(xy 139.7 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 892c15f8-ee57-4267-a704-2b8079b5d63a)
-	)
 	(wire
 		(pts
 			(xy 210.82 224.79)
@@ -2188,46 +1846,7 @@
 		)
 		(uuid 69a435f5-b5e7-46bb-b81a-5da8ce2f57c5)
 	)
-	(wire
-		(pts
-			(xy 86.36 171.45)
-			(xy 55.88 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 6b2c875c-eadf-47d2-a02a-dcbed1abe15b)
-	)
-	(wire
-		(pts
-			(xy 55.88 171.45)
-			(xy 55.88 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 6e8166b3-f9e1-45e2-9491-6ee9dfbd39a7)
-	)
-	(wire
-		(pts
-			(xy 55.88 213.36)
-			(xy 66.04 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid 4f65338a-1544-48e7-b61d-fa16c44f256d)
-	)
-	(junction
-		(at 66.04 213.36)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid 7acf3aaa-6111-4cc1-b9f9-54d0377403bb)
-	)
-	(text "04  ACTUATORS | S51 SPOON SERVO + TREAT DISPENSER"
+	(text "04  ACTUATORS | S51 SPOON SERVO + MG995 TREAT GATE"
 		(at 17.78 16.51 0)
 		(effects
 			(font
@@ -2237,7 +1856,7 @@
 		)
 		(uuid 7f43b3d0-b2d1-42ca-8dfb-59a3e720d256)
 	)
-	(text "Spoon servo selected and bench-tested. PIC1 pin 12 and existing buffer 17 -> 3 are retained. Treat servo remains TBD."
+	(text "Both servos bench-tested in the final game. Spoon: PIC1 pin 12 -> U2 17 -> 3. Treat: PIC1 pin 14 -> U2 2 -> 18."
 		(at 17.78 24.13 0)
 		(effects
 			(font
@@ -2447,17 +2066,6 @@
 		)
 		(uuid 25f3badb-5802-4b2d-9ce4-b0f0624b9520)
 	)
-	(global_label "+5V_LOAD"
-		(shape input)
-		(at 139.7 81.28 180)
-		(effects
-			(font
-				(size 1.0 1.0)
-			)
-			(justify right)
-		)
-		(uuid e1296fb8-1b61-4213-8d66-49777d06724f)
-	)
 	(symbol
 		(lib_id "Actuator:C_Polarized")
 		(at 167.64 99.06 0)
@@ -2565,7 +2173,7 @@
 		(color 0 0 0 0)
 		(uuid aed54771-1c25-4192-91d4-8fe73b2b2c98)
 	)
-	(text "Orange: signal from U2 pin 3.\nRed: external 5 V load supply.\nBrown: common GND with PIC1 + buffer.\nNever power the servo from PIC VDD.\nOnly one 5 V supply drives this rail."
+	(text "Orange: signal from U2 pin 3.\nRed: its own 5 V supply (J41).\nBrown: common GND with PIC1 + buffer.\nNever power the servo from PIC VDD.\nSharing the load rail caused brown-out resets."
 		(at 279.4 73.66 0)
 		(effects
 			(font
@@ -2575,7 +2183,7 @@
 		)
 		(uuid b7d1065b-2caa-4b4b-9a5e-a554285447d5)
 	)
-	(text "50 Hz / 20 ms frame; initial pulses: 1250 / 1500 / 1750 us.\nIntended total sweep <= about 90 degrees; calibrate the mounted linkage.\nPulse width commands position; it is not a measured angle. C40 is a provisional local bulk capacitor."
+	(text "50 Hz / 20 ms frame. Spoon pulses 1250 / 1500 / 1750 us (Stirrer.h), about +/-22.5 degrees.\nTreat pulses 1000 us closed / 2000 us open (Treat.h).\nPulse width commands position; it is not a measured angle. C40 / C42 are local bulk capacitors."
 		(at 17.78 132.08 0)
 		(effects
 			(font
@@ -2602,4 +2210,11 @@
 		(color 0 0 0 0)
 		(uuid 2a8c17d7-fa47-46eb-a838-4aceab9e9277)
 	)
+	(wire (pts (xy 185.42 185.42) (xy 210.82 185.42)) (stroke (width 0) (type default)) (uuid "8cde09a7-64dd-4fa8-878a-367c4f8ab7b9"))
+	(global_label "TREAT_PWM_5V" (shape input) (at 185.42 185.42 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid "c1336d13-6705-4536-8ce7-1d32028d843e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 185.42 0) (effects (font (size 1.0 1.0)) (hide yes))))
+	(symbol (lib_id "Actuator:Conn_01x02") (at 114.3 81.28 180) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3f6a27f4-fd06-4492-9944-b51d95b4f09d") (property "Reference" "J41" (at 111.76 74.93 0) (effects (font (size 1.27 1.27)) (justify right))) (property "Value" "Spoon servo 5 V supply" (at 111.76 87.63 0) (effects (font (size 1.27 1.27)) (justify right))) (property "Footprint" "" (at 114.3 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 114.3 81.28 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "ad4c4ee6-1d3b-4fb4-954f-f238dd8c9606")) (pin "2" (uuid "d0c39c56-2482-43f9-b569-a6bce0e0cce5")) (instances (project "panic_at_the_pan_interfaces" (path "/15ba2f6c-7b0d-5b95-b289-1dc92ab65848/3bbb947f-a96d-56bc-a21f-cf888c93d77a" (reference "J41") (unit 1)))))
+	(wire (pts (xy 119.38 81.28) (xy 139.7 81.28)) (stroke (width 0) (type default)) (uuid "b3815671-ac74-4881-8fb8-8fb6ba19b42b"))
+	(label "+5V_SPOON" (at 148.59 81.28 0) (effects (font (size 1.0 1.0)) (justify left bottom)) (uuid "8af5a51c-949d-4903-8269-3aab319b3e26"))
+	(wire (pts (xy 119.38 78.74) (xy 124.46 78.74)) (stroke (width 0) (type default)) (uuid "24266852-6d14-4ac3-b391-d3f189326c68"))
+	(global_label "GNDREF" (shape input) (at 124.46 78.74 0) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify left)) (uuid "9ad2cb0d-9fc0-44f6-a18c-4703067b1bf4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 124.46 78.74 0) (effects (font (size 1.0 1.0)) (hide yes))))
 )

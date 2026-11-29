@@ -1,32 +1,31 @@
 #!/usr/bin/env python3
-"""Flatten native symbols and exported nets into one continuously wired SVG.
+"""Flatten the five native sheets into one continuously wired KiCad schematic.
 
 No electrical inference: every terminal and every wire comes from the KiCad XML
-netlist. Native symbol graphics/pins are retained; their locations are spread out
-for a deterministic Manhattan router. Crossovers use explicit white-clearance
-bridges, and only same-net branches receive junction dots. No third party deps.
+netlist. Native symbols keep their library graphics and pins; their locations are
+spread out for a deterministic Manhattan router. The routed result is written as a
+real single-sheet .kicad_sch (no power symbols, no connecting labels) and KiCad
+itself plots it to SVG and PDF. A netlist exported from that flattened sheet must
+match the hierarchical netlist pin for pin. No third party Python deps.
 """
 from pathlib import Path
-import argparse, collections, hashlib, heapq, json, math, re, xml.etree.ElementTree as ET
+import argparse, collections, hashlib, heapq, json, math, os, re, shutil, subprocess, tempfile, uuid, xml.etree.ElementTree as ET
 
 HW = Path(__file__).resolve().parents[2]
-SVG = 'http://www.w3.org/2000/svg'
-ET.register_namespace('', SVG)
 PITCH = 1.27
 PARALLEL_CLEARANCE = 2
 PREFERRED_CLEARANCE = 4
-BRIDGE_HALF = .9
-BRIDGE_CONTROL = 1.4
-# Native center spacing is doubled relative to symbol size to admit wire lanes.
-LAYOUT = {
- 'power_pic32': (560, 160, '01  POWER + TWO PIC32 CORES'),
- 'displays': (30, 1050, '02  DISPLAYS + SHARED LEVEL SHIFTER'),
- 'inputs': (1400, 1050, '03  INPUTS + MCP23S17'),
- 'actuators': (30, 1950, '04  ACTUATORS'),
- 'audio': (1400, 1950, '05  AUDIO'),
+# Native centre spacing is stretched by SPREAD relative to symbol size to admit wire lanes.
+SPREAD = 1.5
+# Module frames on the page, in router units (1 unit = 0.635 mm): x, y, width, height, heading.
+FRAMES = {
+ 'power_pic32': (490, 140, 920, 603, '01  POWER + TWO PIC32 CORES'),
+ 'displays': (30, 793, 765, 629, '02  DISPLAYS + LEVEL SHIFTER U2 + LCD'),
+ 'inputs': (845, 793, 1030, 629, '03  INPUTS + MCP23S17 + BUTTON LAMPS'),
+ 'actuators': (30, 1472, 765, 511, '04  ACTUATORS'),
+ 'audio': (845, 1472, 1030, 511, '05  AUDIO'),
 }
-COLORS = {'GNDREF':'#64748b', '+3.3V':'#c45513', '+5V_LOAD':'#b22b4a', '+12V_LOAD':'#8a5600'}
-PALETTE = ['#126a92','#14765a','#6f45a0','#9a4f17','#286c81','#8f3e79']
+OFFSETS = {m: (0, 0) for m in FRAMES}   # set by place_modules() before routing
 
 
 def parse(source):
@@ -43,14 +42,6 @@ def parse(source):
 def children(node,key): return [n for n in node if isinstance(n,list) and n[0]==key]
 def child(node,key,default=None): return next(iter(children(node,key)), default or [])
 def point(node,key): return tuple(map(float,child(node,key)[1:3]))
-def add(parent,tag,**attrs): return ET.SubElement(parent,f'{{{SVG}}}{tag}',{k.replace('_','-'):str(v) for k,v in attrs.items()})
-def text(parent,x,y,value,size=3,color='#172b40',anchor='start',weight='normal'):
-    e=add(parent,'text',x=x,y=y,fill=color,font_size=size,font_weight=weight,text_anchor=anchor)
-    e.text=str(value);return e
-
-def poly(parent,pts,**attrs):
-    return add(parent,'polyline',points=' '.join(f'{x:g},{y:g}' for x,y in pts),fill='none',**attrs)
-
 def clean(s): return s.replace('~{','/').replace('}','')
 def key(ref): return [int(x) if x.isdigit() else x for x in re.split(r'(\d+)',ref)]
 
@@ -60,14 +51,15 @@ def load(netlist):
     pin_net={p:n for n,ps in nets.items() for p in ps}
     comps={c.attrib['ref']:{'value':c.findtext('value'),'lib':c.find('libsource').attrib['part']} for c in root.findall('./components/comp')}
     pins={}; graphics=[]; labels=[]; obstacles=set(); component_regions={}
-    for module,(ox,oy,heading) in LAYOUT.items():
+    for module in FRAMES:
+        ox,oy=OFFSETS[module]
         doc=parse((HW/'sheets'/f'{module}.kicad_sch').read_text())
         libs={s[1]:s for s in children(child(doc,'lib_symbols'),'symbol')}
         for sym in children(doc,'symbol'):
             props={p[1]:p[2] for p in children(sym,'property')}; ref=props['Reference']
             if ref not in comps: continue
             at=child(sym,'at'); sx,sy=float(at[1]),float(at[2]); angle=math.radians(float(at[3]))
-            cx,cy=round(sx/PITCH*4)+ox,round(sy/PITCH*4)+oy
+            cx,cy=round(sx/PITCH*2*SPREAD)+ox,round(sy/PITCH*2*SPREAD)+oy
             def tr(p):
                 x,y=p; return (round(cx+2/PITCH*(x*math.cos(angle)-y*math.sin(angle)),6),round(cy-2/PITCH*(x*math.sin(angle)+y*math.cos(angle)),6))
             lib=libs[child(sym,'lib_id')[1]]; unit=child(sym,'unit')[1]; shapes=[]; terminals=[]
@@ -102,17 +94,9 @@ def load(netlist):
             # Block the actual body, not the pin corridor. Tiny discretes keep a narrow body.
             for x in range(math.floor(x1)-1,math.ceil(x2)+2):
                 for y in range(math.floor(y1)-1,math.ceil(y2)+2):obstacles.add((x,y))
-            title=ref+'  '+comps[ref]['value'];fs=3.2
-            if ref=='U3':title+='  [PLANNED ninth driver]'
-            elif ref.startswith('D1') and ref[1:].isdigit() and 100<=int(ref[1:])<=123:title+='  [PLANNED]'
-            elif ref in ['M21','U21']:title+='  [TREAT / PROPOSED]'
-            # Label above the uppermost body/pin; reserve its rectangle for routing.
-            ty=min(y1,min(pins[p]['at'][1] for p in terminals))-8
-            tx=(x1+x2)/2; tw=max(12,len(title)*fs*.58)
-            labels.append((tx,ty,title,ref))
-            for x in range(math.floor(tx-tw/2)-1,math.ceil(tx+tw/2)+2):
-                for y in range(math.floor(ty-fs)-1,math.ceil(ty)+2):obstacles.add((x,y))
-            component_regions[ref]={'module':module,'body':[x1,y1,x2,y2],'label':[tx-tw/2,ty-fs,tx+tw/2,ty],'pins':terminals}
+            title=ref+'  '+comps[ref]['value']
+            component_regions[ref]={'module':module,'body':[x1,y1,x2,y2],'pins':terminals,
+                                    'title':title,'center':[cx,cy],'angle':float(at[3]),'lib_id':child(sym,'lib_id')[1],'unit':unit}
     if set(pins)!=set(pin_net):raise ValueError(f'Terminal coverage mismatch: {set(pin_net)-set(pins)}')
     # Pin stems are sacred: other wires cannot touch them, even where native
     # library geometry puts the stem inside a symbol's rectangular extent.
@@ -128,12 +112,15 @@ def load(netlist):
             else: obstacles.add((q[0]+1,q[1])); obstacles.add((q[0]+2,q[1]))
     for p in pins.values():
         if p['lead']<=4 or p['net'].startswith('unconnected-'):continue
-        label=p['net'].rsplit('/',1)[-1];font=min(2.3,(p['lead']-12)/max(1,len(label)*.58))
-        x,y=p['at'];dx,dy=p['direction'];anchor=x+dx*7;width=len(label)*font*.58
+        # KiCad's stroke font advances about one text height per character.
+        label=p['net'].rsplit('/',1)[-1];font=min(2.0,(p['lead']-12)/max(1,len(label)*1.0))
+        x,y=p['at'];dx,dy=p['direction'];anchor=x+dx*7;width=len(label)*font*1.0
         left,right=(anchor,anchor+width) if dx>0 else (anchor-width,anchor)
         p['wire_label']={'text':label,'font':font,'x':anchor,'y':y-1.2,'anchor':'start' if dx>0 else 'end'}
         for xx in range(math.floor(left)-1,math.ceil(right)+2):
             for yy in range(math.floor(y-3.8),math.ceil(y-.5)):obstacles.add((xx,yy))
+    # Titles go last so they also avoid pin numbers and pin-net labels.
+    place_titles(component_regions,pins,labels,obstacles)
     for p in pins.values():
         a,b=p['at'],p['access'];dx,dy=p['direction']
         for i in range(p['lead']+1):
@@ -145,13 +132,35 @@ def load(netlist):
             for yy in range(y-3,y+4):obstacles.add((xx,yy))
     return nets,pins,graphics,labels,obstacles,stems,component_regions
 
+def place_titles(regions,pins,labels,obstacles,fs=3.2):
+    """Put each 'REF  value' title just above, below or beside its symbol, wherever it
+    clears every other body, title and pin lead; reserve that box for routing."""
+    blocked=set(obstacles)
+    for p in pins.values():
+        (ax,ay),(bx,by)=p['at'],p['access']
+        for x in range(min(ax,bx)-1,max(ax,bx)+2):
+            for y in range(min(ay,by)-1,max(ay,by)+2): blocked.add((x,y))
+    def cells(box,m=0): return {(x,y) for x in range(math.floor(box[0])-m,math.ceil(box[2])+1+m) for y in range(math.floor(box[1])-m,math.ceil(box[3])+1+m)}
+    for ref in sorted(regions,key=key):
+        r=regions[ref]; x1,y1,x2,y2=r['body']; tw=max(12,len(r['title'])*fs*.58)
+        pys=[pins[t]['at'][1] for t in r['pins']]; pxs=[pins[t]['at'][0] for t in r['pins']]
+        top=min([y1]+pys); bottom=max([y2]+pys); left=min([x1]+pxs); right=max([x2]+pxs); cx=(x1+x2)/2; cy=(y1+y2)/2
+        g=3   # clears the one-unit body margin after rounding to grid cells
+        candidates=[(cx-tw/2,top-g-fs,cx+tw/2,top-g),(cx-tw/2,bottom+g,cx+tw/2,bottom+g+fs),
+                    (right+g,cy-fs/2,right+g+tw,cy+fs/2),(left-g-tw,cy-fs/2,left-g,cy+fs/2),
+                    (cx-tw/2,top-8-fs,cx+tw/2,top-8)]
+        # Bodies and leads in `blocked` already carry a one-unit margin.
+        box=next((b for b in candidates if not cells(b)&blocked),candidates[-1])
+        r['label']=list(box); labels.append(((box[0]+box[2])/2,box[3],r['title'],ref))
+        c=cells(box,1); blocked|=c; obstacles|=c
+
 
 class Router:
     def __init__(self, obstacles, stems, pins):
         self.obstacles=obstacles;self.stems=stems;self.used=collections.defaultdict(dict);self.edges=collections.defaultdict(set)
         self.parallel={1:collections.defaultdict(set),2:collections.defaultdict(set)}
         self.preferred={1:collections.defaultdict(set),2:collections.defaultdict(set)}
-        self.w=2800;self.h=2850
+        self.w=round(PAGE[0]/MM);self.h=round(PAGE[1]/MM)
         self.terminals=collections.defaultdict(set)
         for p in pins.values():
             a=p['at'];dx,dy=p['direction'];n=p['net'];self.terminals[n].add(a)
@@ -241,275 +250,208 @@ def segments(edges):
     return out,adj
 
 
-def render(nets,pins,graphics,labels,regions,router,destination,netlist):
-    root=ET.Element(f'{{{SVG}}}svg',{'viewBox':'0 0 2800 2850','width':'11200','height':'11400','role':'img','aria-labelledby':'title desc'})
-    add(root,'title',id='title').text='Panic at the Pan — completely wired flattened schematic'
-    add(root,'desc',id='desc').text='All 121 native components and their 434 terminals on one continuous circuit. Every connected net, including shared power and ground, is drawn as wires. Junction dots connect. White bridges cross without connection. No-connect terminals have an X. Logical module port names are preserved.'
-    style=add(root,'style');style.text='text{font-family:Arial,Helvetica,sans-serif} .net{cursor:crosshair} .net:hover{filter:drop-shadow(0 0 1px #111);stroke-width:1.2} .net:hover .wire{stroke-width:1.2}'
-    add(root,'rect',x=0,y=0,width=2800,height=2850,fill='white')
-    text(root,35,32,'PANIC AT THE PAN  /  ALL-WIRE SCHEMATIC',20,weight='bold')
-    text(root,35,51,'WIRING VIEW • widened wire lanes + readable fanout • native pin numbers • all shared rails continuously wired • 2 PIC32 controllers',9)
+# ---------------------------------------------------------------- KiCad output
+MM = PITCH/2                      # one router grid unit in millimetres (25 mil)
+PAGE = (1215, 1330)               # custom page, mm; fits all five module frames + title block
+NAMESPACE = uuid.UUID('6f1d5c3e-2b7a-4d0e-9a51-7c2f0e9b4a10')
+SHEET_FILES = {m: HW/'sheets'/f'{m}.kicad_sch' for m in FRAMES}
+
+def uid(*key): return str(uuid.uuid5(NAMESPACE, '|'.join(map(str, key))))
+def q(s): return json.dumps(s, ensure_ascii=False)
+def mm(v): return f'{v*MM:.4f}'.rstrip('0').rstrip('.')   # exact: never round to 6 significant digits
+
+def block_at(text, i):
+    depth=0; instr=False; j=i
+    while j<len(text):
+        c=text[j]
+        if instr:
+            if c=='\\': j+=2; continue
+            if c=='"': instr=False
+        elif c=='"': instr=True
+        elif c=='(': depth+=1
+        elif c==')':
+            depth-=1
+            if depth==0: return text[i:j+1]
+        j+=1
+    raise ValueError('unbalanced s-expression')
+
+def library_symbols(lib_ids):
+    """Copy each used lib symbol definition verbatim from the native sheets."""
+    found={}
+    for path in SHEET_FILES.values():
+        text=path.read_text(); start=text.index('(lib_symbols')
+        libs=block_at(text, start)
+        for m in re.finditer(r'\n\s*\(symbol "([^"]+)"', libs):
+            name=m.group(1)
+            if name in lib_ids and name not in found and ':' in name:
+                found[name]=block_at(libs, m.start()+m.group(0).index('('))
+    missing=set(lib_ids)-set(found)
+    if missing: raise ValueError(f'Library symbols not found: {sorted(missing)}')
+    return [found[k] for k in sorted(found)]
+
+def text_item(value, x, y, size, key, bold=False, justify='left', angle=0):
+    b=' (bold yes)' if bold else ''
+    return (f'(text {q(value)} (exclude_from_sim no) (at {mm(x)} {mm(y)} {angle}) '
+            f'(effects (font (size {size} {size}){b}) (justify {justify})) (uuid "{uid("text",key)}"))')
+
+def field(name, value, x, y, angle, size, justify, hide=False, bold=False):
+    h=' (hide yes)' if hide else ''; b=' (bold yes)' if bold else ''
+    j=f' (justify {justify})' if justify else ''
+    return f'(property {q(name)} {q(value)} (at {mm(x)} {mm(y)} {angle}) (effects (font (size {size} {size}){b}){j}{h}))'
+
+def short_names(nets):
+    """Readable label per net; full hierarchical name only where short names collide."""
+    shorts=collections.Counter(n.rsplit('/',1)[-1] for n in nets)
+    return {n:(n.rsplit('/',1)[-1] if shorts[n.rsplit('/',1)[-1]]==1 else n) for n in nets}
+
+def write_kicad(nets, pins, regions, router, destination, root_uuid):
+    stem=destination.stem; items=[]
+    flip={0:('left','right'),90:('right','left'),180:('left','right'),270:('right','left')}
+    # 1. components: native lib symbol, placement from the router layout
+    for ref,r in sorted(regions.items(), key=lambda kv: key(kv[0])):
+        (cx,cy),ang=r['center'],int(r['angle'])%360
+        lx1,ly1,lx2,ly2=r['label']; title_y=(ly1+ly2)/2
+        ref_txt,_,value=r['title'].partition('  ')
+        left,right=flip[ang]
+        tsize=1.1; vx=lx1+(len(ref_txt)+2)*tsize*1.0/MM
+        items.append(
+            f'(symbol (lib_id {q(r["lib_id"])}) (at {mm(cx)} {mm(cy)} {ang}) (unit {r["unit"]}) (exclude_from_sim no) '
+            f'(in_bom yes) (on_board yes) (dnp no) (uuid "{uid("sym",ref)}") '
+            + field('Reference',ref_txt,lx1,title_y,ang,tsize,left,bold=True)+' '
+            + field('Value',value,vx,title_y,ang,tsize,left)+' '
+            + field('Footprint','',cx,cy,0,1.27,None,hide=True)+' '+field('Datasheet','',cx,cy,0,1.27,None,hide=True)+' '
+            + f'(instances (project {q(stem)} (path "/{root_uuid}" (reference {q(ref_txt)}) (unit {r["unit"]})))))')
+    # 2. wires and junctions, straight from the router's per-net edge graphs
+    wires=junctions=0
+    for name in sorted(router.edges):
+        lines,adj=segments(router.edges[name])
+        for a,b in lines:
+            items.append(f'(wire (pts (xy {mm(a[0])} {mm(a[1])}) (xy {mm(b[0])} {mm(b[1])})) (stroke (width 0) (type default)) (uuid "{uid("w",name,a,b)}"))'); wires+=1
+        for p,nb in sorted(adj.items()):
+            if len(nb)>2:
+                items.append(f'(junction (at {mm(p[0])} {mm(p[1])}) (diameter 0) (color 0 0 0 0) (uuid "{uid("j",name,p)}"))'); junctions+=1
+    # 3. no-connect flags
+    for ident,p in sorted(pins.items()):
+        if p['net'].startswith('unconnected-'):
+            items.append(f'(no_connect (at {mm(p["at"][0])} {mm(p["at"][1])}) (uuid "{uid("nc",ident)}"))')
+    # 4. net names: local labels sit ON their own net's wire, so they only name it
+    names=short_names(nets); labelled=set(); label_count=0
+    def label(name, x, y, angle, size, key_):
+        nonlocal label_count; label_count+=1
+        just='right bottom' if angle in (180,270) else 'left bottom'
+        items.append(f'(label {q(names[name])} (at {mm(x)} {mm(y)} {angle}) (effects (font (size {size} {size})) (justify {just})) (uuid "{uid("lbl",key_)}"))')
+    for ident,p in sorted(pins.items()):
+        if 'wire_label' not in p or p['net'].startswith(('unconnected-','Net-(')): continue
+        x,y=p['at']; dx,_=p['direction']; size=round(min(1.27,p['wire_label']['font']*MM),2)
+        label(p['net'], x+dx*7, y, 0 if dx>0 else 180, size, ident); labelled.add(p['net'])
+    taken=set()
+    for name in sorted(router.edges):
+        if name in labelled or name.startswith('Net-(') or len(nets[name])<2: continue
+        lines,_=segments(router.edges[name]); text_=names[name]; size=1.0
+        need=math.ceil((len(text_)*size*1.0+1.5)/MM); band=4
+        for a,b in sorted(lines, key=lambda ab: -(abs(ab[1][0]-ab[0][0])+abs(ab[1][1]-ab[0][1]))):
+            if abs(b[0]-a[0])+abs(b[1]-a[1])<need+6: continue
+            horizontal=a[1]==b[1]; lo,hi=(min(a[0],b[0]),max(a[0],b[0])) if horizontal else (min(a[1],b[1]),max(a[1],b[1]))
+            placed=False
+            for start in range(lo+3, hi-need-2, 3):
+                if horizontal: cells=[(x,a[1]-d) for x in range(start,start+need+1) for d in range(1,band+1)]
+                else: cells=[(a[0]-d,y) for y in range(start,start+need+1) for d in range(1,band+1)]
+                if any(c in router.used or c in router.obstacles or c in taken for c in cells): continue
+                taken.update(cells)
+                if horizontal: label(name,start,a[1],0,size,('seg',name))
+                else: label(name,a[0],start+need,90,size,('seg',name))
+                placed=True; break
+            if placed: break
+    # 5. module frames, headings and notes (plain KiCad graphics)
+    for module,(fx,fy,fw,fh,title) in FRAMES.items():
+        items.append(f'(rectangle (start {mm(fx)} {mm(fy)}) (end {mm(fx+fw)} {mm(fy+fh)}) (stroke (width 0.3) (type dash)) (fill (type none)) (uuid "{uid("frame",module)}"))')
+        items.append(text_item(title, fx+12, fy+22, 4, ('heading',module), bold=True))
+    items.append(text_item('PANIC AT THE PAN  /  ALL-WIRE SCHEMATIC', 35, 34, 10, 'title', bold=True))
     notes=[
-      'Dots = electrical junctions. White clearance bridges = crossings with no connection. X = intentionally unconnected. Hover a wire to highlight its net; zoom for pins and values.',
-      'A1 E-ink, A5/A6 status strips and other module ports retain native logical names. These names are not invented physical header numbers.',
-      'Confirmed PIC1 allocation is preserved. PIC2 ultrasonic: TRIG 6 / ECHO 7. PIC2 audio: 26. Crossed UART2: TX 21 to peer RX 17.',
-      'A5 + A6 = eight tested MAX7219s. U3 + D100–D123 = planned ninth driver + 24 heat LEDs; leave heat disconnected for the eight-chip bench.',
-      'Treat servo, Finish lamp/R29, ultrasonic conditioning, audio filter, UART/MCP integration and measured power budgets remain provisional / TODO. Complete-system validation pending.',
+      'All five KiCad sheets flattened onto one page. Every net is drawn as wire: no power symbols or labels are needed to connect.',
+      'Dots are junctions. Wires that cross without a dot are not connected. X = intentionally unconnected. Labels only name the wire they sit on.',
+      'U1 = PIC1: game, E-ink pan, score/timer strips, joystick, spoon + treat servos.  U4 = PIC2: MCP23S17 buttons and lamps, ultrasonic, LCD heat screen, audio.',
+      'Power: regulated 3.3 V logic; 5 V load rail (strips, buffers, treat servo, sensor, amplifier); separate 5 V for the spoon servo (J41); 12 V for the button lamps.',
+      'Provisional values: lamp series resistors R29 / R38, audio filter, ultrasonic model. Generated by hardware/tools/shared/review.py from the native sheets.',
     ]
-    for i,line in enumerate(notes):text(root,35,70+i*10,line,6.4,color='#475569')
-    back=add(root,'g',id='module-regions')
-    for module,(ox,oy,title) in LAYOUT.items():
-        add(back,'rect',x=ox,y=oy,width=1325,height=845,rx=8,fill='#f8fafc',stroke='#d6e0e8',stroke_width=.8)
-        text(back,ox+12,oy+20,title,9,weight='bold')
-    # The group tint is very pale so crossing clearances remain visible.
-    defs=add(root,'defs')
-    wiregroup=add(root,'g',id='electrical-wires',stroke_linecap='round',stroke_linejoin='round')
-    net_ids={name:f'n{idx:03}' for idx,name in enumerate(sorted(nets))}
-    graph={}; junctions=[]; line_sets={}
-    for idx,name in enumerate(sorted(router.edges)):
-        lines,adj=segments(router.edges[name]);line_sets[name]=lines
-        g=add(wiregroup,'g',id=net_ids[name],data_net=name,**{'class':'net'})
-        overpasses=[p for p,owners in router.used.items() if len(owners)==2 and owners.get(name)==2]
-        if overpasses:
-            mask_id='bridge-mask-'+net_ids[name]
-            mask=add(defs,'mask',id=mask_id,maskUnits='userSpaceOnUse',x=0,y=0,width=2800,height=2850)
-            add(mask,'rect',x=0,y=0,width=2800,height=2850,fill='white')
-            for x,y in overpasses: add(mask,'rect',x=x-.4,y=y-BRIDGE_HALF,width=.8,height=2*BRIDGE_HALF,fill='black',data_gap_net=name,data_cross_x=x,data_cross_y=y)
-            g.set('mask',f'url(#{mask_id})')
-        add(g,'title').text=name+'\n'+', '.join(nets[name])
-        color=COLORS.get(name,PALETTE[idx%len(PALETTE)])
-        for i,(a,b) in enumerate(lines):
-            poly(g,[a,b],stroke=color,stroke_width=.45,**{'class':'wire','data-net':name,'data-edge':str(i)})
-        # Every pin terminal appears in the machine-readable SVG, not only the manifest.
-        graph[name]={'endpoints':nets[name],'segments':len(lines),'junctions':0}
-        for p,neighbors in adj.items():
-            if len(neighbors)>2:
-                junctions.append((name,p,color));graph[name]['junctions']+=1
-        # Net labels live at the midpoint of a long unobstructed segment.
-    cross=add(root,'g',id='explicit-crossovers')
-    crossings=[]
-    for p,owners in sorted(router.used.items()):
-        if len(owners)<2:continue
-        if len(owners)!=2 or set(owners.values())!={1,2}:raise RuntimeError(f'Illegal geometric crossing: {p} {owners}')
-        horizontal=next(n for n,v in owners.items() if v==1);vertical=next(n for n,v in owners.items() if v==2)
-        x,y=p;idx=sorted(router.edges).index(vertical);color=COLORS.get(vertical,PALETTE[idx%len(PALETTE)])
-        # Vertical wire bridges over the horizontal wire; visible curved overpass.
-        d=f'M {x} {y-BRIDGE_HALF} Q {x+BRIDGE_CONTROL} {y} {x} {y+BRIDGE_HALF}'
-        add(cross,'path',d=d,fill='none',stroke='white',stroke_width=2.0,data_over=vertical,data_under=horizontal,data_cross_x=x,data_cross_y=y)
-        add(cross,'path',d=d,fill='none',stroke=color,stroke_width=.45,data_bridge_net=vertical,data_cross_x=x,data_cross_y=y)
-        crossings.append({'at':p,'over':vertical,'under':horizontal})
-    jg=add(root,'g',id='electrical-junctions')
-    for name,(x,y),color in junctions:add(jg,'circle',cx=x,cy=y,r=.8,fill=color,data_net=name)
-    # Local/native shapes are drawn on top of their reserved obstacle rectangles.
-    symgroup=add(root,'g',id='native-components',stroke='#203647',stroke_width=.6)
-    for ref,kind,geo,fill in graphics:
-        attrs={'data-component':ref}
-        if kind=='rectangle':
-            a,b=geo;add(symgroup,'rect',x=min(a[0],b[0]),y=min(a[1],b[1]),width=abs(a[0]-b[0]),height=abs(a[1]-b[1]),fill='white' if fill=='background' else 'none',**attrs)
-        elif kind=='polyline':poly(symgroup,geo,**attrs)
-        elif kind=='circle':add(symgroup,'circle',cx=geo[0][0],cy=geo[0][1],r=geo[1],fill='none',**attrs)
-    pg=add(root,'g',id='native-terminals')
-    for ident,p in pins.items():
-        a,b=p['at'],p['inner'];name=p['net'];dx,dy=p['direction'];ref=p['ref'];logical=not p['number'].isdigit()
-        group=add(pg,'g',data_terminal=ident,data_net=name,data_x=a[0],data_y=a[1])
-        add(group,'title').text=f'{ident}: {p["name"]}\n{name}'
-        poly(group,[a,b],stroke='#203647',stroke_width=.6)
-        # Numbers next to pin stems. Named IC pins just inside the symbol body.
-        mx,my=(a[0]+b[0])/2,(a[1]+b[1])/2
-        if dx:text(group,mx,my-1.1,p['number'],2.6,anchor='middle')
-        else:text(group,mx+1.4,my+.8,p['number'],2.6)
-        if ref.startswith('U') or ref in ['A1','A5','A6','M20','M21']:
-            pn=p['name']
-            if pn!='~' and (not logical or pn!=p['number']):
-                if dx:text(group,b[0]-dx*1.6,b[1]+.85,pn,2.5,anchor='start' if dx<0 else 'end')
-                else:text(group,b[0]+2,b[1]-dy*2,pn,2.5)
-        if 'wire_label' in p:
-            label=p['wire_label']
-            text(group,label['x'],label['y'],label['text'],label['font'],anchor=label['anchor']).set('data-pin-net-label',ident)
-        if name.startswith('unconnected-'):
-            x,y=a;poly(group,[(x-1.5,y-1.5),(x+1.5,y+1.5)],stroke='#a43345',stroke_width=.7)
-            poly(group,[(x-1.5,y+1.5),(x+1.5,y-1.5)],stroke='#a43345',stroke_width=.7)
-        elif len(nets[name])==1:
-            text(group,a[0]+dx*6,a[1]+dy*6,name+'  RESERVED',3,color='#8a5600')
-    for x,y,value,ref in labels:text(root,x,y,value,3.2,anchor='middle',weight='bold').set('data-component-label',ref)
-    # Place additional route names only in empty space; never erase nearby wires.
-    ng=add(root,'g',id='wire-labels')
-    annotation_boxes=[]
-    for name,lines in line_sets.items():
-        if len(nets[name])<2:continue
-        short=name.rsplit('/',1)[-1];width=len(short)*1.8+3
-        chosen=sorted(lines,key=lambda ab:abs(ab[1][0]-ab[0][0])+abs(ab[1][1]-ab[0][1]),reverse=True)
-        placed=False
-        for a,b in chosen[:24]:
-            length=abs(a[0]-b[0])+abs(a[1]-b[1])
-            if length<width+10:continue
-            for fraction in [.5,.25,.75,.1,.9]:
-                x,y=a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction
-                vertical=a[0]==b[0]
-                box=(x-7,y-width/2,x-2,y+width/2) if vertical else (x-width/2,y-7,x+width/2,y-2)
-                bx,by,ex,ey=box
-                if any((ix,iy) in router.used or (ix,iy) in router.obstacles for ix in range(math.floor(bx),math.ceil(ex)+1) for iy in range(math.floor(by),math.ceil(ey)+1)):continue
-                if any(not(ex<l or bx>r or ey<t or by>bt) for l,t,r,bt in annotation_boxes):continue
-                e=text(ng,x,y-3.1,short,3,anchor='middle')
-                e.set('data-net-label',name)
-                if vertical:e.set('transform',f'rotate(-90 {x} {y})')
-                annotation_boxes.append(box);placed=True;break
-            if placed:break
-    metadata={'native_netlist_sha256':hashlib.sha256(Path(netlist).read_bytes()).hexdigest(),'components':len(regions),'terminals':len(pins),'nets':len(nets),'connected_nets':len(router.edges),'crossovers':len(crossings),'minimum_parallel_centerline_spacing':PARALLEL_CLEARANCE,'preferred_parallel_spacing':PREFERRED_CLEARANCE,'bridge_halfheight':BRIDGE_HALF,'source':'native KiCad netlist; rerouted drawing, not PCB layout','native_module_ports':'Named ports remain logical, not inferred physical header numbers'}
-    add(root,'metadata').text=json.dumps(metadata)
-    destination.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(root,encoding='unicode')+'\n')
-    return metadata,graph,crossings
+    for i,line in enumerate(notes): items.append(text_item(line, 35, 62+i*11, 2.5, ('note',i)))
+    title_block=(f'(title_block (title "Panic at the Pan - all-wire schematic") (date "2026-11-26") (rev "Final") '
+                 f'(company "ME218a Team 12") (comment 1 "Flattened from the five native sheets; netlist-checked against the hierarchy."))')
+    body=(f'(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "{root_uuid}") '
+          f'(paper "User" {PAGE[0]} {PAGE[1]}) {title_block}\n(lib_symbols\n'
+          + '\n'.join(library_symbols({r['lib_id'] for r in regions.values()})) + ')\n'
+          + '\n'.join(items) + f'\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
+    destination.write_text(body)
+    return {'components':len(regions),'wires':wires,'junctions':junctions,'labels':label_count,
+            'no_connects':sum(p['net'].startswith('unconnected-') for p in pins.values())}
 
+def kicad_cli(cli=None):
+    cli=cli or os.environ.get('KICAD_CLI') or shutil.which('kicad-cli')
+    if not cli:
+        candidate='/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
+        if Path(candidate).exists(): cli=candidate
+    if not cli: raise RuntimeError('Install KiCad or set KICAD_CLI.')
+    return cli
 
-def validate(svg_path,nets):
-    """Reconstruct grid graphs from the actual SVG wire primitives and pins."""
-    root=ET.parse(svg_path).getroot();graphs=collections.defaultdict(lambda:collections.defaultdict(set));seen={};geometry=collections.defaultdict(dict);wire_segments=[]
-    for e in root.iter():
-        if 'data-terminal' in e.attrib:
-            seen[e.attrib['data-terminal']]=(e.attrib['data-net'],(int(e.attrib['data-x']),int(e.attrib['data-y'])))
-        if 'data-edge' not in e.attrib:continue
-        name=e.attrib['data-net'];a,b=[tuple(map(int,p.split(','))) for p in e.attrib['points'].split()]
-        if a[0]!=b[0] and a[1]!=b[1]:raise ValueError('Non-Manhattan wire')
-        axis_index=0 if a[1]==b[1] else 1
-        lo,hi=sorted([a[axis_index],b[axis_index]])
-        wire_segments.append((axis_index,a[1-axis_index],lo,hi,name))
-        dx=(b[0]>a[0])-(b[0]<a[0]);dy=(b[1]>a[1])-(b[1]<a[1]);p=a;axis=1 if dx else 2
-        while p!=b:
-            q=(p[0]+dx,p[1]+dy);graphs[name][p].add(q);graphs[name][q].add(p)
-            geometry[p][name]=geometry[p].get(name,0)|axis;geometry[q][name]=geometry[q].get(name,0)|axis;p=q
-    expected={p:n for n,ps in nets.items() for p in ps}
-    if set(seen)!=set(expected):raise ValueError('Rendered terminal mismatch')
-    results=[]
-    for name,ps in nets.items():
-        coords=[]
-        for p in ps:
-            if seen[p][0]!=name:raise ValueError(f'Wrong rendered net at {p}')
-            coords.append(seen[p][1])
-        if name.startswith('unconnected-'):
-            if len(ps)!=1 or coords[0] in geometry:raise ValueError(f'NC is wired: {ps}')
-            x,y=coords[0]
-            if any((xx,yy) in geometry for xx in range(x-3,x+4) for yy in range(y-3,y+4)):raise ValueError(f'Wire grazes NC marker: {ps}')
-            results.append({'net':name,'endpoints':ps,'status':'explicit_no_connect'});continue
-        todo=[coords[0]];reached=set(todo)
-        while todo:
-            for nxt in graphs[name][todo.pop()]:
-                if nxt not in reached:reached.add(nxt);todo.append(nxt)
-        if not set(coords)<=reached:raise ValueError(f'Disconnected drawing: {name}: {set(coords)-reached}')
-        if set(graphs[name])-reached:raise ValueError(f'Floating wire fragment: {name}')
-        results.append({'net':name,'endpoints':ps,'status':'all_endpoints_continuously_connected','wire_grid_nodes':len(reached)})
-    declared={}
-    for e in root.iter():
-        if 'data-over' in e.attrib:
-            # Exact crossing coordinate is also reconstructed independently below.
-            p=(int(e.attrib['data-cross-x']),int(e.attrib['data-cross-y']))
-            declared[p]={e.attrib['data-over'],e.attrib['data-under']}
-    actual={}
-    for p,owners in geometry.items():
-        if len(owners)>1:
-            if len(owners)!=2 or set(owners.values())!={1,2}:raise ValueError(f'Ambiguous shared wire at {p}: {owners}')
-            actual[p]=set(owners)
-    if actual!=declared:raise ValueError('Crossover declarations differ from SVG geometry')
-    gaps={}
-    for e in root.iter():
-        if 'data-gap-net' in e.attrib:
-            p=(int(e.attrib['data-cross-x']),int(e.attrib['data-cross-y']))
-            if float(e.attrib['width'])!=.8 or float(e.attrib['height'])!=2*BRIDGE_HALF:raise ValueError('Unexpected crossover gap')
-            gaps[p]=e.attrib['data-gap-net']
-    if set(gaps)!=set(actual) or any(geometry[p][n]!=2 for p,n in gaps.items()):raise ValueError('Uncut crossover underlay')
-    bridges={}
-    for e in root.iter():
-        if 'data-bridge-net' not in e.attrib:continue
-        x,y=int(e.attrib['data-cross-x']),int(e.attrib['data-cross-y']);name=e.attrib['data-bridge-net']
-        expected_d=f'M {x} {y-BRIDGE_HALF} Q {x+BRIDGE_CONTROL} {y} {x} {y+BRIDGE_HALF}'
-        if e.attrib['d']!=expected_d or gaps.get((x,y))!=name or e.attrib.get('stroke') in ['none','white']:raise ValueError('Invalid visible bridge')
-        bridges[x,y]=name
-        # Rebuild the overpass using its VISIBLE curved path endpoints after
-        # removing the masked straight edges. Underpasses retain continuity by
-        # the standard schematic bridge convention, not an electrical junction.
-        g=graphs[name];center=(x,y);lower=(x,y-1);upper=(x,y+1)
-        if g[center]!={lower,upper}:raise ValueError('A bridge masks a bend or junction')
-    if bridges!=gaps:raise ValueError('Missing visible bridge paths')
-    # Split straight strokes at their actual mask boundaries, including the
-    # case where bridges occupy adjacent grid rows, then add each curved stroke.
-    visible=collections.defaultdict(lambda:collections.defaultdict(set))
-    for name,g in graphs.items():
-        for a,neighbors in g.items():
-            for b in neighbors:
-                if a>b:continue
-                aa,bb=a,b
-                if bridges.get(a)==name:aa=(a[0],round(a[1]+BRIDGE_HALF*((b[1]>a[1])-(b[1]<a[1])),6))
-                if bridges.get(b)==name:bb=(b[0],round(b[1]+BRIDGE_HALF*((a[1]>b[1])-(a[1]<b[1])),6))
-                visible[name][aa].add(bb);visible[name][bb].add(aa)
-    for (x,y),name in bridges.items():
-        a,b=(x,round(y-BRIDGE_HALF,6)),(x,round(y+BRIDGE_HALF,6))
-        visible[name][a].add(b);visible[name][b].add(a)
-    graphs=visible
-    # The cutouts must actually be applied to their wire group.
-    for g in root.iter():
-        if g.attrib.get('class')!='net':continue
-        name=g.attrib['data-net'];expected_points={p for p,n in gaps.items() if n==name}
-        if not expected_points:continue
-        mask_id=g.attrib.get('mask','').removeprefix('url(#').removesuffix(')')
-        mask=next((m for m in root.iter() if m.attrib.get('id')==mask_id),None)
-        if mask is None:raise ValueError('Bridge mask is not applied')
-        actual_points={(int(e.attrib['data-cross-x']),int(e.attrib['data-cross-y'])) for e in mask if 'data-gap-net' in e.attrib}
-        if actual_points!=expected_points:raise ValueError('Wrong bridge mask applied')
-    for name,ps in nets.items():
-        if name.startswith('unconnected-'):continue
-        coords=[seen[p][1] for p in ps];todo=[coords[0]];reached=set(todo)
-        while todo:
-            for nxt in graphs[name][todo.pop()]:
-                if nxt not in reached:reached.add(nxt);todo.append(nxt)
-        if not set(coords)<=reached or set(graphs[name])-reached:raise ValueError(f'Visible wire/bridge graph disconnected: {name}')
-    for e in root.iter():
-        if 'data-terminal' not in e.attrib:continue
-        stroke=next(c for c in e if c.tag.endswith('polyline'))
-        a,b=[tuple(map(int,p.split(','))) for p in stroke.attrib['points'].split()]
-        dx=(b[0]>a[0])-(b[0]<a[0]);dy=(b[1]>a[1])-(b[1]<a[1]);p=a
-        while p!=b:
-            if any(n!=e.attrib['data-net'] for n in geometry.get(p,{})):raise ValueError(f'Wire crosses native pin at {p}')
-            p=(p[0]+dx,p[1]+dy)
+def partition(netlist):
+    root=ET.parse(netlist).getroot()
+    groups=[frozenset(f"{p.attrib['ref']}.{p.attrib['pin']}" for p in n.findall('node')) for n in root.findall('./nets/net')]
+    return {g for g in groups if len(g)>1}, {g for g in groups if len(g)==1}, {c.attrib['ref'] for c in root.findall('./components/comp')}
 
-    spacing_violations=[]
-    for (x,y),owners in geometry.items():
-        for name,axes in owners.items():
-            for axis in [1,2]:
-                if not axes&axis:continue
-                for distance in range(1,PARALLEL_CLEARANCE):
-                    other_point=(x,y+distance) if axis==1 else (x+distance,y)
-                    for other,other_axes in geometry.get(other_point,{}).items():
-                        if other!=name and other_axes&axis:spacing_violations.append((name,other,(x,y),other_point))
-    if spacing_violations:raise ValueError(f'Parallel wire clearance violation: {spacing_violations[:3]}')
-    long_spacing=float('inf');histogram=collections.Counter()
-    for i,(axis,pos,lo,hi,name) in enumerate(wire_segments):
-        for other_axis,other_pos,other_lo,other_hi,other_name in wire_segments[i+1:]:
-            if other_axis!=axis or other_name==name:continue
-            overlap=min(hi,other_hi)-max(lo,other_lo);distance=abs(pos-other_pos)
-            if overlap>=12 and distance>0:
-                long_spacing=min(long_spacing,distance)
-                if distance<=8:histogram[distance]+=1
-    if long_spacing<PREFERRED_CLEARANCE:raise ValueError(f'Long parallel wire bundle is too tight: {long_spacing}')
-    named_pins=0
-    for e in root.iter():
-        if 'data-pin-net-label' in e.attrib:
-            terminal=e.attrib['data-pin-net-label']
-            if e.text!=expected[terminal].rsplit('/',1)[-1]:raise ValueError(f'Wrong signal name beside {terminal}')
-            named_pins+=1
-    return {'minimum_long_parallel_spacing':long_spacing,'long_parallel_overlap_threshold':12,'long_parallel_spacing_histogram':dict(sorted(histogram.items())),'explicit_pin_net_labels_checked':named_pins,'no_connect_marker_clearance':3,'minimum_parallel_centerline_spacing':PARALLEL_CLEARANCE,'parallel_spacing_violations':0,'status':'passed','source':'independently reconstructed from rendered SVG polylines and terminal coordinates','terminal_count':len(seen),'net_count':len(nets),'crossovers_checked':len(actual),'visible_bridge_paths_checked':len(bridges),'native_pin_strokes_checked':len(seen),'nets':results}
+def verify(cli, sch, native_netlist):
+    """KiCad re-derives connectivity from the flattened drawing; it must equal the hierarchy."""
+    with tempfile.TemporaryDirectory(prefix='pan-flat-') as tmp:
+        flat=Path(tmp)/'flat.net.xml'
+        subprocess.run([cli,'sch','export','netlist','--format','kicadxml','-o',str(flat),str(sch)],check=True,capture_output=True)
+        a_multi,a_single,a_refs=partition(native_netlist); b_multi,b_single,b_refs=partition(flat)
+    if a_refs!=b_refs: raise ValueError(f'Component mismatch: {sorted(a_refs^b_refs)}')
+    if a_multi!=b_multi:
+        raise ValueError(f'Flattened connectivity differs. Missing: {[sorted(g) for g in a_multi-b_multi][:4]} Extra: {[sorted(g) for g in b_multi-a_multi][:4]}')
+    if a_single!=b_single: raise ValueError('Unconnected-pin set differs')
+    return {'netlist_equivalent':True,'connected_nets':len(a_multi),'single_pin_nets':len(a_single),'components':len(a_refs)}
 
+def place_modules(netlist, margin=40, heading=40):
+    """Centre each module's components (bodies, titles, pin leads) inside its frame."""
+    for m in FRAMES: OFFSETS[m]=(0,0)
+    _,pins,_,_,_,_,regions=load(netlist); ext={}
+    for r in regions.values():
+        xs=[r['body'][0],r['body'][2],r['label'][0],r['label'][2]]+[pins[t]['access'][0] for t in r['pins']]
+        ys=[r['body'][1],r['body'][3],r['label'][1],r['label'][3]]+[pins[t]['access'][1] for t in r['pins']]
+        e=ext.setdefault(r['module'],[min(xs),min(ys),max(xs),max(ys)])
+        e[:]=[min(e[0],min(xs)),min(e[1],min(ys)),max(e[2],max(xs)),max(e[3],max(ys))]
+    for m,(fx,fy,fw,fh,_) in FRAMES.items():
+        x1,y1,x2,y2=ext[m]
+        if x2-x1+2*margin>fw or y2-y1+margin+heading>fh: raise ValueError(f'{m} does not fit its frame: {x2-x1:.0f} x {y2-y1:.0f}')
+        ox=fx+(fw-(x2-x1))/2-x1; oy=fy+heading+(fh-heading-(y2-y1))/2-y1
+        OFFSETS[m]=(2*round(ox/2),2*round(oy/2))
 
-def compose_connected(netlist, destination):
-    netlist,destination=Path(netlist),Path(destination)
+def compose_connected(netlist, destination, cli=None):
+    """Route, write <stem>.kicad_sch, verify it with KiCad, then plot <stem>.svg and .pdf."""
+    netlist,destination=Path(netlist),Path(destination); cli=kicad_cli(cli)
+    place_modules(netlist)
     nets,pins,graphics,labels,obstacles,stems,regions=load(netlist)
     router=Router(obstacles,stems,pins)
     order=sorted((n for n in nets if not n.startswith('unconnected-')),key=lambda n:(-len(nets[n]),n))
     for i,name in enumerate(order):
         print(f'Routing {i+1}/{len(order)}: {name} ({len(nets[name])} pins)',flush=True)
         router.net(name,nets[name],pins)
-    meta,graph,crossings=render(nets,pins,graphics,labels,regions,router,destination,netlist)
-    audit=validate(destination,nets);audit['drawing']=meta;audit['components']=regions
+    crossings=0
+    for p,owners in router.used.items():
+        if len(owners)<2: continue
+        if len(owners)!=2 or set(owners.values())!={1,2}: raise RuntimeError(f'Illegal geometric crossing: {p} {owners}')
+        crossings+=1
+    sch=destination.with_suffix('.kicad_sch')
+    drawing=write_kicad(nets,pins,regions,router,sch,uid('root',hashlib.sha256(netlist.read_bytes()).hexdigest()))
+    audit=verify(cli,sch,netlist)
+    out=destination.parent
+    subprocess.run([cli,'sch','export','svg','-o',str(out)+os.sep,str(sch)],check=True,capture_output=True)
+    subprocess.run([cli,'sch','export','pdf','-o',str(destination.with_suffix('.pdf')),str(sch)],check=True,capture_output=True)
+    if not destination.exists(): raise RuntimeError(f'KiCad did not plot {destination}')
+    audit.update({'drawing':drawing,'crossings_without_connection':crossings,'terminals':len(pins),
+                  'native_netlist_sha256':hashlib.sha256(netlist.read_bytes()).hexdigest(),
+                  'page_mm':list(PAGE),'grid_mm':MM,'plotted_by':'kicad-cli sch export svg / pdf'})
     destination.with_suffix('.audit.json').write_text(json.dumps(audit,indent=2)+'\n')
-    print(json.dumps(meta,indent=2));print('SVG geometry validation passed.')
+    print(json.dumps(audit,indent=2)); print('Flattened KiCad schematic matches the hierarchical netlist.')
     return audit
 
 
@@ -517,11 +459,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--netlist',type=Path,default=HW/'review/system/interfaces.net.xml')
     ap.add_argument('--output',type=Path,default=HW/'review/overview/connected_schematic.svg')
-    ap.add_argument('--check-only',action='store_true');args=ap.parse_args()
-    if args.check_only:
-        nets,*_=load(args.netlist)
-        print(json.dumps({k:v for k,v in validate(args.output,nets).items() if k!='nets'},indent=2))
-    else:
-        compose_connected(args.netlist,args.output)
+    ap.add_argument('--kicad-cli',default=None); args=ap.parse_args()
+    compose_connected(args.netlist,args.output,args.kicad_cli)
 
 if __name__=='__main__':main()
