@@ -76,13 +76,8 @@ typedef enum {
 #define IDLE_TIMER 1
 #define RESULT_TIMER 2
 #define TIMEOUT_DISPLAY_TIMER 3
-#define HEAT_SAMPLE_TIMER 4
-#define BURN_TIMER 5
-#define STIR_TICK_TIMER 6
-#define ICON_TIMER 7
-#define ANIM_TIMER 8
 #define WELCOME_SCROLL_TIMER 9 /* Shared by Welcome and the one-pass Dish intro. */
-#define COOK_TICK_TIMER 4      /* Final game only (slot unused by the plain bench). */
+#define COOK_TICK_TIMER 4      /* CookSM, final game only. Timers 5-8 are free. */
 
 #define TIMER_UNUSED ((pPostFunc)0)
 #define TIMER0_RESP_FUNC PostGameSM
