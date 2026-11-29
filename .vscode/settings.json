@@ -1,5 +1,5 @@
 {
-    "cmake.sourceDirectory": "/Users/pycheng/Desktop/stanford_year_2/ME218a/project/cmake/ScoreTimerBench/default",
+    "cmake.sourceDirectory": "/Users/pycheng/Desktop/stanford_year_2/ME218a/project/cmake/GameButtonsPIC1/default",
     "memory-inspector.debugTypes": [
         "arm-debugger",
         "embedded-debug",
@@ -8,7 +8,7 @@
         "mplab-core-da"
     ],
     "mplab.project.workspace.addNewSourceFiles": "Never",
-    "mplab.clangd.compileCommandsDir": "${workspaceFolder}/_build/JoystickServoBench/default",
+    "mplab.clangd.compileCommandsDir": "${workspaceFolder}/_build/GameButtonsPIC1/default",
     "mplab.clangd.arguments": [
         "--header-insertion=never"
     ],

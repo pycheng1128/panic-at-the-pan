@@ -9,11 +9,8 @@ checking the course authors' terms.
 |---|---|---|
 | `vendor/es_framework/FrameworkHeaders/` | `../Lab3/Lab3_Part4/FrameworkHeaders/` | Every `.h` except app-specific `ES_Configure.h` copied unchanged |
 | `vendor/es_framework/FrameworkSource/` | `../Lab3/Lab3_Part4/FrameworkSource/` | All `.c` copied unchanged |
-| `drivers/reused/PIC32_SPI_HAL.c/.h` | Lab 3 Part 4 ProjectSource/ProjectHeaders | Latest local revision of the Lab 2 SPI work, unchanged |
-| `drivers/reused/DM_Display.c/.h` | Lab 3 Part 4 ProjectSource/ProjectHeaders | Existing display HAL, unchanged |
 | `drivers/reused/FontStuff.c/.h` | Lab 3 Part 4 ProjectSource/ProjectHeaders | Existing font helpers, unchanged |
-| `vendor/pic32_adc/` | Team-supplied `PIC32_AD_Lib/` | `.c`, `.h` and PDF guide moved unchanged; not linked |
-| `vendor/pic32_pwm/` | Team-supplied `PIC32_PWM_Lib/` | `.c`, `.h` and PDF guide moved unchanged; not linked |
+| `bench/lcd_pic2/st7789.c/.h`, `board.h`, `sizzle.h`, `heat_audio.h` | Teammate `PIC32-LCD/src/` | Moved here on November 26 when the teammate folders were removed; `st7789.c` carries our soft-SPI changes |
 
 Lab 1 contains schematic/report material, not a standalone C module needed here.
 The latest Lab 3 versions avoid copying competing implementations of the same
@@ -24,8 +21,8 @@ and archives are intentionally excluded.
 SHA-256 for each copied file. `python3 firmware/tools/check_reuse.py` verifies the
 copies without requiring access to the sibling lab folders.
 
-The ADC/PWM manifest source paths record their original upload locations before
-the move. See [library integration notes](../vendor/README.md) for ADC/timer ownership.
+The Lab 3 SPI HAL, DM_Display and the team ADC/PWM libraries were never linked by
+the final game and were removed in the November 26 cleanup (see tag `final`).
 
 The only project-authored file under the framework tree is
 `FrameworkHeaders/ES_Configure.h`, a forwarding include to
@@ -49,7 +46,7 @@ Compilation is evidence of toolchain compatibility, not proof that every copied
 API was exercised in the labs. See `../README.md` for the blocking display call,
 unimplemented SPI entry points, and font warning discovered during inspection.
 
-## Integrated targets — November 15, 2026
+## Integrated targets — November 15, 2026 (historical; removed November 26)
 
 PIC1 links the existing course ES framework, nonblocking status display, ADC/S51 drivers and one selected standalone follower implementation; bench mains/configuration files remain separate. PanCanvas reads the approved generated ingredient masks. EInkAsync ports the tested IL0373 sequence into incremental operations and retains the Adafruit MIT notice and 180-second interval.
 

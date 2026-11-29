@@ -21,7 +21,7 @@ U2 is drawn on the Display sheet. Input17 connects to PIC1 pin12 with **R40 = 10
 
 - **PWM:** 50 Hz / 20 ms frame using Timer2 + OC4. Initial bench pulses: **1250 / 1500 / 1750 µs**.
 - **Travel:** intended maximum total sweep about 90°. Calibrate the mounted servo; pulse width is not measured angle.
-- **Control:** [X-only checkpoint](../../firmware/bench/joystick_servo_2/README.md) and [CW/CCW bench](../../firmware/bench/joystick_servo/README.md) use the same wiring. New angular control still needs hardware confirmation.
+- **Control:** X-only checkpoint (removed November 26; see tag `final`) and CW/CCW bench (removed November 26; see tag `final`) use the same wiring. New angular control still needs hardware confirmation.
 - The old DRV8825, stepper and HOME switch are removed. Pins11/18/23 now connect to the tested [E-ink interface](pan_eink_bench.md) in the native display sheet.
 
 ## Treat and remaining checks

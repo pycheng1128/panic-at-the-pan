@@ -1,11 +1,13 @@
 # PIC2 integration plan
 
+> **Historical.** The teammate folders and the LCDPIC2Bench checkpoint mentioned here were removed in the November 26 cleanup; check out tag `final` to see them.
+
 ## November 16 update: ST7789 heat LCD proposal
 
 **November 17 hardware confirmation:** the user successfully ran LCDPIC2Bench
 with the pin allocation below. Keep this wiring for integration.
 
-**November 17:** [LCDPIC2Bench](../../firmware/bench/lcd_pic2/README.md) now implements
+**November 17:** LCDPIC2Bench now implements
 these five pins for a standalone simulated heat sweep. Full-game integration and
 native schematic updates remain pending. The original teammate targets retain their old pins.
 The LCD replaces the discrete heat LEDs. PIC1 and all existing PIC2 wiring stay in place.
@@ -73,9 +75,9 @@ Updated November 14, 2026. **Planning baseline: Combined wiring; E-ink stays on 
 
 | Source | Actual behavior |
 |---|---|
-| [display.c](../../PIC32-Current-Code/src/display.c) | `Display_UC8151D` combines E-ink, ultrasonic and audio. UC8151D full refreshes have a 180 s interval. Its E-ink code will not run on PIC2 in our final allocation. |
-| [ultrasonic.c](../../PIC32-Current-Code/src/ultrasonic.c) | `ultrasonic_start(true)`: TRIG pin 6, ECHO pin 7; GPIO polling timestamps from the Core timer. UART1 TX on pin 11 at 9600 baud. |
-| [heat_audio.c](../../PIC32-Current-Code/src/heat_audio.c), [sizzle.h](../../PIC32-Current-Code/src/sizzle.h) | Generated frying sounds on pin 26. Timer2 + OC1 generate 78.125 kHz PWM; Timer3 updates samples at 12.5 kHz. |
+| display.c | `Display_UC8151D` combines E-ink, ultrasonic and audio. UC8151D full refreshes have a 180 s interval. Its E-ink code will not run on PIC2 in our final allocation. |
+| ultrasonic.c | `ultrasonic_start(true)`: TRIG pin 6, ECHO pin 7; GPIO polling timestamps from the Core timer. UART1 TX on pin 11 at 9600 baud. |
+| heat_audio.c, sizzle.h | Generated frying sounds on pin 26. Timer2 + OC1 generate 78.125 kHz PWM; Timer3 updates samples at 12.5 kHz. |
 
 Audio currently uses distance bands: below 150 mm = high heat; 150–280 mm = right; above 280 mm = low. Three agreeing readings change the sound; three invalid readings mute it. These are bench thresholds, not finalized game rules. There is no MCP driver, PIC-to-PIC protocol or game-controlled audio enable yet.
 

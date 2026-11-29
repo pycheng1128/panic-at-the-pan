@@ -1,7 +1,15 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "BenchConfig.h"
+#include "Follower.h"
+
+/* X-only settings from the JoystickServoBench_2 checkpoint. */
+static const Follower_Config BenchFollowerConfig = {
+    .adc_min = 0, .adc_center = 512, .adc_max = 1023, .deadband = 40,
+    .pulse_min_us = 1250, .pulse_center_us = 1500, .pulse_max_us = 1750,
+    .slew_us_per_step = 10,
+    .reverse = false
+};
 
 static uint32_t feed(Follower *f, uint16_t x, uint16_t y, uint32_t now, unsigned count)
 {

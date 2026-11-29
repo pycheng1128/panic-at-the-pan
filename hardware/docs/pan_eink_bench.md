@@ -37,6 +37,6 @@ Pins 11, 18 and 23 replace the old STEP/DIR-driver control/home reservations; re
 
 Artwork: [five category concepts](../assets/ingredients/README.md). The first test can use PIC RAM rather than the board's SRAM.
 
-Firmware: [EInkBench instructions](../../firmware/bench/eink/README.md). The independent test now includes explicit IL0373/UC8151D/SSD1680 profiles, full-frame color patterns and the five ingredient icons; select the matching controller before a manual update. Software support does not identify the physical panel.
+Firmware: EInkBench instructions (removed November 26; see tag `final`). The independent test now includes explicit IL0373/UC8151D/SSD1680 profiles, full-frame color patterns and the five ingredient icons; select the matching controller before a manual update. Software support does not identify the physical panel.
 
 Sources: [Adafruit legacy schematic](https://github.com/adafruit/Adafruit-E-Paper-Display-Breakout-PCBs/blob/master/Adafruit%202.9in%20eInk%20Display.sch), [pinouts](https://learn.adafruit.com/adafruit-2-9-eink-display-breakouts-and-featherwings/pinouts), [refresh guidance](https://learn.adafruit.com/adafruit-2-9-eink-display-breakouts-and-featherwings/usage-expectations), [AP2112 datasheet](https://www.diodes.com/datasheet/download/AP2112.pdf), [PIC datasheet](https://www.microchip.com/content/dam/mchp/documents/MCU32/ProductDocuments/DataSheets/PIC32MX1XX2XX283644-PIN_Datasheet_DS60001168L.pdf).

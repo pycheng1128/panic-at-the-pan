@@ -6,7 +6,7 @@ ME 218a Team 12 · Karl's Kitchen CHEF
 
 **The final game uses four state machines, all on PIC1: GameSM, IngredientSM, CookSM and ScoreSM** (§2–§5). PIC2 has none.
 
-`firmware/services/src` also contains HeatSM, StirSM and PanDisplaySM. Those belong to an older six-service build and are not compiled into the final game: CookSM replaced HeatSM and StirSM, and the E-ink pan needs no state machine.
+An older six-service build also had HeatSM, StirSM and PanDisplaySM. CookSM replaced HeatSM and StirSM, and the E-ink pan needs no state machine. Those files were removed in the November 26 cleanup (see tag `final`).
 
 Values that are just numbers (heat target, elapsed time, zone, circle and flip counts, score) are **variables**, not states. States only capture changes in *behaviour*.
 

@@ -12,13 +12,13 @@
 
 A1 now replaces the old MAX7219 pan banks in KiCad. Connect signals directly at **3.3 V**, without U2. VIN uses the PIC 3.3 V supply; GND is common. Leave the breakout's **3V3 output**, MISO, ENA, SDCS and SRCS unconnected. Port names are printed board labels, not physical header-position numbers.
 
-The **IL0373 / Z10 profile** displayed patterns and ingredient icons successfully; the exact controller remains unconfirmed. User-observed full refresh: **about 3–5 seconds**. Keep the bench's **180-second cooldown**; game refresh scheduling and partial refresh are not implemented. [Wiring and power checks](pan_eink_bench.md) · [EInkBench](../../firmware/bench/eink/README.md).
+The **IL0373 / Z10 profile** displayed patterns and ingredient icons successfully; the exact controller remains unconfirmed. User-observed full refresh: **about 3–5 seconds**. Keep the bench's **180-second cooldown**; game refresh scheduling and partial refresh are not implemented. [Wiring and power checks](pan_eink_bench.md) · EInkBench (removed November 26; see tag `final`).
 
 ## Score + timer — tested
 
 **A5 top strip shows SCORE / TIME; A6 bottom strip shows the values.** A5 DOUT → A6 DIN; CLK and SS are shared. Feed both strips with 5 V and common GND.
 
-The current bench sends **eight 16-bit words (128 clocks)** per SS interval, farthest driver first. A6 DOUT stays open. The schematic also draws the planned heat extension: **leave that entire heat assembly disconnected for the eight-driver bench**. Adding U3 makes nine drivers and requires firmware changes first. [Bench instructions](../../firmware/bench/score_timer/README.md).
+The current bench sends **eight 16-bit words (128 clocks)** per SS interval, farthest driver first. A6 DOUT stays open. The schematic also draws the planned heat extension: **leave that entire heat assembly disconnected for the eight-driver bench**. Adding U3 makes nine drivers and requires firmware changes first. Bench instructions (removed November 26; see tag `final`).
 
 ## 74ACT244 — U2
 

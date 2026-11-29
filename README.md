@@ -18,7 +18,7 @@ Both PICs need their own image. Use VS Code with the MPLAB extension, opened at 
    - music plays;
    - the treat moves to closed.
 
-Full checklists, calibration and troubleshooting: [firmware/bench/game_buttons/README.md](firmware/bench/game_buttons/README.md). Other MPLAB projects (HeatPIC2Bench, LCDPIC2Bench, JoystickServoBench_2, …) are standalone tests; don't leave them on the PICs for the show.
+Full checklists, calibration and troubleshooting: [firmware/bench/game_buttons/README.md](firmware/bench/game_buttons/README.md). The older checkpoint benches were removed in the November 26 cleanup; check out tag `final` to see them.
 
 ## Start here
 

@@ -35,8 +35,7 @@
                     "${workspaceFolder}/firmware/vendor/es_framework/FrameworkHeaders",
                     "${workspaceFolder}/firmware/link",
                     "${workspaceFolder}/firmware/pic2",
-                    "${workspaceFolder}/firmware/bench/lcd_pic2",
-                    "${workspaceFolder}/PIC32-LCD/src"
+                    "${workspaceFolder}/firmware/bench/lcd_pic2"
                 ],
                 "compiler.optimization-level": "-O1",
                 "compiler.additional-options": [
@@ -89,11 +88,11 @@
                 "firmware/pic2/HeatView.h",
                 "firmware/bench/lcd_pic2/LcdSoftSPI.c",
                 "firmware/bench/lcd_pic2/LcdSoftSPI.h",
-                "PIC32-LCD/src/st7789.c",
-                "PIC32-LCD/src/st7789.h",
-                "PIC32-LCD/src/board.h",
-                "PIC32-LCD/src/sizzle.h",
-                "PIC32-LCD/src/heat_audio.h"
+                "firmware/bench/lcd_pic2/st7789.c",
+                "firmware/bench/lcd_pic2/st7789.h",
+                "firmware/bench/lcd_pic2/board.h",
+                "firmware/bench/lcd_pic2/sizzle.h",
+                "firmware/bench/lcd_pic2/heat_audio.h"
             ]
         }
     ]

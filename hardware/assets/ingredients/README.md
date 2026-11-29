@@ -16,4 +16,4 @@ Generated and edited with the built-in imagegen tool. Version 3 adapts the wheat
 
 Visual reference: [SLYNYRD food sprite study](https://www.slynyrd.com/blog/2020/9/30/pixelblog-30-food) for compact silhouettes and readable outlines, plus the user's photographed e-ink food icons. No downloaded sprites are included.
 
-The [e-ink bench](../../../firmware/bench/eink/README.md) now has a separate 48x48, two-plane C export of version 3. Its host test renders the actual framebuffer for inspection; the screen's physical appearance remains untested.
+The e-ink bench (removed November 26; see tag `final`) now has a separate 48x48, two-plane C export of version 3. Its host test renders the actual framebuffer for inspection; the screen's physical appearance remains untested.

@@ -99,7 +99,7 @@ Do not cross-connect USB debug TX outputs with the PIC-to-PIC UART wires.
 LCD uses five spare GPIOs. Pins9/10 remain available for optional volume control; heat still follows ultrasonic distance.
 GameButtonsPIC1/PIC2 now drive score/timer, E-ink, ingredient switches, and both button lamps.
 They do not drive LCD, ultrasonic, audio, servos or the flip input.
-Use [LCDPIC2Bench](../../../firmware/bench/lcd_pic2/README.md) for the standalone simulated heat sweep.
+Use LCDPIC2Bench (removed November 26; see tag `final`) for the standalone simulated heat sweep.
 
 ## D MCP23S17 — switches and button indicators, all 28 pins
 

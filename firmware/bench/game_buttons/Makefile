@@ -27,7 +27,7 @@ FRAMEWORK_NAMES := ES_CheckEvents ES_DeferRecall ES_Framework ES_LookupTables \
 OBJECTS := $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(APP_NAMES) FontStuff $(FRAMEWORK_NAMES)))
 # ES_Port supplies the oscillator/config words. Do not link ClockConfig.c too.
 vpath %.c . ../ingredient_eink ../../pic1 ../game_sm ../score_timer ../../link ../../pic2 ../../services/src ../../drivers/src ../../drivers/reused \
-          ../joystick_servo_2 ../lcd_pic2 ../../../PIC32-LCD/src $(FRAMEWORK)/FrameworkSource
+          ../joystick_servo_2 ../lcd_pic2 $(FRAMEWORK)/FrameworkSource
 
 .PHONY: all pic1 pic2 test
 all: pic1 pic2
@@ -46,8 +46,8 @@ $(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(APP_NAMES))): CFLAGS += -Werror
 
 PIC2_NAMES := pic2_main ButtonSensor PeerLink PeerUart Inputs McpInputs ClockConfig Range HeatAudio HeatView LcdSoftSPI st7789
 # PIC2-only: LCD soft SPI pins, interrupt-driven UART2 RX, faster LCD bit timing
-# (core ticks per half bit; 40 = the proven 2 us). PIC32-LCD/src supplies board.h/sizzle.h/st7789.
-PIC2_CPPFLAGS := -DPIC2_LCD_SOFTSPI -DPEER_UART_ISR -DLCD_HALF_BIT_TICKS=8 -I../lcd_pic2 -I../../../PIC32-LCD/src
+# (core ticks per half bit; 40 = the proven 2 us). ../lcd_pic2 also holds the teammate LCD files (board.h, sizzle.h, st7789).
+PIC2_CPPFLAGS := -DPIC2_LCD_SOFTSPI -DPEER_UART_ISR -DLCD_HALF_BIT_TICKS=8 -I../lcd_pic2
 PIC2_OBJECTS := $(addprefix $(BUILD_DIR)/pic2/,$(addsuffix .o,$(PIC2_NAMES)))
 $(BUILD_DIR)/game_buttons_pic2.elf: $(PIC2_OBJECTS)
 	$(XC32_CC) $(LDFLAGS) -Wl,--gc-sections,-Map=$(BUILD_DIR)/game_buttons_pic2.map $(PIC2_OBJECTS) -o "$@"

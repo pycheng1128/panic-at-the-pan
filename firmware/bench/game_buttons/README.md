@@ -104,7 +104,6 @@ The earlier GameButtons wiring is unchanged:
 
 ```sh
 make -C firmware/bench/game_buttons all    # firmware/build/game_buttons/game_buttons_pic{1,2}.hex
-make -C firmware/bench/game_buttons test
-make -C firmware/tests/cook test; make -C firmware/tests/actuators test; make -C firmware/tests/heatview test
-make -C firmware/pic2 test                 # link + PIC2 inputs
+make -C firmware test                      # every host test suite
+make -C firmware check                     # images + tests + lab-code hash check
 ```

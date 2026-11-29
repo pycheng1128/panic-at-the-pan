@@ -1,5 +1,7 @@
 # Scaffold validation — 2026-11-07
 
+> **Historical.** The code this page describes was removed in the November 26 cleanup; check out tag `final` to see it. The current firmware is in [firmware/README.md](../README.md).
+
 `make -C firmware check` completed successfully on the development laptop with:
 
 - MPLAB XC32 v6.00, target `32MX170F256B`.
