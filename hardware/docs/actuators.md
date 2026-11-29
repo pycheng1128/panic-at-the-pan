@@ -2,57 +2,39 @@
 
 [Schematic](../sheets/actuators.kicad_sch) · [Preview](../review/actuators/schematic.svg)
 
-| Actuator | Status | Control |
+| Actuator | Hardware | Control | Power |
+|---|---|---|---|
+| Spoon at pan handle | Smraza S51 positional servo (M20) | PIC1 pin12 / RA4 / OC4 → U2 input17 → output3 | Its own 5 V supply (J41) |
+| Treat gate | MG995 positional servo (M21) | PIC1 pin14 / RB5 / OC2 → U2 input2 → output18 | 5 V load rail |
+
+Both servos run at 50 Hz from one shared Timer2 (`firmware/drivers/src/Servo50Hz.c`), each with its own pulse width. U2 (74ACT244, on the Display sheet) is a **signal buffer** only; each servo has its own motor driver and takes motor power straight from its supply. All grounds are common.
+
+## Servo wiring
+
+| Servo wire | S51 spoon | MG995 treat |
 |---|---|---|
-| Spoon at pan handle | ✅ Owned Smraza S51 positional servo; original X-only bench moved it | PIC1 pin12 / RA4 / OC4 → 74ACT244 U2 input17 → output3 |
-| Treat dispenser | Owned MG995; exact variant and gate mechanism need confirmation | PIC1 pin14 / RB5 / OC2; proposed reuse of U2 input2/output18 |
+| Orange / signal | U2 output3 (`SPOON_PWM_5V`) | U2 output18 (`TREAT_PWM_5V`) |
+| Red / power | J41 separate 5 V supply (`+5V_SPOON`) | 5 V load rail |
+| Brown / ground | Common GND | Common GND |
 
-## S51 wiring
+U2 inputs have their own 10 kΩ pull-downs: R40 on input17 (spoon) and R41 on input2 (treat), so both signals stay LOW while PIC1 resets. C40 and C42 (470 µF / 10 V) are local bulk capacitors next to each servo.
 
-| Servo wire | Connect to |
-|---|---|
-| Orange / signal | U2 output3 (`SPOON_PWM_5V`) |
-| Red / power | External 5 V load rail |
-| Brown / ground | Common GND shared with PIC1, buffer and supply |
+**Why the spoon has its own supply:** on the shared 5 V rail, servo current dips caused brown-out resets (the spoon jerked and the LED strips showed garbage at random times). A separate 5 V supply for the S51, with its ground tied to common GND, fixed it. PIC1 prints the reset cause at boot (`[BOOT] … BROWN-OUT`) if it ever happens again.
 
-U2 (74ACT244) and proposed U21 (SN74AHCT1G125) are **signal buffers**, not motor power drivers. The S51 contains its own motor driver; its red wire takes motor power directly from the 5 V load supply.
+## Spoon (S51)
 
-U2 is drawn on the Display sheet. Input17 connects to PIC1 pin12 with **R40 = 10 kΩ to GND**; it is no longer directly grounded. Keep U2 VCC20 at 5 V, GND10 and enables1/19 at GND, with C5 = 100 nF across its supply. C40 = 470 µF / 10 V near the servo is provisional bulk bypassing.
+- Pulses **1250 / 1500 / 1750 µs** (`STIR_PULSE_MIN_US` / `CENTER` / `MAX` in `Stirrer.h`), about ±22.5°. The spoon follows the joystick's X axis; home is 1500 µs.
+- Pulse width commands a position; it is not a measured angle. Recalibrate if the linkage changes.
+- The old DRV8825, stepper and HOME switch are removed. PIC1 pins 11/18/23 connect to the [E-ink](pan_eink_bench.md).
 
-- **PWM:** 50 Hz / 20 ms frame using Timer2 + OC4. Initial bench pulses: **1250 / 1500 / 1750 µs**.
-- **Travel:** intended maximum total sweep about 90°. Calibrate the mounted servo; pulse width is not measured angle.
-- **Control:** X-only checkpoint (removed November 26; see tag `final`) and CW/CCW bench (removed November 26; see tag `final`) use the same wiring. New angular control still needs hardware confirmation.
-- The old DRV8825, stepper and HOME switch are removed. Pins11/18/23 now connect to the tested [E-ink interface](pan_eink_bench.md) in the native display sheet.
+## Treat gate (MG995)
 
-## Treat and remaining checks
+- Closed **1000 µs**, release **2000 µs** (`TREAT_CLOSED_US` / `TREAT_RELEASE_US` in `Treat.h`). Calibrate with the PIC1 debug keys `o` / `c` / `+` / `-`, then write the values into `Treat.h`.
+- At power-up the gate moves to closed. A finished game with a score of **50 or more** (`TREAT_MIN_SCORE`) opens it.
+- The gate closes by itself **20 s** after opening (`TREAT_OPEN_MS`), or sooner when Start is pressed.
+- Pulses stop **2.5 s** after closing (`TREAT_DRIVE_MS`), so the MG995 doesn't hunt at "closed" and flicker the displays.
+- One pouch per cycle depends on the gate and magazine mechanics; a timed servo opening alone cannot guarantee it.
 
-**November 16 MG995 proposal — not yet implemented in firmware, native schematics or the wiring HTML.**
-Keep PIC1 pin14 / RB5 / OC2. Reuse U2's unused input2/output18 instead of adding the previously proposed U21.
-Remove only the direct GND jumper from U2 input2, then connect PIC1 pin14 there.
-Add a 10 kΩ pulldown from input2 to GND. U2 output18 goes to the servo signal wire.
-Keep U2 enable1 at GND. Verify the actual servo wire labels/colors before connecting.
+Reference: [MG995 specification sheet](https://www.openimpulse.com/blog/wp-content/uploads/wpsc/downloadables/tower_pro_mg995_servo_motor_datasheet.pdf) lists 4.8–7.2 V and about 120° travel. Never apply 12 V to either servo.
 
-Power the servo from regulated external 5 V with a common GND. Run its power and return
-directly from the distribution point, not through the PIC supply or thin breadboard jumpers.
-The shared 5 V / 3 A supply needs a combined peak-load check before both servos, displays
-and audio run together. A local 470–1000 µF capacitor rated at least 10 V is a provisional
-bulk bypass; it cannot compensate for an undersized supply. Never apply 12 V to this servo.
-
-For a confirmed positional variant, start with 50 Hz control and 1500 µs neutral,
-testing without the gate attached. Calibrate closed/open pulses from a narrow range;
-do not assume 180° travel or sweep to mechanical stops. Then test a proposed sequence:
-IDLE_CLOSED → OPENING → RELEASE_DWELL → CLOSING → IDLE_CLOSED, once per authorized reward.
-Use timed states without blocking the game loop. One pouch per cycle depends on the
-gate/magazine mechanics; a single timed servo opening cannot guarantee it by itself.
-
-OC2 can share the spoon's 50 Hz Timer2, with independent pulse widths. Refactor Timer2
-ownership first: current SpoonServo_Init/Disable reset or stop that timer, which would
-also interrupt the treat output. Do not copy that behavior into a second independent driver.
-Keep the existing game reward eligibility; mechanics, pulse limits, dwell, startup behavior,
-stall current and jam handling remain TODO. Current GameButtons bench only logs treat requests.
-
-Reference: [MG995 specification sheet](https://www.openimpulse.com/blog/wp-content/uploads/wpsc/downloadables/tower_pro_mg995_servo_motor_datasheet.pdf)
-lists 4.8–7.2 V and approximately 120° travel for that version. Confirm the owned variant;
-the sheet does not establish its stall current or guarantee the complete dispenser's torque margin.
-
-Both servos draw power from the shared **5 V / 3 A** load supply, not the ~100 mA breadboard regulator. Confirm total load, startup/stall current and mechanical clearance. Do not parallel power-supply outputs. Servo symbols use logical signal/power labels, not connector-position numbers.
+Neither servo may be powered from the ~100 mA breadboard regulator. Do not parallel power-supply outputs. Servo symbols use logical signal/power labels, not connector-position numbers.

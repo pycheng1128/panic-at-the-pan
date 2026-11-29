@@ -1,34 +1,34 @@
 # Integration decisions
 
-[Electrical distribution](electrical_distribution.md) · [Pin map](pin_map.md) · [Complete schematic](../review/overview/schematic.svg)
+[Electrical distribution](electrical_distribution.md) · [Pin map](pin_map.md) · [Complete schematic](../review/overview/schematic.svg) · [All-wire schematic](../review/overview/connected_schematic.pdf)
 
 | Controller | Inputs | Outputs |
 |---|---|---|
-| Main PIC32 U1 | Joystick ADC, E-ink BUSY, UART2 sensor reports | Pan SPI1; score/timer/heat SPI2; S51 spoon PWM, treat PWM |
-| Sensor PIC32 U4 | Ultrasonic ECHO, MCP23S17 switches, UART2 commands | Ultrasonic TRIG; audio PWM; Finish LED command through MCP |
-| MCP23S17 U11 | Five ingredients, Finish, Start on GPA7, optional flip on GPA6 | Finish LED on GPB0 through 74ACT244 + 2N7000 |
+| Main PIC32 U1 | Joystick ADC, E-ink BUSY, UART2 reports from PIC2 | Pan SPI1; score/timer SPI2; S51 spoon PWM and MG995 treat PWM through U2 |
+| Sensor PIC32 U4 | Ultrasonic ECHO, MCP23S17 switches, UART2 commands from PIC1 | Ultrasonic TRIG; LCD heat screen (software SPI); audio PWM; both lamps through the MCP |
+| MCP23S17 U11 | Five ingredients and Finish on GPA0–5, pan flip on GPA6, Start on GPA7 | Finish lamp on GPB0, Start lamp on GPB1, each through U2 + 2N7000 |
 
-## Confirmed direction
+## As built (November 26)
 
-- Both PICs are PIC32MX170F256B DIP-28; each has separate ICSP and debug UART1.
-- Pan: tested **296×128 Adafruit 2.9-inch E-ink**, direct PIC1 SPI1. Status: two stacked 8×32 MAX7219 strips on PIC1 SPI2, 16×32 total.
-- Heat: **three rows of eight discrete LEDs**, same lit count. The planned ninth MAX7219 adds no PIC pins; current eight-driver bench requires the heat assembly disconnected.
-- Spoon: owned Smraza S51 positional servo at the handle. PIC1 pin12 → U2 17/3; intended sweep ≤90° after calibration. CW/CCW joystick control is a bench draft; original X-only motion worked. Flame mechanism removed.
-- One sealed treat pouch per completed game. Flip sensing/animation/bonus remains optional; GPA6 is reserved.
-- Finish: separate momentary contact and LED within one button. Main controls the 30 s eligibility rule; sensor drives the selected buffer + 2N7000 circuit.
-- Start: SW27 momentary contact on GPA7 / pin 28, with R37 10 kΩ pull-up. A fresh Start press ends the repeating welcome banner, scrolls the dish intro, then begins countdown; ingredients cannot start a game.
+- Both PICs are PIC32MX170F256B DIP-28; each has separate ICSP and debug UART1. They talk over crossed UART2 at 115200 8N1.
+- Pan: **296×128 Adafruit 2.9-inch E-ink**, direct PIC1 SPI1. Status: two stacked 8×32 MAX7219 strips on PIC1 SPI2, 16×32 total.
+- Heat: **2.4-inch ST7789 LCD** on PIC2 software SPI. It replaced the planned 24-LED bar on a ninth MAX7219.
+- Spoon: Smraza S51 positional servo at the handle, following the joystick's X axis (about ±22.5°). PIC1 pin12 → U2 17/3. It has its own 5 V supply.
+- Treat: MG995 gate servo. PIC1 pin14 → U2 2/18, 5 V load rail. It releases one pouch when the final score is 50 or more and closes 20 s later.
+- Flip: KW1-103 limit switch on GPA6; each press counts one flip for the current ingredient.
+- Finish: separate momentary contact and 12 V LED in one button. PIC1 enables Finish after 30 s of cooking and lights the lamp.
+- Start: SW27 on GPA7 with R37 10 kΩ pull-up, plus its own 12 V lamp driver. A Start press in Welcome scrolls the dish, then starts the countdown; ingredients cannot start a game.
 
-## Remaining decisions
+## Still provisional
 
-| Item | Next check |
+| Item | Check |
 |---|---|
-| Power | Inspect supplies; close shared 5 V/3 A and two-PIC 3.3 V budgets. Existing regulator allowance ~100 mA. |
-| Motion | S51 selected; calibrate linkage travel and current. Treat servo/gate remain TBD. |
-| Displays | Confirm E-ink controller/update policy and heat LED ratings; integrate ninth status driver. |
-| Inputs | Confirm ultrasonic model, joystick resistance and Finish lamp/R29. |
-| Firmware | Integrate tested benches, MCP switches, heat and reliable UART2 events/restart handling. |
-| Wiring | Select connectors, protection, wire sizes and flexible pan cable routing. |
+| Power | Measure the 5 V / 3 A and 3.3 V loads; the ~100 mA breadboard regulator is not validated for both PICs, MCP, E-ink and LCD. |
+| Lamps | R29 / R38 = 1 kΩ ¼ W is an initial limit; the buttons' internal limiters are unconfirmed. |
+| Audio | Filter values R60–R63 / C60–C61 are provisional. |
+| Inputs | Ultrasonic model and joystick resistance unconfirmed. |
+| Wiring | Connectors, protection, wire sizes and the flexible pan cable were not formally selected. |
 
-U10 is the dedicated PIC2 74ACT244 trigger buffer; U21 remains the proposed treat buffer. U2 input17/output3 now serves the S51; R40 pulls its input LOW. LSM303D/TB6612FNG remain unselected alternatives, described in their module notes.
+U10 is the dedicated PIC2 74ACT244 trigger buffer. U2 now buffers the status strips, both servo signals and both lamp gates. LSM303D and TB6612FNG were considered and not used.
 
-Native KiCad files are the source of truth. Identical global labels join pages; local passives are wired directly where practical. E-ink/status/S51 bench tests worked; audio/ultrasonic success is teammate-reported. Integrated-system and PCB validation remain pending.
+Native KiCad files are the source of truth. Identical global labels join pages; local passives are wired directly where practical. The full game ran on the assembled hardware; PCB validation was not done.

@@ -1,49 +1,47 @@
 # Electrical distribution
 
-**November 14:** native sheets now include the tested PIC1 E-ink, status strips and S51. Audio, ultrasonic and MCP23S17 stay on PIC2; see the [integration plan](pic2_integration_plan.md). Integrated firmware remains pending.
+**As built (November 26)** for the final firmware, GameButtonsPIC1 / GameButtonsPIC2.
 
-[Complete schematic](../review/overview/schematic.svg) · [Exact pin map](pin_map.md)
+[Complete schematic](../review/overview/schematic.svg) · [All-wire schematic](../review/overview/connected_schematic.pdf) · [Exact pin map](pin_map.md)
 
 | Controller | Inputs | Outputs / responsibility |
 |---|---|---|
-| **U1 main PIC32** | Joystick ADC, E-ink BUSY, sensor reports over UART2 | Game state; SPI1 pan; SPI2 score/timer/heat; spatula motion; treat PWM |
-| **U4 sensor PIC32** | Ultrasonic ECHO through divider; MCP23S17 over SPI1; UART2 commands | Ultrasonic TRIG/Core timer polling; audio PWM; switch debounce/reporting; Finish LED commands to MCP |
-| **U11 MCP23S17** | Five ingredients, Finish, Start (GPA7), reserved optional flip | GPB0 drives Finish lamp through 74ACT244 + 2N7000 |
+| **U1 main PIC32** | Joystick ADC, E-ink BUSY, reports from PIC2 over UART2 | Game state and scoring; SPI1 E-ink pan; SPI2 score/timer strips; S51 spoon and MG995 treat PWM |
+| **U4 sensor PIC32** | Ultrasonic ECHO through divider; MCP23S17 over SPI1; commands from PIC1 over UART2 | Ultrasonic TRIG / Core timer timing; switch debounce and reporting; LCD heat screen; audio PWM; lamp outputs through the MCP |
+| **U11 MCP23S17** | Five ingredients, Finish, pan flip (GPA6), Start (GPA7) | GPB0 Finish lamp and GPB1 Start lamp, each through 74ACT244 + 2N7000 |
 
-Both PICs are PIC32MX170F256B DIP-28. With E-ink connected, main has **two spare GPIO**, PIC2 has **eight**; MCP retains **seven**, with Start allocated and flip reserved separately. Each PIC keeps its own ICSP and UART1 debug connections.
+Both PICs are PIC32MX170F256B DIP-28. Spare pins: PIC1 9 / 10, PIC2 9 / 10 / 12, MCP GPB2–GPB7. Each PIC keeps its own ICSP and UART1 debug connection.
 
 ## Display wiring
 
-- Main SPI1 → **E-ink pan**, direct 3.3 V; D/C11, RST18 and BUSY23.
-- Main SPI2 → 74ACT244 → **two stacked 8×32 strips**, eight MAX7219s, forming the 16×32 score/timer screen.
-- Planned heat: **24 discrete LEDs, three rows of eight**, identical lit count, one additional MAX7219. Keep this entire assembly disconnected for the eight-driver bench; firmware must support nine drivers before adding it.
-- U2: status11/13/15, Finish8 and S51 spoon17; unused inputs2/4/6 grounded. E-ink bypasses U2.
+- PIC1 SPI1 → **E-ink pan**, direct 3.3 V; D/C11, RST18 and BUSY23.
+- PIC1 SPI2 → 74ACT244 U2 → **two stacked 8×32 strips**, eight MAX7219s, forming the 16×32 score/timer screen.
+- PIC2 software SPI → **ST7789 LCD heat screen**, direct 3.3 V; pins 14 / 16 / 18 / 23 / 24.
+- U2 also buffers both servo signals (inputs 17 and 2) and both lamp gates (inputs 8 and 4). Input 6 is grounded.
 
-## UART2 link — proposed contract, not implemented
+## UART2 link
 
-Direct 3.3 V TX/RX, common GND: **U1 pin21 → U4 pin17**, **U4 pin21 → U1 pin17**. J8/J9 show the crossed harness. Use 115200 baud, 8 data bits, no parity, one stop bit; no SCK/SS.
+Direct 3.3 V TX/RX, common GND: **U1 pin21 → U4 pin17**, **U4 pin21 → U1 pin17**. J8/J9 show the crossed harness. 115200 baud, 8N1. The protocol is implemented in `firmware/link` ([details](../../firmware/link/README.md)):
 
-| Direction | Proposed messages |
+| Direction | Contents |
 |---|---|
-| Sensor → main | Periodic switch-state snapshot, debounced edge/event sequence, echo distance plus validity, heartbeat and restart/session ID |
-| Main → sensor | Finish lamp ON/OFF, audio/game commands, heartbeat, new-game/session synchronization |
+| PIC2 → PIC1 | Button events with timestamps (reliable, acknowledged and de-duplicated), distance snapshots, heartbeat echo |
+| PIC1 → PIC2 | Heartbeat every 100 ms carrying the lamp, audio zone, LCD mode, heat target and stir/flip counts |
 
-Start closes SW27 to GND; sensor reads GPA7 LOW and reports a debounced `START_PRESSED`. Main accepts Start only in Welcome, stops the repeating welcome banner and scrolls the dish intro, then begins the 60-second countdown. Require release before rearming; held contacts across restart/reset do not create a new Start event. Ingredient events must belong to the accepted game session and occur after cooking begins.
+- Frames are delimited, length-checked and CRC16-protected; bad frames are dropped.
+- PIC2 mutes audio and turns both lamps off until the link is synchronized, and again after 600 ms without a heartbeat.
+- A short glitch during a game resynchronizes within a 1.2 s grace period and the round continues. A longer loss returns the game to Welcome.
+- Button presses held across a restart or reconnect don't count until released.
 
-Main alone owns the 30 s Finish eligibility rule, measured from cooking start after the dish intro. At 30 s it commands the lamp ON; sensor writes MCP GPB0 HIGH. A button press closes SW25 to GND; sensor reads GPA5 LOW and reports it. Main uses the press timestamp to enforce the 30 s minimum, even if its display tick has not yet transitioned to Finishable.
-
-Use bounded packets with message type, length, sequence/session and checksum. Recover UART overrun/framing errors and resynchronize. A snapshot restores current state, but cannot recover a short press lost between reports: retain unacknowledged events for retry, and deduplicate them on main. Bound the event queue and report overflow instead of silently losing gameplay input.
-
-After either PIC restarts, synchronize sessions and current switch states; do not reinterpret already-held contacts as new presses. Proposed behavior: PIC2 commands the lamp OFF and audio muted at boot, on a new main session and on heartbeat timeout. Main rejects stale reports and leaves heat data invalid on sensor timeout. Suggested first-test values: 20 ms state reports, 100 ms heartbeat, 300 ms timeout; tune after measurement. Exact packet format and firmware remain pending.
-
-**Proposed startup/link-loss policy:** inhibit new spoon motion and treat releases until synchronized. The S51 hold/park/disable policy and treat closed pulse remain TODO; stopping pulses does not guarantee a safe position. Coordinate shared Timer2 ownership so stopping one servo does not stop the other. Resume only after fresh session synchronization and an explicit game restart. No integrated interlock is implemented yet.
+PIC1 alone owns the 30 s Finish rule, measured from the start of cooking. It uses the press timestamp from PIC2, so transport delay can't make an early press count.
 
 ## Power and startup
 
-- **3.3 V:** both PICs, MCP23S17, joystick and E-ink VIN. Each PIC has its own VDD/AVDD bypass, VCAP capacitor, MCLR pull-up and SNAP header.
-- **5 V / 3 A:** display boards, heat driver, buffers, ultrasonic, servo and audio share this total.
-- **12 V / 5 A:** reserved load branch; it can also feed the existing breadboard regulator if its input specification permits.
-- The breadboard regulator's **~100 mA allowance is not a validated two-PIC budget**. Measure total 3.3 V current and thermal margin. If inadequate, select one suitable regulator from 5 V; never parallel regulator outputs.
-- Run both PICs from the common powered logic rail during programming. Keep load returns out of PIC breadboard ground paths. Verify supply returns, connectors, protection and wire sizes.
+- **3.3 V:** both PICs, MCP23S17, joystick, E-ink and LCD. Each PIC has its own VDD/AVDD bypass, VCAP capacitor, MCLR pull-up and SNAP header.
+- **5 V / 3 A load rail:** status strips, U2 / U10 buffers, ultrasonic, MG995 treat servo and the audio amplifier.
+- **Separate 5 V for the spoon servo (J41):** sharing the load rail caused brown-out resets. Its ground joins the common GND.
+- **12 V / 5 A:** Finish and Start button LEDs, each through its series resistor and 2N7000.
+- The breadboard regulator's **~100 mA allowance is not a validated budget** for both PICs, the MCP, E-ink and LCD backlight. If it is inadequate, use one suitable regulator from 5 V; never parallel regulator outputs.
+- Run both PICs from the common logic rail while programming. Keep servo and lamp returns out of the PIC breadboard ground paths.
 
-Separate E-ink, status and S51 bench tests worked; the teammate reports audio/ultrasonic working on PIC2. The complete system is not yet tested. Treat actuator, heat parts, sensor model, Finish lamp/R29, E-ink update policy and power budgets remain open.
+The full game ran on the assembled hardware. Still provisional: lamp series resistors, audio filter values, the ultrasonic model and measured power budgets.

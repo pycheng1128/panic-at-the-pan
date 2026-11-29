@@ -1,6 +1,6 @@
 # PIC2 integration plan
 
-> **Historical.** The teammate folders and the LCDPIC2Bench checkpoint mentioned here were removed in the November 26 cleanup; check out tag `final` to see them.
+> **Historical plan, now complete.** Everything below was carried out: the final firmware (GameButtonsPIC2) runs the MCP, ultrasonic, LCD heat screen and audio on PIC2, linked to PIC1 over UART2, and the native schematics include the LCD (November 26). The current pins are in the [pin map](pin_map.md). The teammate folders and the LCDPIC2Bench checkpoint mentioned here were removed in the November 26 cleanup; check out tag `final` to see them.
 
 ## November 16 update: ST7789 heat LCD proposal
 
@@ -8,8 +8,7 @@
 with the pin allocation below. Keep this wiring for integration.
 
 **November 17:** LCDPIC2Bench now implements
-these five pins for a standalone simulated heat sweep. Full-game integration and
-native schematic updates remain pending. The original teammate targets retain their old pins.
+these five pins for a standalone simulated heat sweep. (Done since: the full game drives the LCD and the native schematics show it.)
 The LCD replaces the discrete heat LEDs. PIC1 and all existing PIC2 wiring stay in place.
 Heat follows ultrasonic distance; the EC11 is not a heat input.
 
@@ -120,7 +119,7 @@ MCP remains at **3.3 V**, with direct SPI wiring and no level shifter. GPA0–4 
 
 The shared ~100 mA logic regulator still needs a measured load budget for both PICs, MCP, joystick and E-ink. Motors, amplifier and 5 V displays use the load supply.
 
-## Integration TODOs and drawing order
+## Integration steps (all done by November 26)
 
 1. ✅ **Power + PIC32 sheet:** PIC2 TRIG6, ECHO7, debug TX11 and AUDIO_PWM26 are drawn. UART2 and MCP pins are retained. The PIC2 reallocation retired PIC1 AUDIO_PWM10. The later display update drew E-ink on PIC1 pins11/18/23 while preserving all tested PIC1 pin assignments.
 2. ✅ **Inputs / audio sheets:** dedicated 74ACT244, direct TRIG/ECHO paths, supply capacitor and resistor branches are drawn. Audio is assigned to PIC2 with the reported 32 Ω / 2 W speaker. Current ERC and connection results are in the [review summary](../review/README.md). Confirm actual sensor and PAM8302/filter wiring with the teammate.
@@ -134,5 +133,5 @@ The shared ~100 mA logic regulator still needs a measured load budget for both P
 
 - Read all teammate source, build and IDE files. Built all four CMake targets with XC32 6.00 and PIC32MX_DFP 1.7.380, with warnings treated as errors; all passed. Used an explicit installed DFP path because the copied project's default points to `../Lab2Project/packs/...`. Build output stayed in `/private/tmp/panic-pic2-code-review-20261114`; no flashing or source changes.
 - Checked pin numbers and PPS selections against Microchip DS60001168L, Table 3 and Tables 11-1/11-2. [Datasheet](https://www.microchip.com/content/dam/mchp/documents/MCU32/ProductDocuments/DataSheets/PIC32MX1XX2XX283644-PIN_Datasheet_DS60001168L.pdf).
-- Independent GPT-6 High review passed: no blocking pin, PPS, timer or UART crossover conflict. Integration TODOs above remain required.
-- Native schematics and exports now implement the PIC2 allocation. This does not confirm physical wiring, filter values or combined-system behavior. Firmware integration remains pending.
+- Independent GPT-6 High review passed: no blocking pin, PPS, timer or UART crossover conflict.
+- Native schematics and exports implement the PIC2 allocation, including the LCD. Filter values remain provisional.

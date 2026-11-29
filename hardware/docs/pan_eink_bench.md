@@ -23,9 +23,9 @@ PIC numbers are physical pins on the PIC32MX170F256B DIP-28. Use direct 3.3 V lo
 
 The legacy board has 100 kOhm pull-ups from ENA, SDCS, SRCS, ECS and RST to VIN. Using 3.3 V VIN keeps these pull-ups compatible with PIC logic. Do not substitute 5 V VIN in this direct-wiring plan or join the board's 3V3 output to the PIC supply.
 
-Pins 11, 18 and 23 replace the old STEP/DIR-driver control/home reservations; remove any old connections there. The tested S51 servo remains on pin 12 / OC4. Status display pins 22/24/26, joystick 6/7, SNAP, UART1, reserved UART2 21/17 and treat 14 remain available in their existing allocations.
+Pins 11, 18 and 23 replace the old STEP/DIR-driver control/home reservations; remove any old connections there. The tested S51 servo remains on pin 12 / OC4. Status display pins 22/24/26, joystick 6/7, SNAP, UART1, UART2 21/17 and treat 14 keep their allocations.
 
-**Observed:** the IL0373 / Z10 profile displayed patterns and ingredient icons successfully; full refresh took about 3–5 seconds. Exact controller identification remains open. Keep the 180-second cooldown.
+**Observed:** the IL0373 / Z10 profile displayed patterns and ingredient icons successfully; full refresh took about 3–5 seconds. Exact controller identification remains open. This bench used a 180-second cooldown; the final game uses a fast refresh mode with no cooldown.
 
 ## Bench checks
 

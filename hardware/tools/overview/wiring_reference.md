@@ -1,6 +1,6 @@
 ---
 title: Panic at the Pan — Wiring Reference
-subtitle: PIC1 · PIC2 · MCP23S17 | Physical DIP pin numbers | November 16, 2026
+subtitle: PIC1 · PIC2 · MCP23S17 | Physical DIP pin numbers | As built, November 26, 2026
 template: doc
 theme: shadcn
 lang: en
@@ -11,10 +11,7 @@ lang: en
 Both PICs are PIC32MX170F256B, 28-pin DIP. The expander is MCP23S17, 28-pin DIP.
 Viewed from above with the notch at the top: pin1 is upper left, pin14 lower left, pin15 lower right, pin28 upper right.
 
-- **Existing allocation:** preserve the current wires. Verify each physical connection on your bench.
-- **LCD BENCH:** LCDPIC2Bench now uses the five allocated LCD pins. Full-game integration and native schematic updates remain pending.
-- **RESERVED:** treat actuator control; final wiring and pulse calibration remain pending.
-- **FLIP ASSIGNED:** KW1-103 on MCP pin27; firmware counting is still pending.
+- **As built:** these tables match the final firmware (GameButtonsPIC1 / GameButtonsPIC2) and the native schematics. Verify each physical connection on your bench.
 - Switch power off before moving wires. Label both ends with the chip name and physical pin.
 
 **U1 = PIC1; U4 = PIC2; U11 = MCP.**
@@ -45,11 +42,11 @@ Do not cross-connect USB debug TX outputs with the PIC-to-PIC UART wires.
 | **9** | RA2 | Spare | Leave unconnected |
 | **10** | RA3 | Spare | Leave unconnected; audio is on PIC2 |
 | **11** | RB4 / EINK_DC | E-ink D/C | Direct 3.3 V signal |
-| **12** | RA4 / SPOON_PWM | U2 input17 → U2 output3 → servo orange | 10 kΩ from input17 to GND; servo red = external 5 V |
+| **12** | RA4 / SPOON_PWM | U2 input17 → U2 output3 → S51 orange | 10 kΩ from input17 to GND; servo red = its own separate 5 V supply |
 | **13** | VDD | 3.3 V | 100 nF capacitor to GND near this pin |
-| **14** | RB5 / TREAT_PWM | RESERVED — treat control | Actuator and buffer not finalized; do not wire a motor directly |
+| **14** | RB5 / TREAT_PWM | U2 input2 → U2 output18 → MG995 signal | 10 kΩ from input2 to GND; servo red = 5 V load rail |
 | **15** | RB6 / UART1_RX | USB-UART adapter TX → PIC1 | 3.3 V logic; optional unless typing commands |
-| **16** | RB7 / UART1_TX | USB-UART adapter RX | Debug terminal; 115200 baud for current benches |
+| **16** | RB7 / UART1_TX | USB-UART adapter RX | Debug terminal; 115200 baud |
 | **17** | RB8 / UART2_RX | PIC2 pin21 → PIC1 | Inter-PIC receive; direct 3.3 V |
 | **18** | RB9 / EINK_RST | E-ink RST | Direct 3.3 V signal |
 | **19** | VSS | Common GND | Ground pin; also connect pins8 and27 |
@@ -63,7 +60,7 @@ Do not cross-connect USB debug TX outputs with the PIC-to-PIC UART wires.
 | **27** | AVSS | Common GND | Analog ground; connect even without ADC use |
 | **28** | AVDD | 3.3 V | Separate 100 nF capacitor to GND near this pin |
 
-## C PIC2 — sensor, audio and proposed LCD, all 28 pins
+## C PIC2 — sensor, LCD and audio, all 28 pins
 
 | Physical pin | Signal / port | Connect to | Note |
 |---:|---|---|---|
@@ -75,31 +72,28 @@ Do not cross-connect USB debug TX outputs with the PIC-to-PIC UART wires.
 | **6** | RB2 / US_TRIG | U10 input8 → U10 output12 → ultrasonic TRIG | Dedicated ultrasonic buffer; 10 kΩ input pulldown |
 | **7** | RB3 / US_ECHO | ECHO divider junction → PIC2 | ECHO → 10 kΩ → junction → 15 kΩ → GND |
 | **8** | VSS | Common GND | Ground pin; also connect pins19 and27 |
-| **9** | RA2 | Available / optional EC11 A | Leave open for heat-only LCD test |
-| **10** | RA3 | Available / optional EC11 B | Leave open for heat-only LCD test |
-| **11** | RB4 / UART1_TX | USB-UART adapter RX | 115200 baud in current benches; teammate code uses 9600 |
+| **9** | RA2 | Spare | Leave unconnected |
+| **10** | RA3 | Spare | Leave unconnected |
+| **11** | RB4 / UART1_TX | USB-UART adapter RX | Debug terminal; 115200 baud |
 | **12** | RA4 | Spare | Leave unconnected |
 | **13** | VDD | 3.3 V | 100 nF capacitor to GND near this pin |
-| **14** | RB5 / LCD_MOSI | LCD bench — LCD SDA / MOSI | Software SPI; LCDPIC2Bench only |
+| **14** | RB5 / LCD_MOSI | LCD SDA / MOSI | Software SPI; direct 3.3 V |
 | **15** | RB6 / UART1_RX | USB-UART adapter TX → PIC2 | 3.3 V logic; optional unless typing commands |
-| **16** | RB7 / LCD_SCK | LCD bench — LCD SCL / SCK | Software SPI; not the debug TX pin on PIC2 |
+| **16** | RB7 / LCD_SCK | LCD SCL / SCK | Software SPI; not the debug TX pin on PIC2 |
 | **17** | RB8 / UART2_RX | PIC1 pin21 → PIC2 | Inter-PIC receive; direct 3.3 V |
-| **18** | RB9 / LCD_SS | LCD bench — LCD CS / SS | Add 10 kΩ pull-up to 3.3 V |
+| **18** | RB9 / LCD_CS | LCD CS | 10 kΩ pull-up to 3.3 V (R9) |
 | **19** | VSS | Common GND | Ground pin; also connect pins8 and27 |
 | **20** | VCAP | Own 10 µF capacitor → GND | Do not connect directly to GND, 3.3 V, or the other PIC’s VCAP |
 | **21** | RB10 / UART2_TX | PIC1 pin17 | Keep this wire; do not use teammate LCD CS21 assignment |
 | **22** | RB11 / EXPANDER_MISO | MCP pin14 / SO → PIC2 | Keep this wire; do not use teammate LCD DC22 assignment |
-| **23** | RB12 / LCD_DC | LCD bench — LCD D/C | Direct 3.3 V signal |
-| **24** | RB13 / LCD_RST | LCD bench — LCD RES / RST | Direct 3.3 V signal |
+| **23** | RB12 / LCD_DC | LCD D/C | Direct 3.3 V signal |
+| **24** | RB13 / LCD_RST | LCD RES / RST | Direct 3.3 V signal |
 | **25** | RB14 / EXPANDER_SCK | MCP pin12 / SCK | SPI1 CLOCK; existing bus stays dedicated to MCP |
 | **26** | RB15 / AUDIO_PWM | Existing filter / coupling → PAM8302 audio input | Keep tested audio circuit; do not connect to speaker directly |
 | **27** | AVSS | Common GND | Analog ground; connect even without ADC use |
 | **28** | AVDD | 3.3 V | Separate 100 nF capacitor to GND near this pin |
 
-LCD uses five spare GPIOs. Pins9/10 remain available for optional volume control; heat still follows ultrasonic distance.
-GameButtonsPIC1/PIC2 now drive score/timer, E-ink, ingredient switches, and both button lamps.
-They do not drive LCD, ultrasonic, audio, servos or the flip input.
-Use LCDPIC2Bench (removed November 26; see tag `final`) for the standalone simulated heat sweep.
+GameButtonsPIC1/PIC2 drive everything in these tables: score/timer, E-ink, LCD, ultrasonic, audio, both servos, the switches, the flip input and both button lamps. Heat follows ultrasonic distance.
 
 ## D MCP23S17 — switches and button indicators, all 28 pins
 
@@ -131,7 +125,7 @@ Use LCDPIC2Bench (removed November 26; see tag `final`) for the standalone simul
 | **24** | GPA3 / ING4 | Spice switch → GND when closed | 10 kΩ from signal to 3.3 V; ON = LOW |
 | **25** | GPA4 / ING5 | Oil switch → GND when closed | 10 kΩ from signal to 3.3 V; ON = LOW |
 | **26** | GPA5 / FINISH_SW | Finish contact NO; contact COM → GND | 10 kΩ pull-up to 3.3 V; pressed = LOW |
-| **27** | GPA6 / FLIP_SW | KW1-103 NO; COM → GND; NC unused | 10 kΩ to 3.3 V; pressed = LOW; flip counting firmware pending |
+| **27** | GPA6 / FLIP_SW | KW1-103 NO; COM → GND; NC unused | 10 kΩ to 3.3 V; pressed = LOW; each press counts one flip |
 | **28** | GPA7 / START_SW | Start contact NO; contact COM → GND | 10 kΩ pull-up to 3.3 V; pressed = LOW |
 
 For each contact, connect the signal at the junction of the pull-up and switch.
@@ -143,8 +137,6 @@ The Finish contact and its LED have separate terminals; pressing the contact doe
 Use 20 ms debounce; a held switch at boot does not count.
 This assumes a flip presses the switch. If lifting releases it, adjust the contact/polarity after checking the mounting.
 
-Current firmware masks GPA6 events; assigning this wire does not enable counting.
-The native schematic still marks the flip contact DNP.
 
 ## E Buffers and button LEDs — follow the complete path
 
@@ -157,6 +149,7 @@ The signal passes through the chip.
 | PIC1 pin22 | 13 | 7 | Top status strip DIN |
 | PIC1 pin24 | 15 | 5 | Both status strips CS/SS |
 | PIC1 pin12 | 17 | 3 | Spoon servo orange signal |
+| PIC1 pin14 | 2 | 18 | Treat servo signal |
 | MCP pin1 / GPB0 | 8 | 12 | 1 kΩ resistor → Finish MOSFET Gate |
 | MCP pin2 / GPB1 | 4 | 16 | 1 kΩ resistor → separate Start MOSFET Gate |
 
@@ -165,11 +158,11 @@ The signal passes through the chip.
 | 20 | External 5 V; 100 nF capacitor to pin10 |
 | 10 | Common GND |
 | 1 and19 | GND; enable both banks |
-| 2, 6 | GND; unused inputs in this bench |
-| 18, 14 | Unconnected; unused outputs in this bench |
+| 6 | GND; unused input |
+| 14 | Unconnected; unused output |
 | 11 and13 | Each has its own 10 kΩ pulldown to GND; clock and DATA idle LOW |
 | 15 | 10 kΩ pull-up to 3.3 V; SS idle HIGH |
-| 4, 8 and17 | Each has its own 10 kΩ pulldown to GND; no direct GND jumper |
+| 2, 4, 8 and 17 | Each has its own 10 kΩ pulldown to GND; no direct GND jumper |
 
 These resistors branch from the signal wires; they are not in series with the signals.
 
@@ -192,9 +185,9 @@ These resistors branch from the signal wires; they are not in series with the si
 - Verify the actual MOSFET manufacturer’s Gate/Drain/Source order before wiring its legs.
 - The button’s internal current limiter and LED current remain unconfirmed. The series resistor is an initial current-limiting choice.
 - Start LED uses a separate copy of this MOSFET/LED circuit, controlled by MCP pin2 → U2 input4/output16. Remove any old direct GND jumper at input4.
-- GameButtonsPIC2 drives Start ON in Welcome and OFF after Start; hardware installation of this new channel still needs confirmation.
+- Start is ON in Welcome once the link is ready and OFF after Start. Finish is ON after 30 s of cooking.
 
-The native Finish LED schematic still shows the older 5 V/TBD load. It does not yet match this 12 V button plan.
+The native schematic shows both 12 V lamp drivers: Q10 Finish and Q11 Start.
 
 ## F Peripheral connectors — power and remaining pins
 
@@ -205,13 +198,14 @@ The native Finish LED schematic still shows the older 5 V/TBD load. It does not 
 | Matrix chain | Two four-module strips = eight MAX7219 chips. Leave final DOUT open. Connect at IN/DIN, not OUT/DOUT. |
 | Joystick | VCC = 3.3 V even if marked “+5V”; GND = common; VRx → PIC1 pin6; VRy → PIC1 pin7; SW unconnected |
 | Joystick bypass | 100 nF across its 3.3 V and GND supply |
-| S51 spoon servo | Orange → U2 output3; red → external 5 V; brown → common GND |
+| S51 spoon servo | Orange → U2 output3; red → its own separate 5 V supply; brown → common GND |
+| MG995 treat servo | Signal → U2 output18; red → 5 V load rail; brown → common GND |
 | Ultrasonic sensor | VCC = external 5 V; GND = common; TRIG ← U10 output12; ECHO → divider below |
 | ECHO divider | Sensor ECHO → 10 kΩ → junction → 15 kΩ → GND; junction → PIC2 pin7 |
 | PAM8302 | Power from rated 5 V rail; common GND; PIC2 pin26 through the existing tested filter/coupling to amplifier input |
 | Speaker | 32 Ω / 2 W across PAM8302 speaker + and −; neither speaker terminal goes to GND |
-| Planned LCD | VCC = regulated 3.3 V; GND = common; MOSI14/SCK16/SS18/DC23/RST24 on PIC2 |
-| LCD extras | A/B/PUSH/K0 unconnected for heat-only test. BLK behavior requires the actual board’s instructions. No 5 V signal buffer. |
+| LCD | VCC = regulated 3.3 V; GND = common; SDA14 / SCL16 / CS18 / DC23 / RES24 on PIC2 |
+| LCD extras | A / B / PUSH / K0 and BLK unconnected; the backlight defaults on. No 5 V signal buffer. |
 
 **E-ink: use printed labels, not an assumed header order.**
 
@@ -232,9 +226,10 @@ Verify board revision before applying these unused-pin instructions to another b
 | Rail / connection | Loads / rule |
 |---|---|
 | Regulated 3.3 V | PIC VDD/AVDD, MCP, joystick, E-ink VIN; verify the combined load against supply capacity |
-| External 5 V | Status strips, U2/U10 buffers, spoon servo, ultrasonic and PAM8302 |
+| External 5 V | Status strips, U2/U10 buffers, treat servo, ultrasonic and PAM8302 |
+| Separate 5 V | Spoon servo only; its ground joins common GND |
 | External 12 V | Rated button LED circuits through their current-limiting paths; never PIC or MCP GPIO |
-| Planned LCD 3.3 V | Verify backlight current; do not assume the ~100 mA lab regulator can supply it |
+| LCD 3.3 V | Verify backlight current; do not assume the ~100 mA lab regulator can supply it |
 | Common GND | Join supply returns, both PICs, MCP, displays, buffers, sensor, amplifier and servo |
 | Separate supplies | Do not parallel the lab and external 5 V outputs, or two regulator outputs |
 | Breadboard rails | Some rails split halfway. Verify continuity with power OFF; bridge sections that should be one rail. |
@@ -254,13 +249,12 @@ These are PIC pin numbers, not raw SNAP header positions.
 | PIC1 | PIC1 pin16 | PIC1 pin15 | Common GND |
 | PIC2 | PIC2 pin11 | PIC2 pin15 | Common GND |
 
-Use 115200 baud for GameButtons and IngredientEInk benches. Teammate audio/ultrasonic code uses 9600 baud.
-Use a matched firmware pair for PIC-to-PIC communication. GameSMBench alone does not implement that link.
+Use 115200 baud on both debug ports. Flash the matched pair GameButtonsPIC1 + GameButtonsPIC2.
 A power or signal wiring map does not mean every feature runs in every bench.
 
 ## H Sources and review scope
 
-This reference preserves existing allocations and adds the November 16 LCD proposal.
+This reference matches the final firmware and the native schematics (November 26).
 It is a wiring-management document, not confirmation of assembled hardware or complete-system operation.
 
 - [Current pin map](../../docs/pin_map.md)
@@ -268,7 +262,6 @@ It is a wiring-management document, not confirmation of assembled hardware or co
 - [Physical button bench](../../../firmware/bench/game_buttons/README.md)
 - [Tested E-ink connection](../../docs/pan_eink_bench.md)
 - [Actuator wiring](../../docs/actuators.md)
-- [Native all-wire schematic — older LCD and lamp state](connected_schematic.svg)
+- [All-wire KiCad schematic](../../review/overview/connected_schematic.pdf)
 
-The tables identify planned LCD and 12 V button-lamp differences.
-Audio filter component values and the treat actuator remain unresolved; keep the existing tested audio wiring.
+Audio filter component values and the lamp series resistors remain provisional; keep the existing tested audio wiring.
