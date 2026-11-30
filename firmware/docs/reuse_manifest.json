@@ -140,26 +140,6 @@
     "sha256": "3b145d0f5660ee31f0328b822e7c389f874ea9b1112d6663c821c78c13e5006a"
   },
   {
-    "source": "../Lab3/Lab3_Part4/ProjectSource/PIC32_SPI_HAL.c",
-    "destination": "firmware/drivers/reused/PIC32_SPI_HAL.c",
-    "sha256": "ad4f888c91812081dac547aee0c3d7e6e653b9b6ed827d906c81fbeb379009d9"
-  },
-  {
-    "source": "../Lab3/Lab3_Part4/ProjectHeaders/PIC32_SPI_HAL.h",
-    "destination": "firmware/drivers/reused/PIC32_SPI_HAL.h",
-    "sha256": "3e7c49c915199dce7ec678377c1ca8d8112bcc17035743492fcb1f3ca562048f"
-  },
-  {
-    "source": "../Lab3/Lab3_Part4/ProjectSource/DM_Display.c",
-    "destination": "firmware/drivers/reused/DM_Display.c",
-    "sha256": "b55149c4a909c7bfdb0aaf47fa59d28d99e2d052d9cb2746699c3cb5d08f95dc"
-  },
-  {
-    "source": "../Lab3/Lab3_Part4/ProjectHeaders/DM_Display.h",
-    "destination": "firmware/drivers/reused/DM_Display.h",
-    "sha256": "759c6a2e6ae579351acd571d4fd46ddba18e3429beae35e984494e69b3ed4abe"
-  },
-  {
     "source": "../Lab3/Lab3_Part4/ProjectSource/FontStuff.c",
     "destination": "firmware/drivers/reused/FontStuff.c",
     "sha256": "cdb9b7e4cf768f5dd30ab3dfcd3924c189564b2e783ca53ef2a9b099a0642096"

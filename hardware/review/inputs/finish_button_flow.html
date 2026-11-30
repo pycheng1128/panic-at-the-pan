@@ -444,7 +444,7 @@ html[data-theme="shadcn"] .am-kv { border-color: var(--line); border-radius: var
 <button class="am-btn" type="button" data-am="copy" data-done="Copied ✓">Copy source</button>
 </div>
 <main class="am-doc">
-<header class="am-head"><h1>Finish button — press input and lamp output</h1><p class="am-sub">SW25 reports a press. PIC software controls the lamp through a separate output.</p></header>
+<header class="am-head"><h1>Finish button — press input and lamp output</h1><p class="am-sub">SW25 reports a press through the sensor PIC. Main PIC software controls lamp eligibility through UART2.</p></header>
 <div class="am-doc-layout">
 <nav class="am-toc" aria-label="Contents"><a href="#panel-A">A · Two independent circuits in one button</a><a href="#panel-B">B · At 30 seconds, software turns the lamp on</a><a href="#panel-C">C · Pressing SW25 reports an input</a><a href="#panel-D">D · Why R28 does not conflict</a><a href="#panel-E">E · Which PIC pins send and receive the commands?</a><a href="#panel-F">F · Current implementation status</a></nav><div class="am-doc-body">
 <section class="am-panel" id="panel-A">
@@ -475,13 +475,13 @@ html[data-theme="shadcn"] .am-kv { border-color: var(--line); border-radius: var
 </tr>
 </tbody></table></div>
 </div>
-<figure class="am-diagram am-flow"><svg viewBox="0 0 1572 63" width="1572" height="63" role="img" aria-label="Flowchart: SW25, GPA5 input, PIC software, GPB0 output, 74ACT244, MOSFET Gate, Lamp" xmlns="http://www.w3.org/2000/svg"><defs><marker id="am1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="am-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs><g></g><g><g data-step="0"><path class="am-edge" d="M78,31.5 L115.2,31.5 Q152.3,31.5 189.5,31.5 L226.6,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="102" y="22.5" width="100.6" height="18" rx="3"/><text x="152.3" y="31.5" text-anchor="middle" dominant-baseline="central">press pulls LOW</text></g></g><g data-step="1"><path class="am-edge" d="M324.8,31.5 L363.1,31.5 Q401.4,31.5 439.7,31.5 L478,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="348.8" y="22.5" width="105.2" height="18" rx="3"/><text x="401.4" y="31.5" text-anchor="middle" dominant-baseline="central">read through SPI2</text></g></g><g data-step="2"><path class="am-edge" d="M584.6,31.5 L624,31.5 Q663.4,31.5 702.8,31.5 L742.2,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="608.6" y="22.5" width="109.6" height="18" rx="3"/><text x="663.4" y="31.5" text-anchor="middle" dominant-baseline="central">write through SPI2</text></g></g><g data-step="3"><path class="am-edge" d="M847.6,31.5 L875,31.5 Q902.3,31.5 929.6,31.5 L956.9,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="871.6" y="22.5" width="61.3" height="18" rx="3"/><text x="902.3" y="31.5" text-anchor="middle" dominant-baseline="central">0 or 3.3 V</text></g></g><g data-step="4"><path class="am-edge" d="M1047.8,31.5 L1080.9,31.5 Q1113.9,31.5 1146.9,31.5 L1179.9,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="1071.8" y="22.5" width="84.1" height="18" rx="3"/><text x="1113.9" y="31.5" text-anchor="middle" dominant-baseline="central">0 or about 5 V</text></g></g><g data-step="5"><path class="am-edge" d="M1299.4,31.5 L1348,31.5 Q1396.5,31.5 1445,31.5 L1493.6,31.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="1323.4" y="22.5" width="146.2" height="18" rx="3"/><text x="1396.5" y="31.5" text-anchor="middle" dominant-baseline="central">switches the current path</text></g></g></g><g><g class="am-node am-node--rect" data-key="SW25" data-step="0"><rect class="am-node-shape" x="14" y="14" width="64" height="35" rx="3"/><text x="46" y="31.5" text-anchor="middle" dominant-baseline="central">SW25</text></g><g class="am-node am-node--rect" data-key="GPA5 input" data-step="0"><rect class="am-node-shape" x="226.6" y="14" width="98.2" height="35" rx="3"/><text x="275.7" y="31.5" text-anchor="middle" dominant-baseline="central">GPA5 input</text></g><g class="am-node am-node--rect" data-key="PIC software" data-step="1"><rect class="am-node-shape" x="478" y="14" width="106.5" height="35" rx="3"/><text x="531.3" y="31.5" text-anchor="middle" dominant-baseline="central">PIC software</text></g><g class="am-node am-node--rect" data-key="GPB0 output" data-step="2"><rect class="am-node-shape" x="742.2" y="14" width="105.5" height="35" rx="3"/><text x="794.9" y="31.5" text-anchor="middle" dominant-baseline="central">GPB0 output</text></g><g class="am-node am-node--rect" data-key="74ACT244" data-step="3"><rect class="am-node-shape" x="956.9" y="14" width="90.9" height="35" rx="3"/><text x="1002.4" y="31.5" text-anchor="middle" dominant-baseline="central">74ACT244</text></g><g class="am-node am-node--rect" data-key="MOSFET Gate" data-step="4"><rect class="am-node-shape" x="1179.9" y="14" width="119.5" height="35" rx="3"/><text x="1239.7" y="31.5" text-anchor="middle" dominant-baseline="central">MOSFET Gate</text></g><g class="am-node am-node--rect" data-key="Lamp" data-step="5"><rect class="am-node-shape" x="1493.6" y="14" width="64" height="35" rx="3"/><text x="1525.6" y="31.5" text-anchor="middle" dominant-baseline="central">Lamp</text></g></g></svg></figure></div>
+<figure class="am-diagram am-flow"><svg viewBox="0 0 1628 147" width="1628" height="147" role="img" aria-label="Flowchart: SW25, GPA5 input, Sensor PIC, Main PIC, GPB0 output, 74ACT244, MOSFET Gate, Lamp" xmlns="http://www.w3.org/2000/svg"><defs><marker id="am1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="am-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs><g></g><g><g data-step="0"><path class="am-edge" d="M78,61 L115.2,61 Q152.3,61 189.5,61 L226.6,61" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="102" y="52" width="100.6" height="18" rx="3"/><text x="152.3" y="61" text-anchor="middle" dominant-baseline="central">press pulls LOW</text></g></g><g data-step="1"><path class="am-edge" d="M324.8,61 L363.1,61 Q401.4,61 439.7,61 L478,61" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="348.8" y="52" width="105.2" height="18" rx="3"/><text x="401.4" y="61" text-anchor="middle" dominant-baseline="central">read through SPI1</text></g></g><g data-step="2"><path class="am-edge" d="M573.9,61 L629.9,61 Q685.9,61 747.4,53.9 L808.9,46.8" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="607.2" y="52" width="157.4" height="18" rx="3"/><text x="685.9" y="61" text-anchor="middle" dominant-baseline="central">report press through UART2</text></g></g><g data-step="3"><path class="am-edge" d="M808.9,37.2 L747.4,30.1 Q685.9,23 629.9,36.3 L573.9,49.6" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="597.9" y="14" width="176.1" height="18" rx="3"/><text x="685.9" y="23" text-anchor="middle" dominant-baseline="central">lamp command through UART2</text></g></g><g data-step="4"><path class="am-edge" d="M573.9,77.3 L629.9,96.4 Q685.9,115.5 741.9,115.5 L798,115.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="631.1" y="106.5" width="109.6" height="18" rx="3"/><text x="685.9" y="115.5" text-anchor="middle" dominant-baseline="central">write through SPI1</text></g></g><g data-step="5"><path class="am-edge" d="M903.4,115.5 L930.8,115.5 Q958.1,115.5 985.4,115.5 L1012.7,115.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="927.4" y="106.5" width="61.3" height="18" rx="3"/><text x="958.1" y="115.5" text-anchor="middle" dominant-baseline="central">0 or 3.3 V</text></g></g><g data-step="6"><path class="am-edge" d="M1103.7,115.5 L1136.7,115.5 Q1169.7,115.5 1202.7,115.5 L1235.7,115.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="1127.7" y="106.5" width="84.1" height="18" rx="3"/><text x="1169.7" y="115.5" text-anchor="middle" dominant-baseline="central">0 or about 5 V</text></g></g><g data-step="7"><path class="am-edge" d="M1355.2,115.5 L1403.8,115.5 Q1452.3,115.5 1500.9,115.5 L1549.4,115.5" marker-end="url(#am1-arrow)"/><g class="am-edge-label"><rect x="1379.2" y="106.5" width="146.2" height="18" rx="3"/><text x="1452.3" y="115.5" text-anchor="middle" dominant-baseline="central">switches the current path</text></g></g></g><g><g class="am-node am-node--rect" data-key="SW25" data-step="0"><rect class="am-node-shape" x="14" y="43.5" width="64" height="35" rx="3"/><text x="46" y="61" text-anchor="middle" dominant-baseline="central">SW25</text></g><g class="am-node am-node--rect" data-key="GPA5 input" data-step="0"><rect class="am-node-shape" x="226.6" y="43.5" width="98.2" height="35" rx="3"/><text x="275.7" y="61" text-anchor="middle" dominant-baseline="central">GPA5 input</text></g><g class="am-node am-node--rect" data-key="Sensor PIC" data-step="1"><rect class="am-node-shape" x="478" y="43.5" width="95.9" height="35" rx="3"/><text x="526" y="61" text-anchor="middle" dominant-baseline="central">Sensor PIC</text></g><g class="am-node am-node--rect" data-key="Main PIC" data-step="2"><rect class="am-node-shape" x="808.9" y="24.5" width="83.6" height="35" rx="3"/><text x="850.7" y="42" text-anchor="middle" dominant-baseline="central">Main PIC</text></g><g class="am-node am-node--rect" data-key="GPB0 output" data-step="4"><rect class="am-node-shape" x="798" y="98" width="105.5" height="35" rx="3"/><text x="850.7" y="115.5" text-anchor="middle" dominant-baseline="central">GPB0 output</text></g><g class="am-node am-node--rect" data-key="74ACT244" data-step="5"><rect class="am-node-shape" x="1012.7" y="98" width="90.9" height="35" rx="3"/><text x="1058.2" y="115.5" text-anchor="middle" dominant-baseline="central">74ACT244</text></g><g class="am-node am-node--rect" data-key="MOSFET Gate" data-step="6"><rect class="am-node-shape" x="1235.7" y="98" width="119.5" height="35" rx="3"/><text x="1295.5" y="115.5" text-anchor="middle" dominant-baseline="central">MOSFET Gate</text></g><g class="am-node am-node--rect" data-key="Lamp" data-step="7"><rect class="am-node-shape" x="1549.4" y="98" width="64" height="35" rx="3"/><text x="1581.4" y="115.5" text-anchor="middle" dominant-baseline="central">Lamp</text></g></g></svg></figure></div>
 </section>
 <section class="am-panel" id="panel-B">
 <header class="am-panel-head"><span class="am-panel-id">B</span><h2>At 30 seconds, software turns the lamp on</h2></header>
 <div class="am-panel-body"><div class="am-md"><p>Initially, software configures GPA5 as input and GPB0 as output LOW. The buffer and Gate are LOW; the lamp is off.</p>
 </div>
-<figure class="am-diagram am-seq"><svg viewBox="0 0 1195 314" width="1195" height="314" role="img" aria-label="Sequence diagram: PIC, MCP23S17, Buffer, MOSFET" xmlns="http://www.w3.org/2000/svg"><defs><marker id="am2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="am-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="am-lifeline" x1="54" y1="42" x2="54" y2="310"/><g data-key="PIC"><rect class="am-actor" x="12" y="8" width="84" height="34" rx="2"/><text x="54" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">PIC</text></g><line class="am-lifeline" x1="319.7" y1="42" x2="319.7" y2="310"/><g data-key="MCP23S17"><rect class="am-actor" x="272.3" y="8" width="94.8" height="34" rx="2"/><text x="319.7" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">MCP23S17</text></g><line class="am-lifeline" x1="586.6" y1="42" x2="586.6" y2="310"/><g data-key="Buffer"><rect class="am-actor" x="544.6" y="8" width="84" height="34" rx="2"/><text x="586.6" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">Buffer</text></g><line class="am-lifeline" x1="848.4" y1="42" x2="848.4" y2="310"/><g data-key="MOSFET"><rect class="am-actor" x="805.5" y="8" width="85.7" height="34" rx="2"/><text x="848.4" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">MOSFET</text></g><g data-step="0"><text x="94" y="68" dominant-baseline="central">Game timer reaches 30 s</text><path class="am-edge" d="M54,64 H84 V84 H56" marker-end="url(#am2-arrow)"/><text class="am-step" x="60" y="74" text-anchor="start">1</text></g><g data-step="1"><text x="186.8" y="118" text-anchor="middle">Write GPB0 output latch = 1 over SPI2</text><path class="am-edge" d="M54,128 L317.7,128" marker-end="url(#am2-arrow)"/><text class="am-step" x="60" y="122" text-anchor="start">2</text></g><g data-step="2"><text x="453.1" y="158" text-anchor="middle">GPB0 pin 1 drives pin 8 to about 3.3 V</text><path class="am-edge" d="M319.7,168 L584.6,168" marker-end="url(#am2-arrow)"/><text class="am-step" x="325.7" y="162" text-anchor="start">3</text></g><g data-step="3"><text x="717.5" y="198" text-anchor="middle">Pin 12 drives the Gate through R27 to</text><text x="717.5" y="214" text-anchor="middle">about 5 V</text><path class="am-edge" d="M586.6,224 L846.4,224" marker-end="url(#am2-arrow)"/><text class="am-step" x="592.6" y="218" text-anchor="start">4</text></g><g data-step="4"><text x="888.4" y="252" dominant-baseline="central">Conduct from Drain to Source; lamp</text><text x="888.4" y="268" dominant-baseline="central">current flows</text><path class="am-edge" d="M848.4,248 H878.4 V268 H850.4" marker-end="url(#am2-arrow)"/><text class="am-step" x="854.4" y="274" text-anchor="start">5</text></g></svg></figure>
+<figure class="am-diagram am-seq"><svg viewBox="0 0 1457 354" width="1457" height="354" role="img" aria-label="Sequence diagram: Main PIC, Sensor PIC, MCP23S17, Buffer, MOSFET" xmlns="http://www.w3.org/2000/svg"><defs><marker id="am2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="am-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs><line class="am-lifeline" x1="54" y1="42" x2="54" y2="350"/><g data-key="Main PIC"><rect class="am-actor" x="12" y="8" width="84" height="34" rx="2"/><text x="54" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">Main PIC</text></g><line class="am-lifeline" x1="315.5" y1="42" x2="315.5" y2="350"/><g data-key="Sensor PIC"><rect class="am-actor" x="267.6" y="8" width="95.9" height="34" rx="2"/><text x="315.5" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">Sensor PIC</text></g><line class="am-lifeline" x1="581.2" y1="42" x2="581.2" y2="350"/><g data-key="MCP23S17"><rect class="am-actor" x="533.8" y="8" width="94.8" height="34" rx="2"/><text x="581.2" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">MCP23S17</text></g><line class="am-lifeline" x1="848.1" y1="42" x2="848.1" y2="350"/><g data-key="Buffer"><rect class="am-actor" x="806.1" y="8" width="84" height="34" rx="2"/><text x="848.1" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">Buffer</text></g><line class="am-lifeline" x1="1109.9" y1="42" x2="1109.9" y2="350"/><g data-key="MOSFET"><rect class="am-actor" x="1067" y="8" width="85.7" height="34" rx="2"/><text x="1109.9" y="25" text-anchor="middle" dominant-baseline="central" font-weight="600">MOSFET</text></g><g data-step="0"><text x="94" y="68" dominant-baseline="central">Game timer reaches 30 s</text><path class="am-edge" d="M54,64 H84 V84 H56" marker-end="url(#am2-arrow)"/><text class="am-step" x="60" y="74" text-anchor="start">1</text></g><g data-step="1"><text x="184.8" y="118" text-anchor="middle">Send lamp ON command over UART2</text><path class="am-edge" d="M54,128 L313.5,128" marker-end="url(#am2-arrow)"/><text class="am-step" x="60" y="122" text-anchor="start">2</text></g><g data-step="2"><text x="448.3" y="158" text-anchor="middle">Write GPB0 output latch = 1 over SPI1</text><path class="am-edge" d="M315.5,168 L579.2,168" marker-end="url(#am2-arrow)"/><text class="am-step" x="321.5" y="162" text-anchor="start">3</text></g><g data-step="3"><text x="714.6" y="198" text-anchor="middle">GPB0 pin 1 drives pin 8 to about 3.3 V</text><path class="am-edge" d="M581.2,208 L846.1,208" marker-end="url(#am2-arrow)"/><text class="am-step" x="587.2" y="202" text-anchor="start">4</text></g><g data-step="4"><text x="979" y="238" text-anchor="middle">Pin 12 drives the Gate through R27 to</text><text x="979" y="254" text-anchor="middle">about 5 V</text><path class="am-edge" d="M848.1,264 L1107.9,264" marker-end="url(#am2-arrow)"/><text class="am-step" x="854.1" y="258" text-anchor="start">5</text></g><g data-step="5"><text x="1149.9" y="292" dominant-baseline="central">Conduct from Drain to Source; lamp</text><text x="1149.9" y="308" dominant-baseline="central">current flows</text><path class="am-edge" d="M1109.9,288 H1139.9 V308 H1111.9" marker-end="url(#am2-arrow)"/><text class="am-step" x="1115.9" y="314" text-anchor="start">6</text></g></svg></figure>
 <div class="am-md"><p>The drawn lamp-current path is +5V_LOAD → R29 → D10 → Q10 Drain → Q10 Source → GND.
 GPB0 supplies a control signal. The load supply provides the lamp current.
 The expander holds GPB0 HIGH between SPI transactions.</p>
@@ -492,14 +492,14 @@ The expander holds GPB0 HIGH between SPI transactions.</p>
 <div class="am-panel-body"><div class="am-md"><ol>
 <li>Press SW25: its contacts connect FINISH_SW to GND.</li>
 <li>GPA5 becomes about 0 V. GPB0 keeps its previous output state.</li>
-<li>PIC polls GPIOA through SPI2. The returned byte has bit 5 cleared.</li>
-<li>Software debounces the input and creates FINISH_PRESSED.</li>
-<li>In Finishable, the game enters GameOver. It stops the game and starts the result and treat sequence.</li>
+<li>Sensor PIC polls GPIOA through SPI1. The returned byte has bit 5 cleared.</li>
+<li>Sensor PIC debounces the press and reports it to main through UART2.</li>
+<li>Main creates FINISH_PRESSED. In Finishable, it enters GameOver and starts the result and treat sequence.</li>
 </ol>
 <p>The switch-current path is 3.3 V → R25, 10 kΩ → SW25 → GND. Current is about 0.33 mA.</p>
 <p>Before 30 s, the same press still changes GPA5, but game software ignores FINISH_PRESSED.
 Releasing the momentary switch opens its contacts. R25 returns GPA5 HIGH; this does not restart the game.</p>
-<p>To extinguish the lamp, PIC must separately command GPB0 LOW. Pressing SW25 alone cannot extinguish it.
+<p>To extinguish the lamp, main commands sensor to write GPB0 LOW. Pressing SW25 alone cannot extinguish it.
 The exact lamp-off timing during GameOver is not yet specified in the state-machine document.</p>
 </div></div>
 </section>
@@ -554,31 +554,32 @@ When the buffer drives LOW, R28 also pulls LOW. Both keep the MOSFET off.</p>
 </section>
 <section class="am-panel" id="panel-E">
 <header class="am-panel-head"><span class="am-panel-id">E</span><h2>Which PIC pins send and receive the commands?</h2></header>
-<div class="am-panel-body"><div class="am-md"><div class="am-table-wrap"><table>
+<div class="am-panel-body"><div class="am-md"><p>Main and sensor communicate over UART2: main TX21 → sensor RX17; sensor TX21 → main RX17. Both use 3.3 V signals and common GND.</p>
+<div class="am-table-wrap"><table>
 <thead>
 <tr>
-<th>SPI2 signal</th>
+<th>Sensor PIC SPI1 signal</th>
 <th>Physical connection</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>SS</td>
-<td>PIC pin 17 → MCP pin 11</td>
+<td>U4 pin 2 → MCP pin 11</td>
 </tr>
 <tr>
 <td>SCK</td>
-<td>PIC pin 26 → MCP pin 12</td>
+<td>U4 pin 25 → MCP pin 12</td>
 </tr>
 <tr>
 <td>MOSI: commands</td>
-<td>PIC pin 22 → MCP pin 13, SI</td>
+<td>U4 pin 3 → MCP pin 13, SI</td>
 </tr>
 <tr>
 <td>MISO: input readings</td>
-<td>MCP pin 14, SO → PIC pin 24</td>
+<td>MCP pin 14, SO → U4 pin 22</td>
 </tr>
 </tbody></table></div>
-<p>Each transaction holds SS LOW while the bytes transfer. PIC raises SS after the transfer finishes.
+<p>Each sensor SPI1 transaction holds SS LOW while the bytes transfer. Sensor raises SS after the transfer finishes.
 These example bytes assume BANK = 0, address bits 000, normal input polarity, and GPB0 already configured as output.</p>
 <div class="am-table-wrap"><table>
 <thead>
@@ -610,7 +611,9 @@ Register addresses and SPI framing: <a href="https://ww1.microchip.com/downloads
 </section>
 <section class="am-panel" id="panel-F">
 <header class="am-panel-head"><span class="am-panel-id">F</span><h2>Current implementation status</h2></header>
-<div class="am-panel-body"><div class="am-md"><p>This explains the intended hardware and firmware behavior. The firmware is still a scaffold; these SPI transactions are not implemented.</p>
+<div class="am-panel-body"><div class="am-md"><p>This explains the intended hardware and firmware behavior. The firmware is still a scaffold; these SPI transactions and the UART2 link are not implemented.</p>
+<p>Sensor must command the lamp OFF after boot or link timeout. Main must reject stale switch reports.
+<a href="../../docs/electrical_distribution.md">Controller distribution and restart behavior</a>.</p>
 <p>The schematic currently uses a provisional +5 V lamp supply. Confirm the actual button lamp voltage, current, and R29 before wiring.</p>
 <p>A selected 12 V lamp would need its rated lamp supply; the expander remains at 3.3 V and the buffer at 5 V.</p>
 </div></div>
@@ -618,10 +621,10 @@ Register addresses and SPI framing: <a href="https://ww1.microchip.com/downloads
 </div>
 </div>
 </main>
-<footer class="am-colophon">Generated by Answer me with HTML 0.4.9 · 2026-11-10 15:24</footer>
+<footer class="am-colophon">Generated by Answer me with HTML 0.4.9 · 2026-11-10 21:29</footer>
 <textarea id="am-source" hidden readonly aria-hidden="true">---
 title: Finish button — press input and lamp output
-subtitle: SW25 reports a press. PIC software controls the lamp through a separate output.
+subtitle: SW25 reports a press through the sensor PIC. Main PIC software controls lamp eligibility through UART2.
 lang: en
 template: doc
 theme: blueprint
@@ -637,8 +640,10 @@ The switch contacts and lamp terminals are separate. There is no wire from FINIS
 
 ```flow LR
 SW25 -&gt; GPA5 input: press pulls LOW
-GPA5 input -&gt; PIC software: read through SPI2
-PIC software -&gt; GPB0 output: write through SPI2
+GPA5 input -&gt; Sensor PIC: read through SPI1
+Sensor PIC -&gt; Main PIC: report press through UART2
+Main PIC -&gt; Sensor PIC: lamp command through UART2
+Sensor PIC -&gt; GPB0 output: write through SPI1
 GPB0 output -&gt; 74ACT244: 0 or 3.3 V
 74ACT244 -&gt; MOSFET Gate: 0 or about 5 V
 MOSFET Gate -&gt; Lamp: switches the current path
@@ -648,9 +653,10 @@ MOSFET Gate -&gt; Lamp: switches the current path
 Initially, software configures GPA5 as input and GPB0 as output LOW. The buffer and Gate are LOW; the lamp is off.
 
 ```sequence num
-participants: PIC, MCP23S17, Buffer, MOSFET
-PIC -&gt; PIC: Game timer reaches 30 s
-PIC -&gt; MCP23S17: Write GPB0 output latch = 1 over SPI2
+participants: Main PIC, Sensor PIC, MCP23S17, Buffer, MOSFET
+Main PIC -&gt; Main PIC: Game timer reaches 30 s
+Main PIC -&gt; Sensor PIC: Send lamp ON command over UART2
+Sensor PIC -&gt; MCP23S17: Write GPB0 output latch = 1 over SPI1
 MCP23S17 -&gt; Buffer: GPB0 pin 1 drives pin 8 to about 3.3 V
 Buffer -&gt; MOSFET: Pin 12 drives the Gate through R27 to about 5 V
 MOSFET -&gt; MOSFET: Conduct from Drain to Source; lamp current flows
@@ -663,16 +669,16 @@ The expander holds GPB0 HIGH between SPI transactions.
 ## C Pressing SW25 reports an input
 1. Press SW25: its contacts connect FINISH_SW to GND.
 2. GPA5 becomes about 0 V. GPB0 keeps its previous output state.
-3. PIC polls GPIOA through SPI2. The returned byte has bit 5 cleared.
-4. Software debounces the input and creates FINISH_PRESSED.
-5. In Finishable, the game enters GameOver. It stops the game and starts the result and treat sequence.
+3. Sensor PIC polls GPIOA through SPI1. The returned byte has bit 5 cleared.
+4. Sensor PIC debounces the press and reports it to main through UART2.
+5. Main creates FINISH_PRESSED. In Finishable, it enters GameOver and starts the result and treat sequence.
 
 The switch-current path is 3.3 V → R25, 10 kΩ → SW25 → GND. Current is about 0.33 mA.
 
 Before 30 s, the same press still changes GPA5, but game software ignores FINISH_PRESSED.
 Releasing the momentary switch opens its contacts. R25 returns GPA5 HIGH; this does not restart the game.
 
-To extinguish the lamp, PIC must separately command GPB0 LOW. Pressing SW25 alone cannot extinguish it.
+To extinguish the lamp, main commands sensor to write GPB0 LOW. Pressing SW25 alone cannot extinguish it.
 The exact lamp-off timing during GameOver is not yet specified in the state-machine document.
 
 ## D Why R28 does not conflict
@@ -693,14 +699,16 @@ R36 is a separate 10 kΩ pull-down at the buffer input. It holds that input LOW 
 | Released after game end | HIGH | Last commanded value | Software-controlled |
 
 ## E Which PIC pins send and receive the commands?
-| SPI2 signal | Physical connection |
-|---|---|
-| SS | PIC pin 17 → MCP pin 11 |
-| SCK | PIC pin 26 → MCP pin 12 |
-| MOSI: commands | PIC pin 22 → MCP pin 13, SI |
-| MISO: input readings | MCP pin 14, SO → PIC pin 24 |
+Main and sensor communicate over UART2: main TX21 → sensor RX17; sensor TX21 → main RX17. Both use 3.3 V signals and common GND.
 
-Each transaction holds SS LOW while the bytes transfer. PIC raises SS after the transfer finishes.
+| Sensor PIC SPI1 signal | Physical connection |
+|---|---|
+| SS | U4 pin 2 → MCP pin 11 |
+| SCK | U4 pin 25 → MCP pin 12 |
+| MOSI: commands | U4 pin 3 → MCP pin 13, SI |
+| MISO: input readings | MCP pin 14, SO → U4 pin 22 |
+
+Each sensor SPI1 transaction holds SS LOW while the bytes transfer. Sensor raises SS after the transfer finishes.
 These example bytes assume BANK = 0, address bits 000, normal input polarity, and GPB0 already configured as output.
 
 | Action | Bytes sent on MOSI | Result |
@@ -713,7 +721,10 @@ The final read byte is a dummy byte that supplies clocks. It does not write zero
 Register addresses and SPI framing: [Microchip MCP23S17 datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
 
 ## F Current implementation status
-This explains the intended hardware and firmware behavior. The firmware is still a scaffold; these SPI transactions are not implemented.
+This explains the intended hardware and firmware behavior. The firmware is still a scaffold; these SPI transactions and the UART2 link are not implemented.
+
+Sensor must command the lamp OFF after boot or link timeout. Main must reject stale switch reports.
+[Controller distribution and restart behavior](../../docs/electrical_distribution.md).
 
 The schematic currently uses a provisional +5 V lamp supply. Confirm the actual button lamp voltage, current, and R29 before wiring.
 

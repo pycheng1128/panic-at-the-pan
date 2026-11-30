@@ -1,33 +1,37 @@
 # Firmware
 
-**Buildable scaffold only.** Six services are registered; gameplay, keyboard simulation, sensors and actuators are not implemented. Placeholder drivers report `DRIVER_NOT_CONFIGURED`.
+**The final game is GameButtonsPIC1 + GameButtonsPIC2**, in [bench/game_buttons](bench/game_buttons/README.md):
 
-## Build
+- **PIC1** runs GameSM, IngredientSM, CookSM and ScoreSM, plus the LED strips, E-ink pan, joystick/spoon and treat.
+- **PIC2** runs the MCP inputs and lamps, the ultrasonic sensor, the LCD heat screen and the speaker.
 
-From the repository root:
+Rules: [final_game_spec.md](../final_game_spec.md). State machines: [panic_at_the_pan_fsm.md](../panic_at_the_pan_fsm.md). Flash with the MPLAB projects GameButtonsPIC2 and GameButtonsPIC1 (see the [root README](../README.md)).
 
 ```sh
-make -C firmware check
+make -C firmware          # both hex files: build/game_buttons/game_buttons_pic{1,2}.hex
+make -C firmware test     # every host test suite
+make -C firmware check    # both of the above + lab-code hash check
 ```
 
-Requires Make, Python 3, XC32 and the PIC32MX Device Family Pack. Produces ELF/HEX files in `build/` and verifies copied-source hashes; does not flash hardware. [Toolchain setup and overrides](docs/build.md).
+## Where the code lives
 
-## Structure
+Only files the two images compile (and their tests) are kept. Some still sit in the bench folder where they were first written.
 
-| Folder | Purpose |
+| Folder | What it holds |
 |---|---|
-| `app/` | Startup and event checkers |
-| `config/` | Services, timers, constants and hardware pin-map reference |
-| `services/` | Game, Ingredient, Heat, Stir, Score and Pan Display |
-| `drivers/` | Device interfaces, stubs and preserved lab drivers |
-| `vendor/es_framework/` | Course Events and Services framework |
-| `docs/` | Architecture, decisions and provenance |
+| [bench/game_buttons](bench/game_buttons/) | Both `main`s, PIC1 glue (`GameButtons`), joystick `Stirrer`, `Treat`, E-ink port, button sensor |
+| [services](services/) | GameSM, IngredientSM, CookSM, ScoreSM |
+| [config](config/) | `ES_Configure.h` (service/timer registration), `GameConfig.h` (dishes, timing) |
+| [link](link/README.md) | PIC1↔PIC2 UART2 protocol (`PeerLink`, `PeerUart`) |
+| [pic1](pic1/) | `EInkAsync` (nonblocking E-ink refresh) |
+| [pic2](pic2/) | MCP inputs, range sensor, LCD `HeatView`, `HeatAudio` |
+| [drivers](drivers/) | E-ink, LED strips, status SPI, joystick ADC, 50 Hz servo |
+| bench/game_sm | `BenchIO` (GameSM ↔ hardware port) |
+| bench/ingredient_eink, bench/eink | E-ink pan canvas and ingredient sprites |
+| bench/joystick_servo_2 | Spoon servo `Follower` |
+| bench/lcd_pic2 | LCD soft SPI and the teammate ST7789 driver |
+| bench/score_timer | `ClockConfig.c` (PIC2 clock) |
+| [tests](tests/) | Host tests, one folder per suite |
+| [vendor](vendor/README.md) | Course ES framework |
 
-## Before implementation
-
-- Implement [pin map V2](../hardware/docs/pin_map.md) and calibration; UART/core-timer setup is inherited from the labs.
-- Adapt the display driver's blocking SPI wait and fixed 32×8 buffer.
-- Review incomplete SPI APIs and the font bounds warning. Reused drivers are compiled but not called.
-- Unsupported service events currently halt the framework with `FailedRun`.
-
-[Architecture](docs/architecture.md) · [Pending decisions](docs/pending_decisions.md) · [Source provenance](docs/reuse.md) · [Build validation](docs/validation.md)
+The old six-service full-game image, the earlier checkpoint benches (GameSMBench, ScoreTimerBench, JoystickServoBench 1/2, EInkBench, IngredientEInk, HeatPIC2Bench, LCDPIC2Bench) and the teammate `PIC32-LCD` / `PIC32-Current-Code` folders were removed on November 26. Check out tag `final` to see them. [Validation history](docs/validation.md) · [reuse provenance](docs/reuse.md).

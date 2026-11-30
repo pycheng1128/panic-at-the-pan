@@ -1,0 +1,135 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "id": "",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/GameButtonsPIC1/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "game-buttons-pic1",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/game_buttons",
+                    "${workspaceFolder}/firmware/bench/game_sm",
+                    "${workspaceFolder}/firmware/config",
+                    "${workspaceFolder}/firmware/services/include",
+                    "${workspaceFolder}/firmware/drivers/include",
+                    "${workspaceFolder}/firmware/drivers/reused",
+                    "${workspaceFolder}/firmware/app/include",
+                    "${workspaceFolder}/firmware/vendor/es_framework/FrameworkHeaders",
+                    "${workspaceFolder}/firmware/link",
+                    "${workspaceFolder}/firmware/pic2",
+                    "${workspaceFolder}/firmware/pic1",
+                    "${workspaceFolder}/firmware/bench/ingredient_eink",
+                    "${workspaceFolder}/firmware/bench/eink"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections",
+                    "-DGAME_SM_BENCH",
+                    "-DGAME_BUTTONS_BENCH"
+                ],
+                "linker.heap-size": "1024",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "game-buttons-pic1",
+            "files": [
+                "firmware/bench/game_sm/BenchIO.c",
+                "firmware/bench/game_sm/BenchIO.h",
+                "firmware/bench/score_timer/BenchConfig.h",
+                "firmware/config/GameConfig.h",
+                "firmware/config/ES_Configure.h",
+                "firmware/services/src/GameSM.c",
+                "firmware/services/include/GameSM.h",
+                "firmware/services/src/IngredientSM.c",
+                "firmware/services/include/IngredientSM.h",
+                "firmware/drivers/src/ScoreTimerDisplay.c",
+                "firmware/drivers/src/StatusDisplaySPI.c",
+                "firmware/drivers/reused/FontStuff.c",
+                "firmware/drivers/include/ScoreTimerDisplay.h",
+                "firmware/drivers/include/StatusDisplaySPI.h",
+                "firmware/drivers/reused/FontStuff.h",
+                "firmware/app/include/EventCheckers.h",
+                "firmware/app/include/EventCheckWrapper.h",
+                "firmware/vendor/es_framework/FrameworkSource/ES_CheckEvents.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_DeferRecall.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_Framework.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_LookupTables.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_Port.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_PostList.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_Queue.c",
+                "firmware/vendor/es_framework/FrameworkSource/ES_Timers.c",
+                "firmware/vendor/es_framework/FrameworkSource/circular_buffer_no_modulo_threadsafe.c",
+                "firmware/vendor/es_framework/FrameworkSource/dbprintf.c",
+                "firmware/vendor/es_framework/FrameworkSource/terminal.c",
+                "firmware/bench/game_sm/GameBenchConfig.h",
+                "firmware/services/src/ScoreSM.c",
+                "firmware/services/include/ScoreSM.h",
+                "firmware/bench/game_buttons/pic1_main.c",
+                "firmware/bench/game_buttons/GameButtons.c",
+                "firmware/bench/game_buttons/GameButtons.h",
+                "firmware/link/PeerLink.c",
+                "firmware/link/PeerLink.h",
+                "firmware/link/PeerUart.c",
+                "firmware/link/PeerUart.h",
+                "firmware/bench/game_buttons/ButtonEInk.c",
+                "firmware/bench/game_buttons/ButtonEInk.h",
+                "firmware/bench/game_buttons/ButtonEInkPort.c",
+                "firmware/bench/game_buttons/ButtonEInkPort.h",
+                "firmware/bench/ingredient_eink/BenchCanvas.c",
+                "firmware/bench/ingredient_eink/BenchCanvas.h",
+                "firmware/pic1/EInkAsync.c",
+                "firmware/pic1/EInkAsync.h",
+                "firmware/drivers/src/EInkDisplay.c",
+                "firmware/drivers/include/EInkDisplay.h",
+                "firmware/bench/eink/IngredientSprites.h",
+                "firmware/services/src/CookSM.c",
+                "firmware/services/include/CookSM.h",
+                "firmware/drivers/src/Servo50Hz.c",
+                "firmware/drivers/include/Servo50Hz.h",
+                "firmware/bench/game_buttons/Treat.c",
+                "firmware/bench/game_buttons/Treat.h",
+                "firmware/bench/game_buttons/Stirrer.c",
+                "firmware/bench/game_buttons/Stirrer.h",
+                "firmware/bench/joystick_servo_2/Follower.c",
+                "firmware/bench/joystick_servo_2/Follower.h",
+                "firmware/drivers/src/JoystickADC.c",
+                "firmware/drivers/include/JoystickADC.h",
+                "firmware/drivers/include/SpoonServo.h"
+            ]
+        }
+    ]
+}

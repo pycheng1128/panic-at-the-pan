@@ -1,43 +1,28 @@
-# Decisions before active firmware
+# Remaining decisions and hardware checks
 
-## Hardware
+> **Historical.** The code this page describes was removed in the November 26 cleanup; check out tag `final` to see it. The current firmware is in [firmware/README.md](../README.md).
 
-- Verify actual course 5 V / 3 A supply, actuator loads, and power distribution.
-- Implement [pin map V2](../../hardware/docs/pin_map.md); UART/programming pins remain reserved.
-- SPI1 serves displays; SPI2 serves MCP23S17. Pan layout is centered 3–4–3
-  (10 MAX7219 modules); confirm auxiliary counts, orientation and display frame
-  ownership. The copied lab driver supports one 32x8 chain only.
-- Select ultrasonic, joystick, switches, audio amplifier/speaker, and actuators.
-- Implement/calibrate joystick angle following and center-to-home behavior for
-  the proposed STEP/DIR spatula driver; confirm motor and mechanism.
-- Determine pouch gate travel and servo pulse range. The flame actuator was removed;
-  heat uses an LED bar.
-- Record switch active levels and whether both toggle edges or press-only edges
-  count for the chosen physical switches.
+> **Note (Nov 18):** this list was written for the six-service full-game image. For the final GameButtons game almost all of it is decided: recipe, scoring, heat, stir, flips, spoon, treat, E-ink, LCD heat screen and audio are in [final_game_spec.md](../../final_game_spec.md). Still open there: the spoon pulse endpoints, and a hardware run of the November 18 changes.
 
-## Gameplay and calibration
+The integrated PIC1/PIC2 targets build; they have not been flashed or jointly tested. Keep using the standalone checkpoints while wiring. No source change confirms a physical connection.
 
-- Dish, recipe mask, ingredient identities, pictorial instructions.
-- Positive heat targets and optimal stir durations; all point weights and negative
-  score policy. `GameTuning.configured` remains false.
-- Hand-distance mapping and out-of-range behavior, joystick deadband/debounce,
-  stir detection, and animation frame period.
-- Burn hysteresis: the brief lists 1.4x, while the FSM only suggests it.
-- New ingredient while overheating: the FSM retains the current state/timer;
-  confirm whether carrying the previous ingredient's burn time is intended.
-- Activity while a hand remains present or the joystick remains held: decide the
-  repeated activity cadence so an engaged player does not time out accidentally.
-- First ingredient while the joystick is already displaced: initial state sampling
-  must not lose a stir-start edge that occurred before the game.
+| Item | Current boundary | Required decision/check |
+|---|---|---|
+| Formal scoring | Full-game score stays 0; bench keeps explicit +10 | Recipe mask; right/wrong/burn points; heat points/second; stir maximum points and approved scoring curve; negative-score policy |
+| Heat | Disabled until valid tuning | Calibrated distance range, five normalized targets, fresh-sample age; choose whether a new ingredient preserves or resets a live burn timer |
+| Stir | Angular scoring disabled without calibration | Motion threshold/timeout, home convention, stir optima; choose X checkpoint or CW/CCW behavior |
+| S51 spoon | Pulses disabled by default in integrated image | Approve combined-board use and measured mounted travel within desired ~90 degrees; confirm signs/endpoints |
+| E-ink | IL0373; asynchronous full refresh, 180 s cooldown including boot | Decide gameplay presentation compatible with this interval, or obtain evidence for a shorter approved interval |
+| Heat bar | Logical heat request only; eight status drivers unchanged | Wire/validate ninth MAX7219, 24 LED mapping and burn-warning appearance |
+| Treat | One pending request per completed game; pin14 held LOW | Servo/mechanics, safe closed/release positions and shared Timer2 ownership |
+| Audio | Game-controlled zones implemented on PIC2 | Validate filter/amplifier/speaker and combined load; choose distinct burnt sound if desired |
+| Hand activity | Calibrated range entry counts; held-hand repeats disabled | Decide whether a held hand counts as repeated activity |
+| Switches | Debounced active-low press edges; stable-release rearm | Confirm actual switch polarity/contact behavior; flip remains disabled |
+| UART2 | Epoch,CRC,ACK/retry, watchdog and conservative timestamps | Cross TX21 → RX17 both ways, common ground; measure clock/transport delay and input boundary behavior |
+| Combined timing | All foreground work is bounded/incremental | Measure UART margin, ultrasonic timing under audio load, ADC behavior and supply stability |
 
-## Integration
+Use [Pic1Config.h](../pic1/Pic1Config.h) for hardware enable choices and [GameConfig.c](../config/GameConfig.c) for approved gameplay tuning. Values in tests are synthetic fixtures only.
 
-- Define bounded event payloads, especially `STIR_RESULT` and fixed-point heat.
-- Implement FSM transitions with timer cancellation, pending-event handling, and
-  event fan-out failure policy. Preserve final stir scoring after `GAME_END`.
-- Replace the blocking lab display transfer in the active driver with progress
-  driven by hardware completion/events. Review inherited SPI stubs/font bounds.
-- Add keyboard test mode and transition tracing, then bring up one hardware
-  device at a time. The scaffold build is not checkpoint-2 functionality.
-- Reconcile the original story/FSM text with approved mechanism changes before
-  implementing outputs. Original project documents were left intact.
+Finish and countdown use PIC1 time. A mapped PIC2 edge is deliberately biased early by20 ms, so an exactly 30-second physical Finish may need slightly later retry; no queued premature press ages into eligibility. This accuracy limit requires hardware measurement, not a guessed smaller allowance.
+
+Optional flip input/animation/scoring remain outside the baseline. No flame servo exists. PIC2 e-ink code from the teammate Combined image is never linked: it conflicts with MCP SPI1 and UART2 pin17.

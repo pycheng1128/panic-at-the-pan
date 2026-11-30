@@ -1,0 +1,22 @@
+{
+  "netlist_equivalent": true,
+  "connected_nets": 75,
+  "single_pin_nets": 32,
+  "components": 101,
+  "drawing": {
+    "components": 101,
+    "wires": 1596,
+    "junctions": 184,
+    "labels": 98,
+    "no_connects": 32
+  },
+  "crossings_without_connection": 1203,
+  "terminals": 380,
+  "native_netlist_sha256": "e2396e4cbbc5ae00ad3e7b8df81cf795f05934f3d74d21e8fad611091de27237",
+  "page_mm": [
+    1215,
+    1330
+  ],
+  "grid_mm": 0.635,
+  "plotted_by": "kicad-cli sch export svg / pdf"
+}

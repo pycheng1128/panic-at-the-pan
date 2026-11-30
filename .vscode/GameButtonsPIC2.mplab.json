@@ -1,0 +1,99 @@
+{
+    "version": "1.9",
+    "configurations": [
+        {
+            "name": "default",
+            "device": "PIC32MX170F256B",
+            "imagePath": "./out/GameButtonsPIC2/default.elf",
+            "toolProperties": "default-tool-base",
+            "tool": "Snap",
+            "packs": [
+                {
+                    "name": "PIC32MX_DFP",
+                    "vendor": "Microchip",
+                    "version": "1.7.380"
+                }
+            ],
+            "fileSet": "game-buttons-pic2",
+            "toolchain": "default-XC32"
+        }
+    ],
+    "propertyGroups": [
+        {
+            "name": "default-XC32",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc32@6.00",
+            "properties": {
+                "global.common-include-directories": [
+                    "${workspaceFolder}/firmware/bench/game_buttons",
+                    "${workspaceFolder}/firmware/bench/game_sm",
+                    "${workspaceFolder}/firmware/config",
+                    "${workspaceFolder}/firmware/services/include",
+                    "${workspaceFolder}/firmware/drivers/include",
+                    "${workspaceFolder}/firmware/drivers/reused",
+                    "${workspaceFolder}/firmware/app/include",
+                    "${workspaceFolder}/firmware/vendor/es_framework/FrameworkHeaders",
+                    "${workspaceFolder}/firmware/link",
+                    "${workspaceFolder}/firmware/pic2",
+                    "${workspaceFolder}/firmware/bench/lcd_pic2"
+                ],
+                "compiler.optimization-level": "-O1",
+                "compiler.additional-options": [
+                    "-std=gnu99",
+                    "-Wall",
+                    "-Wextra",
+                    "-ffunction-sections",
+                    "-fdata-sections",
+                    "-Werror",
+                    "-DGAME_SM_BENCH",
+                    "-DGAME_BUTTONS_BENCH",
+                    "-DPIC2_LCD_SOFTSPI",
+                    "-DPEER_UART_ISR",
+                    "-DLCD_HALF_BIT_TICKS=8"
+                ],
+                "linker.heap-size": "0",
+                "linker.additional-options": [
+                    "--defsym=_min_stack_size=2048",
+                    "--gc-sections"
+                ]
+            }
+        },
+        {
+            "name": "default-tool-base",
+            "type": "tool",
+            "properties": {}
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "game-buttons-pic2",
+            "files": [
+                "firmware/bench/game_buttons/pic2_main.c",
+                "firmware/bench/game_buttons/ButtonSensor.c",
+                "firmware/bench/game_buttons/ButtonSensor.h",
+                "firmware/pic2/Inputs.c",
+                "firmware/pic2/Inputs.h",
+                "firmware/pic2/McpInputs.c",
+                "firmware/pic2/McpInputs.h",
+                "firmware/bench/score_timer/ClockConfig.c",
+                "firmware/link/PeerLink.c",
+                "firmware/link/PeerLink.h",
+                "firmware/link/PeerUart.c",
+                "firmware/link/PeerUart.h",
+                "firmware/pic2/Range.c",
+                "firmware/pic2/Range.h",
+                "firmware/pic2/HeatAudio.c",
+                "firmware/pic2/HeatAudio.h",
+                "firmware/pic2/HeatView.c",
+                "firmware/pic2/HeatView.h",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.c",
+                "firmware/bench/lcd_pic2/LcdSoftSPI.h",
+                "firmware/bench/lcd_pic2/st7789.c",
+                "firmware/bench/lcd_pic2/st7789.h",
+                "firmware/bench/lcd_pic2/board.h",
+                "firmware/bench/lcd_pic2/sizzle.h",
+                "firmware/bench/lcd_pic2/heat_audio.h"
+            ]
+        }
+    ]
+}

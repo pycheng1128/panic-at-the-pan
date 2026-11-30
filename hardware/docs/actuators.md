@@ -1,22 +1,40 @@
-# Actuators — proposed
+# Actuators
 
 [Schematic](../sheets/actuators.kicad_sch) · [Preview](../review/actuators/schematic.svg)
 
-| Part | Draft choice | Still needed |
+| Actuator | Hardware | Control | Power |
+|---|---|---|---|
+| Spoon at pan handle | Smraza S51 positional servo (M20) | PIC1 pin12 / RA4 / OC4 → U2 input17 → output3 | Its own 5 V supply (J41) |
+| Treat gate | MG995 positional servo (M21) | PIC1 pin14 / RB5 / OC2 → U2 input2 → output18 | 5 V load rail |
+
+Both servos run at 50 Hz from one shared Timer2 (`firmware/drivers/src/Servo50Hz.c`), each with its own pulse width. U2 (74ACT244, on the Display sheet) is a **signal buffer** only; each servo has its own motor driver and takes motor power straight from its supply. All grounds are common.
+
+## Servo wiring
+
+| Servo wire | S51 spoon | MG995 treat |
 |---|---|---|
-| Spatula | Bipolar stepper + DRV8825 carrier + home switch | Motor torque, size, current and mounting |
-| Treat release | 5 V positional servo + pouch gate | Servo model, travel, stall current and gate test |
+| Orange / signal | U2 output3 (`SPOON_PWM_5V`) | U2 output18 (`TREAT_PWM_5V`) |
+| Red / power | J41 separate 5 V supply (`+5V_SPOON`) | 5 V load rail |
+| Brown / ground | Common GND | Common GND |
 
-The spatula homes at startup, then tracks angle by counting steps. Centering the joystick returns to that reference. Missed steps require homing again; this is not continuous position feedback. A normal continuous-rotation servo cannot provide this behavior alone.
+U2 inputs have their own 10 kΩ pull-downs: R40 on input17 (spoon) and R41 on input2 (treat), so both signals stay LOW while PIC1 resets. C40 and C42 (470 µF / 10 V) are local bulk capacitors next to each servo.
 
-- **12 V:** U20 candidate Pololu 2133; C40 = 100 µF electrolytic nearby. Set winding-current limit before use. Full-step mode shown; no motor hot-plugging. [Carrier documentation](https://www.pololu.com/product/2133)
-- **Control:** `SPATULA_STEP`, `SPATULA_DIR`, `SPATULA_WAKE`, `SPATULA_HOME`. WAKE defaults low. After waking, wait ≥1.7 ms; STEP high/low ≥1.9 µs. [DRV8825 timing](https://www.ti.com/lit/ds/symlink/drv8825.pdf)
-- **Treat:** `TREAT_PWM` passes through a proposed 5 V [SN74AHCT1G125](https://www.ti.com/product/SN74AHCT1G125). This small surface-mount part needs an adapter. Servo current comes directly from load distribution. C42 is a provisional bulk value.
+**Why the spoon has its own supply:** on the shared 5 V rail, servo current dips caused brown-out resets (the spoon jerked and the LED strips showed garbage at random times). A separate 5 V supply for the S51, with its ground tied to common GND, fixed it. PIC1 prints the reset cause at boot (`[BOOT] … BROWN-OUT`) if it ever happens again.
 
-**Pins reserved:** STEP RA4, DIR RB4, WAKE RB9, HOME RB10; treat PWM RB5/OC2. [Pin map V2](pin_map.md) fits with the MCP23S17. A change from STEP/DIR to another driver requires another pin review.
+## Spoon (S51)
 
-Motor/servo choices are proposals. Confirm current, protection, cable ratings and shared supply capacity. Assembly ports are logical labels, not header pin numbers. No flame actuator.
+- Pulses **1250 / 1500 / 1750 µs** (`STIR_PULSE_MIN_US` / `CENTER` / `MAX` in `Stirrer.h`), about ±22.5°. The spoon follows the joystick's X axis; home is 1500 µs.
+- Pulse width commands a position; it is not a measured angle. Recalibrate if the linkage changes.
+- The old DRV8825, stepper and HOME switch are removed. PIC1 pins 11/18/23 connect to the [E-ink](pan_eink_bench.md).
 
-## Candidate — TB6612FNG
+## Treat gate (MG995)
 
-User identified this part; not selected or confirmed acquired. This dual H-bridge can drive two brushed DC motors or one compatible bipolar stepper. For a DC spatula motor, angle following would also require position feedback (e.g. encoder) and closed-loop control; PWM/direction alone do not set angle. For a stepper, it requires coil sequencing and lacks the DRV8825's STEP/DIR interface and adjustable current regulation, so it is not a drop-in replacement. Keep the current DRV8825 proposal pending motor selection; check motor stall/winding current, supply and carrier thermal limits before adopting TB6612FNG. [Pololu carrier documentation](https://www.pololu.com/product/713) · [Toshiba datasheet](https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG).
+- Closed **1000 µs**, release **2000 µs** (`TREAT_CLOSED_US` / `TREAT_RELEASE_US` in `Treat.h`). Calibrate with the PIC1 debug keys `o` / `c` / `+` / `-`, then write the values into `Treat.h`.
+- At power-up the gate moves to closed. A finished game with a score of **50 or more** (`TREAT_MIN_SCORE`) opens it.
+- The gate closes by itself **20 s** after opening (`TREAT_OPEN_MS`), or sooner when Start is pressed.
+- Pulses stop **2.5 s** after closing (`TREAT_DRIVE_MS`), so the MG995 doesn't hunt at "closed" and flicker the displays.
+- One pouch per cycle depends on the gate and magazine mechanics; a timed servo opening alone cannot guarantee it.
+
+Reference: [MG995 specification sheet](https://www.openimpulse.com/blog/wp-content/uploads/wpsc/downloadables/tower_pro_mg995_servo_motor_datasheet.pdf) lists 4.8–7.2 V and about 120° travel. Never apply 12 V to either servo.
+
+Neither servo may be powered from the ~100 mA breadboard regulator. Do not parallel power-supply outputs. Servo symbols use logical signal/power labels, not connector-position numbers.

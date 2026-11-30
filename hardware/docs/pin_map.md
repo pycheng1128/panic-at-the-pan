@@ -1,78 +1,111 @@
-# PIC32 pin map — V2 — independent SPI buses
+# PIC32 pin map — two controllers
 
-PIC32MX170F256B, **28-pin DIP**, top-view pin numbering. Schematic allocation established November 9, 2026; firmware initialization is not implemented.
+**As built (November 26)** for the final firmware, GameButtonsPIC1 / GameButtonsPIC2. Both controllers are **PIC32MX170F256B DIP-28**; all numbers below are physical pins. The native schematics match this table.
 
-**Allocation frozen for the current interfaces — November 9, 2026.** Reserve MCP23S17 **GPA6 / pin 27** exclusively for `PAN_FLIP`; adding a flip contact does not require another PIC pin. This freezes the pin map, not component selection or bench validation.
+- **U1 main:** E-ink on SPI1 plus pins 11/18/23; status strips on SPI2; joystick ADC 6/7; servos 12 (spoon) and 14 (treat). Pins 9/10 spare.
+- **U4 sensor:** MCP23S17 on SPI1; ultrasonic 6/7; LCD software SPI 14/16/18/23/24; audio 26. Pins 9/10/12 spare.
+- UART2 link on pins 21/17 of both PICs, crossed; UART1 debug on each.
 
-**17/17 application GPIO used.** SPI1 drives displays; SPI2 serves the expander. Finish indicator control moves to expander GPB0. ICSP and UART keep the working lab connections. Actuator reservations assume the proposed STEP/DIR driver and treat servo; a different driver may require revisiting them.
+## Main PIC — U1
 
-| Function / schematic net | PIC port | Physical pin | Configuration |
+| Function / net | Port | Pin | Configuration |
 |---|---|---:|---|
-| Display SS / `DISPLAY_SS` | RA0 | 2 | GPIO output, idle HIGH; manual SS |
-| Display MOSI / `DISPLAY_MOSI` | RA1 | 3 | SDO1; RPA1R = 3 |
-| Display SCK / `DISPLAY_SCK` | RB14 | 25 | Fixed SCK1 |
-| Expander MISO / `EXPANDER_MISO` | RB13 | 24 | SDI2; SDI2R = 3 |
-| Expander MOSI / `EXPANDER_MOSI` | RB11 | 22 | SDO2; RPB11R = 4 |
-| Expander SCK / `EXPANDER_SCK` | RB15 | 26 | Fixed SCK2; disable lab debug LED |
-| Expander SS / `EXPANDER_SS` | RB8 | 17 | GPIO output, idle HIGH |
-| Joystick X / `JOY_X_ADC` | RB2 | 6 | ADC AN4, 0–3.3 V |
-| Joystick Y / `JOY_Y_ADC` | RB3 | 7 | ADC AN5, 0–3.3 V |
-| Ultrasonic trigger / `US_TRIG` | RB12 | 23 | GPIO output |
-| Ultrasonic echo / `US_ECHO_3V3` | RA2 | 9 | Digital input; INT2R = 0 if edge interrupt used |
-| Spatula STEP | RA4 | 12 | GPIO output, software-timed steps |
-| Spatula DIR | RB4 | 11 | GPIO output |
-| Spatula WAKE | RB9 | 18 | GPIO output, LOW until ready |
-| Spatula HOME | RB10 | 21 | Digital input, active LOW |
-| Treat servo / `TREAT_PWM` | RB5 | 14 | OC2; RPB5R = 5 |
-| Audio / `AUDIO_PWM` | RA3 | 10 | OC3; RPA3R = 5 |
-| SNAP PGED1 | RB0 | 4 | Reserved for programming/debug |
-| SNAP PGEC1 | RB1 | 5 | Reserved for programming/debug |
-| UART1 RX | RB6 | 15 | U1RXR = 1; retained |
-| UART1 TX | RB7 | 16 | RPB7R = 1; retained |
+| `PAN_DISPLAY_SS` | RA0 | 2 | GPIO, idle HIGH |
+| `PAN_DISPLAY_MOSI` | RA1 | 3 | SDO1; RPA1R = 3 |
+| `PAN_DISPLAY_SCK` | RB14 | 25 | Fixed SCK1 |
+| `STATUS_DISPLAY_SS` | RB13 | 24 | GPIO, idle HIGH |
+| `STATUS_DISPLAY_MOSI` | RB11 | 22 | SDO2; RPB11R = 4 |
+| `STATUS_DISPLAY_SCK` | RB15 | 26 | Fixed SCK2; disable lab debug LED |
+| `JOY_X_ADC` | RB2 | 6 | ADC AN4 |
+| `JOY_Y_ADC` | RB3 | 7 | ADC AN5 |
+| `SPOON_PWM` | RA4 | 12 | OC4; RPA4R=5; Timer2 50 Hz; U2 input17/output3 |
+| `EINK_DC` | RB4 | 11 | Digital output to A1 D/C; direct 3.3 V |
+| `EINK_RST` | RB9 | 18 | Digital output to A1 RST; active LOW |
+| `EINK_BUSY` | RB12 | 23 | Digital input from A1 BUSY |
+| `TREAT_PWM` | RB5 | 14 | OC2; RPB5R = 5; Timer2 50 Hz; U2 input2/output18 |
+| Spare (former audio) | RA3 | 10 | Unconnected; audio moved to U4.26 |
+| `MAIN_TO_SENSOR` | RB10 | 21 | UART2 TX; RPB10R = 2 |
+| `SENSOR_TO_MAIN` | RB8 | 17 | UART2 RX; U2RXR = 4 |
+| Spare | RA2 | 9 | Unconnected |
 
-Power, VCAP and MCLR wiring: [Power + PIC32](power_pic32.md).
+Pan uses direct 3.3 V E-ink SPI1. Status SPI2 uses **two stacked strips, eight MAX7219s**. The heat screen is an ST7789 LCD on PIC2. The PIC1 buses have separate SCK, MOSI and SS.
 
-## MCP23S17 — U11, owned DIP-28
+## Sensor PIC — U4
 
-| Function | Expander pin(s) |
+| Function / net | Port | Pin | Configuration |
+|---|---|---:|---|
+| `EXPANDER_SS` | RA0 | 2 | GPIO, idle HIGH |
+| `EXPANDER_MOSI` | RA1 | 3 | SDO1; RPA1R = 3 |
+| `EXPANDER_MISO` | RB11 | 22 | SDI1; SDI1R = 3 |
+| `EXPANDER_SCK` | RB14 | 25 | Fixed SCK1 |
+| `US_TRIG` | RB2 | 6 | GPIO output; disable AN4 |
+| `US_ECHO_3V3` | RB3 | 7 | GPIO input, Core timer polling; disable AN5 |
+| `AUDIO_PWM` | RB15 | 26 | OC1; RPB15R = 5; Timer2 PWM / Timer3 sample ISR |
+| `SENSOR_TO_MAIN` | RB10 | 21 | UART2 TX; RPB10R = 2 |
+| `MAIN_TO_SENSOR` | RB8 | 17 | UART2 RX; U2RXR = 4 |
+| `LCD_MOSI` | RB5 | 14 | GPIO, software SPI data to LCD SDA |
+| `LCD_SCK` | RB7 | 16 | GPIO, software SPI clock to LCD SCL |
+| `LCD_CS` | RB9 | 18 | GPIO, idle HIGH; R9 10 kΩ pull-up |
+| `LCD_DC` | RB12 | 23 | GPIO, data/command |
+| `LCD_RST` | RB13 | 24 | GPIO, active LOW |
+| Spare | RA2/RA3/RA4 | 9/10/12 | Unconnected; SPI2 unavailable while pin26 carries audio |
+
+Ultrasonic uses TRIG/ECHO GPIO polling and Core timer timestamps, **not SPI**. Its timing is independent of the MCP23S17 SPI clock. Joystick stays on the main PIC ADC.
+
+## Shared core conventions — separate circuitry per PIC
+
+| Function | Pins / configuration |
 |---|---|
-| Ingredient 1–5 | GPA0–GPA4: 21–25 |
-| Finish switch | GPA5: 26 |
-| Reserved optional flip contact / `PAN_FLIP` | GPA6: 27 → J24.1; J24.2 = GND; external circuit DNP |
-| Finish LED control | GPB0: 1 → U2 pin 8; U2 pin 12 → R27 → Q10 Gate |
-| Spare GPIO | GPA7: 28; GPB1–GPB7: 2–8 |
-| VDD / VSS | 9 = 3.3 V; 10 = GND; C22 = 100 nF nearby |
-| CS / SCK / SI / SO | 11 / 12 / 13 / 14, respectively |
-| A0 / A1 / A2 | 15 / 16 / 17 = GND; address bits 000 |
-| RESET | 18; tied directly to 3.3 V; no external reset control |
-| INTB / INTA | 19 / 20 unconnected; poll switches |
+| VDD / AVDD | 13 / 28 → 3.3 V; separate 100 nF bypass capacitors |
+| VSS / AVSS | 8, 19, 27 → GND |
+| VCAP | 20 → its own 10 µF capacitor to GND; never join the two VCAP nets |
+| MCLR | 1 → independent 10 kΩ pull-up and target's SNAP header |
+| PGED1 / PGEC1 | RB0/p4, RB1/p5; reserved |
+| UART1 debug RX / TX | Main: RX15 / TX16. PIC2: RX15 (U1RXR = 1), TX11 (RPB4R = 1). Both 115200 baud |
 
-R34 pulls expander SS HIGH. Six switches retain their external 10 kΩ pull-ups. At MCP power-on/reset, GPB0 is an input: R36 (10 kΩ) holds the buffer input LOW. R28 (100 kΩ) holds the MOSFET Gate LOW; R27 (1 kΩ) limits Gate charging current. On every PIC restart, initialize the expander and explicitly switch the indicator off. PIC reset alone does not reset the MCP; its RESET pin is tied directly to 3.3 V.
+Main headers: J2 SNAP, J3 debug, J8 link. Sensor headers: J70 SNAP, J71 debug, J9 link. SNAP headers follow the lab adapter, not the raw SNAP pinout. Debug headers expose GND/TX/RX, with no adapter power connection.
 
-**Flip expansion:** the reserved input supports a contact or compatible 3.3 V digital signal. The contact example closes to GND (active LOW), with a pull-up and firmware debounce. Keep the pull-up enabled while the external circuit is unfitted. Final switch geometry, polling/debounce timing and rearm behavior remain open. An analog or I²C/SPI tilt sensor needs a separate interface review. GPA7 and GPB1–GPB7 remain available for eight additional digital signals.
+## MCP23S17 — U11, owned DIP-28, 3.3 V
 
-## Firmware requirements before wiring tests
+| Function | Physical pins |
+|---|---|
+| Ingredients 1–5 | GPA0–GPA4: 21–25 |
+| Finish contact | GPA5: 26 |
+| Pan flip — KW1-103 limit switch | GPA6: 27 → J24.1 → NO; COM → J24.2 / GND; NC unused; 10 kΩ signal pull-up to 3.3 V |
+| Start button | GPA7: 28 → `START_SW` / J26.1; J26.2 = GND. SW27 to GND, R37 = 10 kΩ to 3.3 V |
+| Finish LED output | GPB0: 1 → U2.8; U2.12 → R27 → Q10 Gate |
+| Start LED output | GPB1: 2 → U2.4; U2.16 → R26 → Q11 Gate |
+| Six spare GPIO | GPB2–GPB7: 3–8 |
+| Power | VDD9 = 3.3 V; VSS10 = GND; C22 = 100 nF |
+| SPI | CS11 ← U4.2; SCK12 ← U4.25; SI13 ← U4.3; SO14 → U4.22 |
+| Address | A0/A1/A2: 15/16/17 = GND; address 000 |
+| RESET | 18 directly to 3.3 V; no external reset control |
+| Interrupts | INTB19 / INTA20 unconnected; polling |
 
-- Use FRC/PLL; disable external/secondary oscillators and JTAG. Set only RB2/RB3 analog; configure allocated digital pins explicitly. Keep `LED_DEBUG` disabled (RB15 is now SCK2).
-- **SPI1 → displays only:** start at 100 kHz, mode 0; manual RA0 SS. Send one complete chain-length frame (16 bits per driver, including NO-OPs) before each SS rising edge. SPI1 has no connected MISO; service/discard received data as required to avoid overflow.
-- **SPI2 → MCP23S17 only:** start at 100 kHz, mode 0, 8-bit transfers. Use SCK2/RB15, SDO2/RB11, SDI2/RB13 and manual RB8 SS. Hold SS LOW across opcode + register address + data; wait for the final shift to finish before raising SS. Expander operates entirely at 3.3 V.
-- Set both SS output latches HIGH before enabling output drivers or SPI clocks. The two buses have separate MOSI, SCK and SS nets; display DOUT is never connected to the expander. Serialize access within each bus; one bus does not clock the other.
-- Configure the MCP in BANK=0: GPA0–GPA7 inputs (`IODIRA=0xFF`), GPB0 output and GPB1–GPB7 inputs (`IODIRB=0xFE`). Write `OLATB=0x00` **before** enabling GPB0 output. Enable pull-ups on unused inputs (`GPPUA=0xC0`, `GPPUB=0xFE`); GPA0–GPA5 already have external pull-ups. Keep BANK=0 throughout and reinitialize on every PIC restart. GPA6 is the optional flip contact.
-- The reused Lab HAL enables automatic SS and has incomplete SDI/read/SPI2 transfer functions. Implement both transaction drivers before bench testing. **No GPIO/PPS/SPI initialization has been implemented by this schematic update.**
-- Reserve Timer2 for OC2 servo PWM and Timer3 for OC3 audio PWM. Proposed Timer4 timestamps + INT2 for echo; Timer5 scheduling for STEP. Core timer remains the ES tick. These are resource reservations, not implemented timing code.
+R34 pulls SS HIGH. R36 / R39 (at the U2 inputs) hold GPB0 / GPB1 LOW while they are still inputs. R28 / R35 hold the MOSFET gates LOW. A PIC2 reset alone does **not** reset the MCP, so PIC2 reinitializes it and turns both lamps off after every restart.
 
-## Changes from V1 — rewire before testing
+The flip switch on GPA6 follows the same debounce as the buttons: one count per press after a 20 ms release and 20 ms press; a switch held at boot does not count.
 
-| Signal | Old PIC pin | New connection |
-|---|---:|---|
-| Expander SI / MOSI | 3 (shared) | PIC 22 → MCP pin 13 |
-| Expander SCK | 25 (shared) | PIC 26 → MCP pin 12 |
-| Expander SO / MISO | 14 | MCP pin 14 → PIC 24 |
-| Expander SS | 17 | Unchanged: PIC 17 → MCP pin 11 |
-| Ultrasonic TRIG | 26 | PIC 23 |
-| Treat PWM | 24 | PIC 14, OC2 |
-| Finish LED control | 22 | MCP GPB0/pin 1 → 74ACT244 pin 8 → pin 12 → Gate resistor |
+## Timer and firmware reservations
 
-Display physical pins stay **3 MOSI / 25 SCK / 2 SS**. Names are now `DISPLAY_MOSI`, `DISPLAY_SCK`, `DISPLAY_SS`; the expander uses matching `EXPANDER_*` names. R29 remains TBD from the actual indicator; verify the actual 2N7000 manufacturer pinout before fitting.
+| Controller | Resource | Purpose |
+|---|---|---|
+| Main | Timer2 + OC4 / OC2 | Both servos at 50 Hz (prescale 8, PR2 = 49999): OC4 spoon, OC2 treat (`Servo50Hz.c`) |
+| Main | Timer3 | Released from the old audio reservation; no new assignment here |
+| Main | Timer4 / Timer5 | Unallocated |
+| Sensor | Timer2 + OC1 | 78.125 kHz audio PWM; PR2=255, T32=0 |
+| Sensor | Timer3 | 12.5 kHz audio sample ISR; PR3=1599 |
+| Main | Core timer | Course ES tick |
+| Sensor | Core timer | Free-running ultrasonic timestamps; 20 ticks/us at SYSCLK40 MHz |
 
-Sources: local PIC32 **DS60001168L**, Table 3 and Tables 11-1/11-2; [MCP23S17 datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf); [MAX7219 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/max7219-max7221.pdf).
+Keep PIC2 T2CON.T32 = 0 so audio carrier and sample timing remain independent. Ultrasonic timing is nonblocking and never resets the Core counter.
+
+- Use internal FRC/PLL. Disable external/secondary oscillators and JTAG. Only main RB2/RB3 are analog. Configure all other used pins as digital.
+- All three hardware SPI buses run at 100 kHz, mode 0. Use manual SS: GPIO output PPS = 0, hardware SSEN disabled. Set SS latches HIGH before enabling outputs or clocks.
+- Neither display uses MISO. Drain received SPI data to prevent overflow. Status MAX7219 frames contain one 16-bit word per driver, farthest first. E-ink uses 8-bit command/data transfers with D/C, reset and BUSY handling; it is not a MAX7219 chain.
+- Sensor SPI1 transfers 8-bit MCP opcode/register/data under one LOW SS interval. Wait for the final shift before raising SS. This does not share the main display wires.
+- MCP BANK=0 initialization (`McpInputs.c`): normalize IOCON, clear OLATB before IODIRB=0xFC (GPB0/GPB1 outputs), IODIRA=0xFF, GPPUA=0x40, GPPUB=0xFC, IPOL=0. Ingredients, Finish, Start and flip each also have an external 10 kΩ pull-up.
+- UART2 link, restart and stale-data behavior: [Electrical distribution](electrical_distribution.md).
+- The LCD runs on PIC2 software SPI (`LcdSoftSPI.c`) at `LCD_HALF_BIT_TICKS` = 8; the proven fallback is 40.
+
+Sources: [Microchip DS60001168L, Table 3, Tables 11-1/11-2 and ICxCON](https://www.microchip.com/content/dam/mchp/documents/MCU32/ProductDocuments/DataSheets/PIC32MX1XX2XX283644-PIN_Datasheet_DS60001168L.pdf); [silicon errata DS80000531, issues 11/12/19](https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/Errata/PIC32MX1XX-2XX-28-36-44-pin-Family-Silicon-Errata-DS80000531.pdf); [MCP23S17 datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
